@@ -26,7 +26,7 @@ export const bodyDefault = (
 });
 
 export const mainDefault: CSSProperties = {
-	alignItems: 'center',
+	alignItems: 'stretch',
 	display: 'flex',
 	flex: 1,
 	flexDirection: 'column'
