@@ -40,5 +40,9 @@ export const sidebarData: NavbarElement[] = [
 				label: 'Eslint'
 			}
 		]
-	}
+	},
+	  {
+    href: '/documentation/sandbox',
+    label: 'Sandbox' // ← add this
+  }
 ];

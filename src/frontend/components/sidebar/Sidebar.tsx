@@ -7,6 +7,8 @@ import { SidebarDropdown } from './SidebarDropdown';
 export const Sidebar = ({ themeSprings }: ThemeProps) => (
 	<animated.aside
 		style={{
+			flex: '0 0 240px',
+    		width: 240,
 			borderColor: themeSprings.themeTertiary,
 			borderRight: '2px solid',
 			padding: '1rem'

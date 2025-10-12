@@ -1,0 +1,17 @@
+{
+  "id": "absolutejs/sandbox",
+  "title": "Sandbox",
+  "description": "This page demonstrates a TypeScript two-slash code block with an inline type bubble.",
+  "source": "@site/docs/absolutejs/sandbox.mdx",
+  "sourceDirName": "absolutejs",
+  "slug": "/absolutejs/sandbox",
+  "permalink": "/docs/absolutejs/sandbox",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "title": "Sandbox"
+  },
+  "sidebar": "docs"
+}

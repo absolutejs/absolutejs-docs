@@ -1,0 +1,2 @@
+/* Minimal custom CSS so Docusaurus validates theme.customCss */
+:root { --ifm-color-primary: #0b5fff; }
