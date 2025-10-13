@@ -1,26 +1,18 @@
 // src/frontend/components/documentation/Sandbox.tsx
 import { DocLayout } from './DocLayout';
-import { animated } from '@react-spring/web';
+import { animated, SpringValue } from '@react-spring/web';
 import { PrismPlus } from '../utils/PrismPlus';
-import { ThemeProps, ThemeSprings } from '../../../types/types';
-
-// ---- Safe default to avoid undefined theme during first render ----
-const DEFAULT_THEME: ThemeSprings = {
-  theme: 'system:dark',
-  themePrimary: '#0b0b0b',     // page background
-  themeSecondary: '#14141e',   // heavy card bg
-  themeTertiary: '#1e1e2e',    // lighter navy panel bg
-  contrastPrimary: '#ffffff',  // primary text
-  contrastSecondary: '#cbd5e1' // secondary text
-};
-
-const color = (v: string | undefined, fb: string) => v ?? fb;
+import { ThemeProps } from '../../../types/types';
+import { useTheme } from '../../hooks/useTheme';
 
 type Section = {
   title: string;
   body?: React.ReactNode;
   code?: { language: 'bash' | 'ts' | 'tsx' | 'json' | 'yaml'; text: string };
 };
+
+// accepts string or spring; falls back to fb if undefined
+const color = (v: string | SpringValue<string> | undefined, fb: string) => v ?? fb;
 
 // list spacing helpers
 const listWrap: React.CSSProperties = { margin: 0, paddingLeft: 20, lineHeight: 1.5 };
@@ -165,10 +157,7 @@ plugins: [['docusaurus-plugin-typedoc',{
 pnpm typedoc`
     }
   },
-  {
-    title: 'Build check before PR',
-    code: { language: 'bash', text: `pnpm build` }
-  },
+  { title: 'Build check before PR', code: { language: 'bash', text: `pnpm build` } },
   {
     title: 'PR checklist',
     body: (
@@ -213,19 +202,21 @@ git push -u origin <section>-doc
 ];
 
 export const Sandbox = ({ themeSprings }: ThemeProps) => {
-  const ts = themeSprings ?? DEFAULT_THEME;
+  // never fabricate ThemeSprings; get real springs from the hook
+  const [fallbackTs] = useTheme(undefined);
+  const ts = themeSprings ?? fallbackTs;
 
   // page + card palette per your color system
   const pageBg = color(ts.themePrimary, '#0b0b0b');
-  const cardBg = color(ts.themeTertiary, '#1e1e2e'); // lighter navy for panels
+  const cardBg = color(ts.themeTertiary, '#1e1e2e');
   const text = color(ts.contrastPrimary, '#ffffff');
   const subtext = color(ts.contrastSecondary, '#cbd5e1');
 
   const sectionGap = 20;
 
   const cardStyle = (i: number): React.CSSProperties => ({
-    background: cardBg,
-    color: text,
+    background: cardBg as any,
+    color: text as any,
     padding: 20,
     borderRadius: 12,
     boxShadow: '0 10px 24px rgba(0,0,0,0.25)',
@@ -237,20 +228,20 @@ export const Sandbox = ({ themeSprings }: ThemeProps) => {
     fontSize: 20,
     margin: 0,
     marginBottom: 12,
-    color: text,
+    color: text as any,
     textAlign: 'left'
   };
 
   const bodyWrap: React.CSSProperties = {
     marginBottom: 12,
-    color: subtext,
+    color: subtext as any,
     fontSize: 16,
     lineHeight: 1.5,
     textAlign: 'left'
   };
 
   const pageIntro: React.CSSProperties = {
-    color: subtext,
+    color: subtext as any,
     marginBottom: sectionGap,
     textAlign: 'center',
     fontSize: 18
@@ -258,7 +249,7 @@ export const Sandbox = ({ themeSprings }: ThemeProps) => {
 
   return (
     <DocLayout title="Docs Sandbox • Contributor Brief" themeSprings={ts}>
-      <div style={{ background: pageBg }}>
+      <div style={{ background: pageBg as any }}>
         <p style={pageIntro}>
           Single workflow for AbsoluteJS docs. One section per branch. PRs gated by CI.
         </p>

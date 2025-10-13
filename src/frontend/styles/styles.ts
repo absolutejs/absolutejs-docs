@@ -26,7 +26,9 @@ export const bodyDefault = (
 });
 
 export const mainDefault: CSSProperties = {
-	alignItems: 'stretch',
+	/* Center children horizontally so page content is centered
+	   while preserving column layout and full height behavior. */
+	alignItems: 'center',
 	display: 'flex',
 	flex: 1,
 	flexDirection: 'column'

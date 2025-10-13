@@ -1,3 +1,4 @@
+// src/frontend/pages/Documentation.tsx
 import { animated } from '@react-spring/web';
 import type { ComponentType } from 'react';
 import { Overview } from '../components/documentation/Overview';
@@ -8,7 +9,7 @@ import { Sidebar } from '../components/sidebar/Sidebar';
 import { useAuthStatus } from '../hooks/useAuthStatus';
 import { ThemeMode, useTheme } from '../hooks/useTheme';
 import { htmlDefault, bodyDefault, mainDefault } from '../styles/styles';
-import type { ThemeProps, ThemeSprings } from '../../types/types';
+import type { ThemeProps } from '../../types/types';
 
 type DocumentationProps = {
   section: string;
@@ -17,40 +18,29 @@ type DocumentationProps = {
 
 const PAGES: Record<string, ComponentType<ThemeProps>> = {
   overview: Overview,
-  sandbox: Sandbox,
-};
-
-// fallback so bodyDefault(...) never sees undefined
-const DEFAULT_THEME: ThemeSprings = {
-  theme: 'system:dark',
-  themePrimary: '#0b0b0b',
-  themeSecondary: '#14141e',
-  themeTertiary: '#1e1e2e',
-  contrastPrimary: '#ffffff',
-  contrastSecondary: '#cbd5e1',
+  sandbox: Sandbox
 };
 
 export const Documentation = ({ section, theme }: DocumentationProps) => {
   const { user, handleSignOut } = useAuthStatus();
-  const [themeSprings, setTheme] = useTheme(theme);
-  const safeTheme = (themeSprings ?? DEFAULT_THEME) as ThemeSprings;
+  const [themeSprings, setTheme] = useTheme(theme); // always returns real springs
 
   const Page = PAGES[section] ?? Overview;
 
   return (
     <html lang="en" style={htmlDefault}>
       <Head />
-      <animated.body style={bodyDefault(safeTheme)}>
+      <animated.body style={bodyDefault(themeSprings)}>
         <Navbar
           setTheme={setTheme}
-          themeSprings={safeTheme}
+          themeSprings={themeSprings}
           user={user}
           handleSignOut={handleSignOut}
         />
         <main style={mainDefault}>
           <div style={{ display: 'flex', flex: 1, width: '100%' }}>
-            <Sidebar themeSprings={safeTheme} />
-            <Page themeSprings={safeTheme} />
+            <Sidebar themeSprings={themeSprings} />
+            <Page themeSprings={themeSprings} />
           </div>
         </main>
       </animated.body>
