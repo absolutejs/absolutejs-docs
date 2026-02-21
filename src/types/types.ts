@@ -19,7 +19,7 @@ type NavbarDropdown = {
 
 export const isNavbarDropdown = (
 	element: NavbarElement
-): element is NavbarDropdown => 'links' in element;
+) => 'links' in element;
 
 export type NavbarElement = NavbarLink | NavbarDropdown;
 
@@ -38,7 +38,7 @@ export type MenuButton = {
 
 export type MenuItem = MenuDropdown | MenuButton;
 
-export const isMenuDropdown = (element: MenuItem): element is MenuDropdown =>
+export const isMenuDropdown = (element: MenuItem) =>
 	'buttons' in element;
 
 export type DocsView = keyof typeof docsViews;

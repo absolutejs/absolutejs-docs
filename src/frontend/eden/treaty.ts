@@ -1,4 +1,4 @@
-import { treaty } from '@elysiajs/eden';
+import { Treaty, treaty } from '@elysiajs/eden';
 import type { Server } from '../../backend/server';
 
 const serverUrl =
@@ -6,4 +6,4 @@ const serverUrl =
 		? window.location.origin
 		: 'http://localhost:3000';
 
-export const server = treaty<Server>(serverUrl);
+export const server: Treaty.Create<Server> = treaty<Server>(serverUrl);

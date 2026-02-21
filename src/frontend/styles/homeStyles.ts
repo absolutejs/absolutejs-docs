@@ -205,7 +205,7 @@ export const logoImageStyle: CSSProperties = {
 
 export const ctaCardStyle = (
 	themeSprings: ThemeSprings
-): AnimatedCSSProperties => ({
+): CSSProperties => ({
 	alignItems: 'center',
 	background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
 	borderRadius: '20px',

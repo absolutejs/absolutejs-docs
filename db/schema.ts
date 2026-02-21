@@ -1,9 +1,12 @@
 import {
+	index,
 	jsonb,
 	pgEnum,
 	pgTable,
+	serial,
 	text,
 	timestamp,
+	uuid,
 	varchar
 } from 'drizzle-orm/pg-core';
 import { PROVIDER_STATUSES } from '../src/constants';
@@ -37,11 +40,37 @@ export const unknownErrorLogs = pgTable('unknown_error_logs', {
 	timestamp: timestamp().notNull().defaultNow()
 });
 
+export const telemetryEvents = pgTable(
+	'telemetry_events',
+	{
+		id: serial('id').primaryKey(),
+		event: varchar('event', { length: 64 }).notNull(),
+		anonymous_id: uuid('anonymous_id').notNull(),
+		version: varchar('version', { length: 32 }),
+		os: varchar('os', { length: 16 }),
+		arch: varchar('arch', { length: 16 }),
+		bun_version: varchar('bun_version', { length: 32 }),
+		client_timestamp: timestamp('client_timestamp', {
+			withTimezone: true
+		}).notNull(),
+		server_timestamp: timestamp('server_timestamp', { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		payload: jsonb('payload').$type<Record<string, unknown>>().default({})
+	},
+	(table) => [
+		index('idx_telemetry_event').on(table.event),
+		index('idx_telemetry_server_timestamp').on(table.server_timestamp),
+		index('idx_telemetry_anonymous_id').on(table.anonymous_id)
+	]
+);
+
 export const schema = {
 	users,
 	providers,
 	errorLogs,
-	unknownErrorLogs
+	unknownErrorLogs,
+	telemetryEvents
 };
 
 export type SchemaType = typeof schema;
@@ -58,3 +87,6 @@ export type NewErrorLog = typeof errorLogs.$inferInsert;
 
 export type UnknownErrorLog = typeof unknownErrorLogs.$inferSelect;
 export type NewUnknownErrorLog = typeof unknownErrorLogs.$inferInsert;
+
+export type TelemetryEvent = typeof telemetryEvents.$inferSelect;
+export type NewTelemetryEvent = typeof telemetryEvents.$inferInsert;

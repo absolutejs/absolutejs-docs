@@ -75,7 +75,7 @@ while (true) {
 		// Map indices to actions and filter out any undefined just in case
 		actions = indices
 			.map((n) => validActions[n - 1])
-			.filter((a): a is Action => a !== undefined);
+			.filter((a) => a !== undefined);
 		if (actions.length > 0) {
 			break;
 		}

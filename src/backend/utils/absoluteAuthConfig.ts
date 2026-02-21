@@ -24,8 +24,9 @@ export const absoluteAuthConfig = (db: DatabaseType) =>
 			authProvider,
 			providerInstance,
 			tokenResponse,
-			userSessionId,
-			session
+			session,
+			unregisteredSession,
+			cookie
 		}) => {
 			await handleStatusUpdate({
 				authProvider,
@@ -40,8 +41,9 @@ export const absoluteAuthConfig = (db: DatabaseType) =>
 				providerInstance,
 				session,
 				tokenResponse,
-				userSessionId,
-				createUser: async (userIdentity) => {
+				unregisteredSession,
+				user_session_id: cookie.user_session_id,
+				onNewUser: async (userIdentity: Record<string, unknown>) => {
 					const user = await createUser({
 						authProvider,
 						db,
@@ -52,7 +54,7 @@ export const absoluteAuthConfig = (db: DatabaseType) =>
 
 					return user;
 				},
-				getUser: async (userIdentity) => {
+				getUser: async (userIdentity: Record<string, unknown>) => {
 					const user = await getUser({
 						authProvider,
 						db,
@@ -131,6 +133,6 @@ export const absoluteAuthConfig = (db: DatabaseType) =>
 				);
 			}
 
-			session[userSessionId] = undefined;
+			delete session[userSessionId];
 		}
 	});

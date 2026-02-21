@@ -18,7 +18,7 @@ type DocumentationProps = {
 	initialView: DocsView;
 };
 
-const findSectionForView = (view: DocsView): string | null => {
+const findSectionForView = (view: DocsView) => {
 	for (const section of sidebarData) {
 		if (isMenuDropdown(section)) {
 			if (section.buttons.some((btn) => btn.id === view)) {
@@ -94,7 +94,9 @@ export const Documentation = ({ theme, initialView }: DocumentationProps) => {
 					user={user}
 					handleSignOut={handleSignOut}
 				/>
-				<main style={{ ...mainDefault('hidden'), alignItems: 'stretch' }}>
+				<main
+					style={{ ...mainDefault('hidden'), alignItems: 'stretch' }}
+				>
 					<div
 						style={{
 							display: 'flex',
