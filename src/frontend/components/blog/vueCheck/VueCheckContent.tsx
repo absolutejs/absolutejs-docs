@@ -696,13 +696,12 @@ const Differences = () => (
 			<div>
 				<dt>A URL before a prop</dt>
 				<dd>
-					Vue’s codegen turns the <code>//</code> in a URL prop into
-					the start of a comment, which hides the props after it. In{' '}
+					In <code>vue-tsc</code> 3.3.14, a URL prop can hide a type
+					error in the next prop. For example,{' '}
 					<code>{`<Child href="https://example.com" :count="'text'" />`}</code>
-					, <code>vue-tsc</code> never checks <code>count</code>.
-					vue-check restores the URL before checking, so it reports
-					the error, as <code>vue-tsc</code> does when{' '}
-					<code>count</code> comes first. Reported upstream as{' '}
+					{' '}passes even when <code>count</code> requires a number.
+					vue-check reports the error in either prop order, as does{' '}
+					<code>vue-tsc</code> 3.4.0, which includes the fix for{' '}
 					<a href="https://github.com/vuejs/language-tools/issues/6360">
 						vuejs/language-tools#6360
 					</a>
@@ -720,15 +719,6 @@ const Differences = () => (
 						vuejs/language-tools#6361
 					</a>
 					.
-				</dd>
-			</div>
-			<div>
-				<dt>Vue files in a linked workspace package</dt>
-				<dd>
-					A Vue file reached through a workspace package’s link in{' '}
-					<code>node_modules</code> is checked at its real path by
-					vue-check and at the linked path by <code>vue-tsc</code>, so
-					an error in it is reported under the other path.
 				</dd>
 			</div>
 			<div>
