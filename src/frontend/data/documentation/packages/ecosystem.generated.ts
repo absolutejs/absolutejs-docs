@@ -20650,7 +20650,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'fb1522f56c2f4febefaf4b2f150b1c62e9b4619c6176c9381a27f0eea3e2c19c',
+			'906d3f865999f13a0c51e8901cc4950e94bcdc1296f7090cd599ba63e289680c',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20760,14 +20760,15 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.',
 					'Monitor a shared pool',
 					'Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Compute alone keeps timing collection off and adds no metrics route.',
-					'Example queries cover slot utilization, queue latency and reservation pressure.'
+					'Example queries cover slot utilization, queue latency and reservation pressure.',
+					'With both plugins selected and a nonempty server-side METRICS_TOKEN, open /metrics/compute and enter the token to see live worker capacity, latency percentiles and reservation guidance. Connect over HTTPS or loopback. Without a token the starter leaves the dashboard unmounted. The public sign-in page contains no pool data. The dashboard keeps up to five minutes of samples in this tab. Use Prometheus for history across restarts or multiple replicas.'
 				],
 				title: 'Typed CPU tasks'
 			}
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.13'
+		version: '0.21.14'
 	},
 	{
 		api: [
@@ -42368,7 +42369,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'type',
 						name: 'MetricsPluginOptions',
 						signature:
-							"type MetricsPluginOptions = {\n    registry: MetricsRegistry;\n    /** Default `'/metrics'`. */\n    path?: string;\n    /**\n     * Optional request authorization. Runs before collection; return `false`\n     * to reject the scrape. Omit only on a trusted/internal listener.\n     */\n    authorize?: (request: Request) => boolean | Promise<boolean>;\n    /** Override the default 401 Bearer response for rejected scrapes. */\n    onUnauthorized?: (request: Request) => Response | Promise<Response>;\n    /**\n     * Optional Elysia factory. If omitted we dynamically import `elysia`.\n     * Inject a mock for tests.\n     */\n    makeElysia?: () => ElysiaLike;\n};"
+							"type MetricsPluginOptions = {\n    registry: MetricsRegistry;\n    /** Serve a Compute dashboard at <path>/compute. Requires authorize. */\n    computeDashboard?: boolean;\n    /** Default `'/metrics'`. */\n    path?: string;\n    /**\n     * Optional request authorization. Runs before collection; return `false`\n     * to reject the scrape. Omit only on a trusted/internal listener.\n     */\n    authorize?: (request: Request) => boolean | Promise<boolean>;\n    /** Override the default 401 Bearer response for rejected scrapes. */\n    onUnauthorized?: (request: Request) => Response | Promise<Response>;\n    /**\n     * Optional Elysia factory. If omitted we dynamically import `elysia`.\n     * Inject a mock for tests.\n     */\n    makeElysia?: () => ElysiaLike;\n};"
 					},
 					{
 						description: '',
@@ -42754,7 +42755,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/metrics/manifest.json'
 		],
 		readmeDigest:
-			'cee83f734f3ed23142249ca6a182d4ceb7ef618df8d1738907b5b671bccc6b03',
+			'c412120f0c2d90edbe0a53721d765eb112b186833d010b78402e9f45ce0fd094',
 		readmeSamples: [
 			{
 				code: 'bun add @absolutejs/metrics',
@@ -42851,14 +42852,21 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Check your reservation',
 					'Average fraction of available slots occupied over five minutes per pool and scrape target, including worker startup and transport. Exclude pools with zero capacity. This measures wall time in occupied slots.',
 					'Foreground p99 seconds waiting for a worker. Replace queue with execution for handler wall time or total for end-to-end call time. Queue observations include cancelled waits. Handler observations require a reply. Total includes admission failures, so check the counters too.',
-					'This last query shows the fraction of scrapes when background work was waiting despite a free slot. If it stays high and foreground waits are low, try a smaller reservation under representative load. If foreground waits rise with both slots occupied, compare a larger reservation or a separate pool. Check abs_compute_tasks_total for OVERLOADED, TIMEOUT and NO_CAPACITY. A full shared pending queue can reject calls even when a reservation exists. Scrape gauges can miss short bursts. Compare latency histograms and rejection rates before changing concurrency.'
+					'This last query shows the fraction of scrapes when background work was waiting despite a free slot. If it stays high and foreground waits are low, try a smaller reservation under representative load. If foreground waits rise with both slots occupied, compare a larger reservation or a separate pool. Check abs_compute_tasks_total for OVERLOADED, TIMEOUT and NO_CAPACITY. A full shared pending queue can reject calls even when a reservation exists. Scrape gauges can miss short bursts. Compare latency histograms and rejection rates before changing concurrency.',
+					'Live Compute dashboard',
+					"Enable the dashboard on the same Elysia plugin that serves Prometheus. Register computeCollector(pool.metrics, { labels: { pool: 'api' } }) as above, with a different static pool label per pool. Set metrics: true on each pool to include timings.",
+					'Visit /metrics/compute over HTTPS or loopback. Enter the token in the page, never in the URL. The sign-in shell is public. The data endpoint at /metrics/compute/data uses the same authorization as the scrape. A custom scrape path replaces the /metrics prefix. The dashboard is off by default and requires an authorization callback. The built-in client uses bearer authentication. Disconnect or reload to forget the token.',
+					'Phone view. Screenshots use local tasks with synthetic delays. They illustrate the UI and are not benchmarks.',
+					'Each connected tab collects the registry every five seconds. The feed only includes Compute numbers and pool names. History stays in memory for up to five minutes. A server change, counter reset, changed reservation or gap over 15 seconds starts a new window. Use a sticky target for a replicated service and Prometheus for fleet history. Pause to stop polling.',
+					'Utilization uses busy slot seconds divided by capacity and elapsed time.',
+					'The latency chart shows interval p95. The table estimates p50, p95 and p99'
 				],
 				title: 'Compute pools'
 			}
 		],
 		repository: 'https://github.com/absolutejs/metrics',
 		subpackages: [],
-		version: '0.5.0'
+		version: '0.6.0'
 	},
 	{
 		api: [

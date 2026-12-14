@@ -268,6 +268,27 @@ export const QueueOperationsView = ({
 						endpoint returns 401.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With the token set, open <code>/metrics/compute</code>{' '}
+						on localhost or over HTTPS and enter the token. Select a
+						pool to see utilization, queue depth and estimated p50,
+						p95 and p99 latency. Compare foreground and background
+						work over the last minute or five minutes. The browser
+						collects samples while connected. Keep it on one replica
+						so that counters stay comparable.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						In an existing app, register a Compute collector for
+						each pool with a unique <code>pool</code> label. Enable{' '}
+						<code>metrics: true</code> on the pool for timings and
+						set <code>computeDashboard: true</code> on{' '}
+						<code>metricsPlugin</code> with an{' '}
+						<code>authorize</code> callback. The sign-in page is
+						public. The callback protects both{' '}
+						<code>/metrics/compute/data</code> and{' '}
+						<code>/metrics</code>. Capacity suggestions never change
+						pool settings.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Compare <code>abs_compute_queue_seconds</code> with{' '}
 						<code>abs_compute_execution_seconds</code> by workload.
 						If background waits are long and{' '}
