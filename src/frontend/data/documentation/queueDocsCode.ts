@@ -15,6 +15,22 @@ createQueueWorker({
 });
 // → 'queue.error' events with jobKind, attempts, and maxAttempts in
 //   metadata and the job id as the audit target`;
+export const queueCompute = `// src/backend/jobs.ts
+import { createJobRegistry, defineJobs, t } from '@absolutejs/queue';
+import { sum } from './compute';
+
+export const jobs = defineJobs({
+  total: t.Array(t.Number(), { maxItems: 10000 })
+});
+
+export const registry = createJobRegistry(jobs).on(
+  'total',
+  sum.handler(({ total }, { id, signal }) => {
+    signal.throwIfAborted();
+    console.log(id, total);
+  })
+);`;
+
 export const queueDefineJobs = `import { defineJobs, t } from '@absolutejs/queue';
 
 const jobs = defineJobs({

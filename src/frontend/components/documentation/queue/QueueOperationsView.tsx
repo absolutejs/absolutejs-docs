@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import { DocsViewProps, ThemeSprings } from '../../../../types/springTypes';
 import {
 	queueAuditWiring,
+	queueCompute,
 	queueRoutes,
 	queueWorker,
 	queueWorkerSplit
@@ -35,6 +36,7 @@ const noop = () => undefined;
 const tocItems: TocItem[] = [
 	{ href: '#queue-operations', label: 'Overview' },
 	{ href: '#worker', label: 'Worker' },
+	{ href: '#compute', label: 'Shared Compute Pool' },
 	{ href: '#deployment', label: 'Deployment Split' },
 	{ href: '#routes', label: 'Admin Routes' },
 	{ href: '#metrics', label: 'Metrics & Drain' },
@@ -215,6 +217,57 @@ export const QueueOperationsView = ({
 					</p>
 				</section>
 
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="compute"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Shared Compute Pool
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						Run{' '}
+						<code>
+							bun create absolutejs my-app --skip --plugin
+							@absolutejs/compute
+						</code>{' '}
+						with Bun 1.4.2 or newer. The starter exposes{' '}
+						<code>POST /compute/total</code>. Send{' '}
+						<code>[10, 20, 12]</code> as JSON to get a total of 42.
+						To run the same task from Queue, install{' '}
+						<code>@absolutejs/queue</code> and register the bound
+						task in the same process.
+					</p>
+					<PrismPlus
+						codeString={queueCompute}
+						language="typescript"
+						showLineNumbers={true}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Pass the registry to your worker. Replace the log with
+						an awaited, idempotent write keyed by job ID. The
+						starter uses <code>reserveForeground: 'auto'</code> from{' '}
+						<code>@absolutejs/compute</code> 0.2.0. With two worker
+						slots, one stays available to foreground calls. A single
+						slot serves both kinds of work. The bound handler marks
+						work as background. Custom handlers can pass{' '}
+						<code>{'{ background: true, signal }'}</code> to{' '}
+						<code>pool.run</code>. Set Queue concurrency near the
+						available background capacity and drain Queue before
+						stopping the server.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With PostgreSQL, use{' '}
+						<code>@absolutejs/queue-postgres</code> 0.2.1 or newer.
+						Each claim uses one statement so a disconnected claim
+						needs no client rollback. If the reply is lost after
+						commit, let the lease expire and use fenced completion.
+						Separate application transactions can still hit the
+						postgres.js 3.4.9 rollback failure after a disconnect.
+					</p>
+				</section>
 				<section style={sectionStyle}>
 					<AnchorHeading
 						id="deployment"

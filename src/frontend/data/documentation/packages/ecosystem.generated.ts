@@ -19881,6 +19881,306 @@ export const ecosystemProjects: EcosystemProject[] = [
 		version: '0.7.0'
 	},
 	{
+		api: [
+			{
+				entryPoint: '@absolutejs/compute',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'ComputeError',
+						signature: 'ComputeError'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'capacity',
+						signature: 'capacity'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'defineTask',
+						signature:
+							'function defineTask<I, O>(url: string, execute: (input: I) => O): {\n    readonly url: string;\n    readonly execute: (input: I) => O;\n};'
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'RunOptions',
+						signature:
+							'interface RunOptions extends ScheduleOptions {\n    /** Optional static label for telemetry. Never pass request data here. */\n    taskName?: string;\n}'
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'TaskTiming',
+						signature:
+							"interface TaskTiming {\n    readonly taskName?: string;\n    readonly outcome: 'completed' | 'failed' | 'aborted' | ComputeError['code'];\n    readonly totalMs: number;\n    /** Only available when the worker replied. Includes transport and startup. */\n    readonly busyMs?: number;\n}"
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'PoolOptions',
+						signature:
+							"interface PoolOptions extends Budget {\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'createPool',
+						signature:
+							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    close: () => Promise<void>;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ComputePool',
+						signature:
+							'type ComputePool = ReturnType<typeof createPool>;'
+					},
+					{
+						description:
+							"Bind a task to an existing pool without allocating or owning workers. A Queue handler forwards the claim's signal and awaits result persistence before reporting success. Queue retains responsibility for retries.",
+						kind: 'function',
+						name: 'bindTask',
+						signature:
+							"function bindTask<I, O>(pool: ComputePool, task: ReturnType<typeof defineTask<I, O>>, { taskName, timeoutMs }?: Pick<RunOptions, 'taskName' | 'timeoutMs'>): {\n    run: (input: I, options?: RunOptions) => Promise<Awaited<O>>;\n    handler: <C extends {\n        signal: AbortSignal;\n    }>(onResult: (result: Awaited<O>, context: C, input: I) => void | Promise<void>) => (input: I, context: C) => Promise<void>;\n};"
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/elysia',
+				symbols: [
+					{
+						description:
+							'A supplied pool belongs to the caller and can also serve Queue handlers.',
+						kind: 'function',
+						name: 'compute',
+						signature:
+							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            close: () => Promise<void>;\n        };\n    };\n    store: {};\n    derive: {};\n}, {\n    typebox: {};\n    error: [];\n}, import("elysia").DefaultMetadata, {}, import("elysia").DefaultEphemeral, import("elysia").DefaultEphemeral>;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/scheduler',
+				symbols: [
+					{
+						description: '',
+						kind: 'class',
+						name: 'ComputeError',
+						signature:
+							"class ComputeError extends Error {\n    readonly code: 'CLOSED' | 'OVERLOADED' | 'TIMEOUT' | 'NO_CAPACITY' | 'EXIT' | 'STARTUP';\n    constructor(code: 'CLOSED' | 'OVERLOADED' | 'TIMEOUT' | 'NO_CAPACITY' | 'EXIT' | 'STARTUP');\n}"
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'RunOptions',
+						signature:
+							'interface RunOptions {\n    signal?: AbortSignal;\n    timeoutMs?: number;\n    transfer?: ArrayBuffer[];\n    affinity?: number;\n    background?: boolean;\n}'
+					},
+					{
+						description:
+							"Worker protocol: requests and replies share a numeric id. Entries that initialize asynchronously can send {type:'ready'} before receiving work.",
+						kind: 'function',
+						name: 'createScheduler',
+						signature:
+							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    close: () => Promise<void>;\n    recycle: () => void;\n};'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/budget',
+				symbols: [
+					{
+						description: '',
+						kind: 'function',
+						name: 'integer',
+						signature:
+							'function integer(name: string, value: number, min?: number): number;'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'resources',
+						signature:
+							'function resources(readText?: (file: string) => string, fallbackBytes?: number): {\n    cpu: number;\n    bytes: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'Budget',
+						signature:
+							'interface Budget {\n    /** Maximum across all AbsoluteJS cluster processes. */\n    maxWorkers?: number;\n    /** Estimated total worker budget in MiB, not a hard memory limit. */\n    memoryMiB?: number;\n    workerMiB?: number;\n    processes?: number;\n    reserveMiB?: number;\n}'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'capacity',
+						signature:
+							'function capacity(options: Budget, available?: {\n    cpu: number;\n    bytes: number;\n}): number;'
+					}
+				]
+			}
+		],
+		category: 'Dev Tools',
+		commands: [
+			{
+				command: 'tsc -p tsconfig.build.json',
+				name: 'build'
+			},
+			{
+				command:
+					'bun run typecheck && bun run test && bun run build && bun tests/smoke.mjs',
+				name: 'check'
+			},
+			{
+				command: 'absolute-changelog check',
+				name: 'check:package'
+			},
+			{
+				command: 'bun test --max-concurrency 1',
+				name: 'test'
+			},
+			{
+				command: 'bash tests/deployment/run.sh',
+				name: 'test:deployment'
+			},
+			{
+				command: 'tsc --noEmit',
+				name: 'typecheck'
+			}
+		],
+		description:
+			'Bounded, typed Bun worker pools for Elysia and background jobs',
+		directory: 'compute',
+		kind: 'package',
+		name: 'Compute',
+		packageName: '@absolutejs/compute',
+		private: false,
+		publicExports: [
+			'@absolutejs/compute',
+			'@absolutejs/compute/elysia',
+			'@absolutejs/compute/scheduler',
+			'@absolutejs/compute/budget'
+		],
+		readmeDigest:
+			'9437e98025fed2e8ac86e8ea52b3f210a35c84fe9386a97c0df2b096d0712f3f',
+		readmeSamples: [
+			{
+				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
+				description:
+					'Use one default export per file. Keep module initialization cheap and free of side effects because the caller and worker both import this file.',
+				heading: 'Define a task',
+				language: 'typescript'
+			},
+			{
+				code: "import { Elysia, t } from 'elysia';\nimport { compute } from '@absolutejs/compute/elysia';\nimport total from './total';\n\nexport const app = new Elysia()\n    .use(compute({ maxWorkers: 2, maxPending: 8 }))\n    .post('/total', {\n        body: t.Array(t.Number(), { maxItems: 100000 })\n    }, ({ body, compute, request }) =>\n        compute.run(total, new Float64Array(body), { signal: request.signal })\n    );",
+				description: 'Working example for Use with Elysia 2 and Eden.',
+				heading: 'Use with Elysia 2 and Eden',
+				language: 'typescript'
+			}
+		],
+		readmeTopics: [
+			{
+				description:
+					'Run trusted, CPU-intensive TypeScript in a bounded pool of Bun worker threads. Prefer a native asynchronous API when one already does the job. Queue owns durability, retries and scheduling. Compute owns execution while a caller waits.',
+				details: [],
+				title: 'Overview'
+			},
+			{
+				description:
+					'Use one default export per file. Keep module initialization cheap and free of side effects because the caller and worker both import this file.',
+				details: [],
+				title: 'Define a task'
+			},
+			{
+				description:
+					'Eden infers the result as { total: number }. The plugin closes its pool on stop. An existing pool passed as compute(pool) stays caller-owned. Share one pool per process so HTTP requests and Queue jobs use the same budget.',
+				details: [],
+				title: 'Use with Elysia 2 and Eden'
+			},
+			{
+				description:
+					'Use bindTask when the route body and job payload match the task input. The same pool limits all submissions. No additional threads are reserved for a binding. A one-off call can override the timeout or timing label.',
+				details: [
+					"The handler passes Queue's signal to the worker pool and awaits the result callback before completing the job. Its third argument is the original input. Use the job ID for idempotent writes and honor the signal during persistence. The binding timeout covers waiting and execution. Queue's handler deadline covers persistence too. A callback failure reaches Queue's retry policy. The caller owns the pool and closes it after both consumers drain."
+				],
+				title: 'Share a typed task between HTTP and Queue'
+			},
+			{
+				description:
+					"Set reserveForeground: 'auto' on a shared pool to keep one worker slot available to foreground calls when the process has at least two slots. A single-slot pool continues to serve both kinds of work. The default is zero reserved slots. An integer reserves that many slots per process. If it covers the whole pool, background calls reject with NO_CAPACITY.",
+				details: [
+					"bindTask(...).handler(...) marks each Compute submission as background. For custom handlers pass { background: true, signal: ctx.signal } to pool.run or the bound task's run. Regular calls can use every worker. Background tasks wait when their share is busy. Eligible foreground calls can pass them. Both use the same pending limit and timeout. A full backlog can still reject requests when no slot is available. Reservation does not preempt work, reserve CPU cores or change Queue leases. Keep Queue concurrency near the background capacity to avoid holding claims while waiting."
+				],
+				title: 'Reserve capacity for HTTP'
+			},
+			{
+				description:
+					'Stop accepting work and let your queue drain before calling await pool.close(). Closing rejects queued and running jobs and waits for worker exits. Compute never retries automatically. Keep external effects in the caller and account for Queue retries.',
+				details: [],
+				title: 'Adapt a different Queue payload'
+			},
+			{
+				description:
+					'Use one pool per process. By default Queue can fill every worker, so a request can wait or receive OVERLOADED. For independent process lifecycles, give it a separate pool in its own process. Set processes to the total number of processes sharing the budget when launching Queue independently. For example, two processes sharing maxWorkers: 2 each get at most one worker. Check pool.stats().limit at startup. When it is zero, pause Queue consumption to avoid spending retries on NO_CAPACITY.',
+				details: [
+					'See the PostgreSQL recovery and capacity tests for the scenarios and instructions. A crash can repeat an already committed write. Use idempotent persistence even with claim fencing.'
+				],
+				title: 'Clustered Queue deployments'
+			},
+			{
+				description:
+					'Pass onTiming to the pool or Elysia plugin. Supply a static taskName when you want to group observations by task.',
+				details: [
+					'One event is scheduled for every call, including rejected submissions. totalMs measures the call through settlement. On a worker reply, busyMs measures dispatch through reply, including transport and cold startup. The difference includes admission, cloning and waiting for a slot. A timeout, abort, exit or rejected submission can have no reply, so busyMs can be absent. Outcomes include completed, failed, aborted and the pool error codes. The event excludes task paths, inputs, outputs and exception details. Keep labels free of user data. Observers run on the caller thread. Keep them lightweight. Their errors are isolated, and shutdown does not wait for asynchronous exporters.'
+				],
+				title: 'Task timing'
+			},
+			{
+				description:
+					'The default cap is 4 workers with a 512 MiB total estimate and 128 MiB per',
+				details: [
+					'worker. At construction, the pool reserves 256 MiB of available memory and checks CPU availability and Linux cgroup v2 limits. It divides the resulting cap by ABSOLUTE_CLUSTER_WORKERS (or explicit processes), rounding down. If fewer than one worker fits per process, runs reject with NO_CAPACITY. A separate Queue process may be preferable on a fully occupied cluster.',
+					'These estimates guide sizing. Use operating system limits for enforcement.',
+					'Bound input sizes separately. Each pool calculates its own budget.',
+					'The default pending limit is 32 jobs per pool. Handle ComputeError codes',
+					'OVERLOADED and NO_CAPACITY at your HTTP boundary, for example with 503. No fallback runs a task on the request thread.',
+					'timeoutMs defaults to 30000 including queue time. A timeout rejects with',
+					'TIMEOUT. Aborting rejects with the signal reason. Both retire a running worker. A native call can delay exit. A retiring worker still occupies its slot. Idle workers retire after idleMs (default 10000).',
+					'pool.stats() reports limit, workers, active, pending and closed.',
+					'Use structured-cloneable data. For large input buffers pass',
+					'{ transfer: [buffer] } to give up ownership immediately. Results are cloned. Only pass task definitions imported from trusted files. Never accept a task URL from a request. Worker threads share process privileges.',
+					'Use a separate task module on disk. Bundlers must preserve its URL and',
+					'package the worker entry. In an AbsoluteJS dev runtime that installs the Compute reload hook, successful server edits retire idle workers immediately. Running work finishes, then queued jobs start on fresh workers. Always close caller-owned pools on shutdown.'
+				],
+				title: 'Capacity and failures'
+			},
+			{
+				description:
+					'See Compute tasks for the server build convention and deployment checks. Use the direct default export shown above. Deploy the entire prepared directory, including hidden files, or use the compiled executable. Keep pools in the server and task modules free of application startup effects.',
+				details: [],
+				title: 'AbsoluteJS server builds'
+			},
+			{
+				description:
+					'Run bun install --frozen-lockfile, then bun run check for type checks, tests, declaration and JS output, and a smoke test of the package exports. bun run bench runs sequential PBKDF2 workloads and measures the intervals between 2 ms timer callbacks. It checks every digest. Compare job throughput alongside the p95 interval. This measures event-loop responsiveness on the local machine, independent of HTTP or database latency.',
+				details: ['See the roadmap for remaining integration work.'],
+				title: 'Development'
+			},
+			{
+				description:
+					"Use createScheduler from @absolutejs/compute/scheduler with a trusted worker entry URL and a fixed limit. Workers receive jobs with a numeric id and reply with the same id. A worker using waitForReady must first send {type: 'ready'}. A STARTUP error means a job was never dispatched. Callers choose the fallback policy. The scheduler handles affinity, idle retirement, cancellation, and timing. The @absolutejs/compute/budget entry exports resource detection and capacity calculation.",
+				details: [],
+				title: 'Build tools'
+			}
+		],
+		repository: 'https://github.com/absolutejs/compute',
+		subpackages: [],
+		version: '0.2.0'
+	},
+	{
 		api: [],
 		category: 'Dev Tools',
 		commands: [],
@@ -20334,7 +20634,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'ff94814326648365392ac0792301a9d6005c4e4077611c03cb1a4ae2d84e4032',
+			'd076cdb8567b5e00b94923f834ff118bef244a59382ec70e874ba9f2e88e2f26',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20432,14 +20732,23 @@ export const ecosystemProjects: EcosystemProject[] = [
 					"SQL database. MongoDB projects pin Prisma 6.19.3, because Prisma 7 does not support MongoDB yet (Prisma's documentation directs MongoDB users to v6.19). They need a replica set, which the generated Docker database provides. The npm latest tag for prisma currently points at an 8.0 release candidate, so Prisma is always pinned, including under --lts.",
 					'All other pins are checked against their latest published release channel.',
 					'Automatic authentication setup currently supplies a complete Google configuration and requires a persistent database. Configure other login providers explicitly using @absolutejs/auth after creation; the CLI rejects unsupported automatic provider configurations instead of silently omitting them. Auth sessions are in-memory by default; configure a shared session store for multi-instance hosting.',
-					'bun run check-versions checks every scaffold pin against that policy. bun run check:package runs typechecking, unit tests, compilation and release metadata validation. bun run test:starters scaffolds representative frontend, plugin, database and agentic combinations into a temporary directory, installs real registry dependencies, and checks TypeScript and ESLint. SQLite cases also exercise generated HTTP validation and persistence using an isolated database. The matrix creates Docker configuration files but does not start containers or connect to paid providers. Use SCAFFOLD_CHECK_CASES=sqlite-auth,all-frontends to select cases. Hosted database credentials and real OAuth acceptance are separate integration checks, not implied by this matrix.'
+					'bun run check-versions checks every scaffold pin against that policy. bun run check:package runs typechecking, unit tests, compilation and release metadata validation. bun run test:starters scaffolds representative frontend, plugin, database and agentic combinations into a temporary directory, installs real registry dependencies, and checks TypeScript and ESLint. SQLite cases also exercise generated HTTP validation and persistence using an isolated database. The matrix creates Docker configuration files but does not start containers or connect to paid providers. Use SCAFFOLD_CHECK_CASES=sqlite-auth,all-frontends to select cases. Hosted database credentials and real OAuth acceptance are separate integration checks, not implied by this matrix.',
+					'Checked array and dictionary access'
 				],
 				title: 'Scaffold compatibility and verification'
+			},
+			{
+				description:
+					'Run bun create absolutejs my-app --skip --plugin @absolutejs/compute with Bun 1.4.2 or newer. The opt-in starter adds a typed POST /compute/total route to the existing API for every frontend. Send [10, 20, 12] as JSON to get {"total":42}. Replace the sum in src/backend/total.ts with your CPU-intensive work. A small sum is just an example.',
+				details: [
+					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.'
+				],
+				title: 'Typed CPU tasks'
 			}
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.20.7'
+		version: '0.21.12'
 	},
 	{
 		api: [
@@ -45973,12 +46282,174 @@ export const ecosystemProjects: EcosystemProject[] = [
 		repository: 'https://github.com/absolutejs/queue-adapters',
 		subpackages: [
 			{
-				api: [],
+				api: [
+					{
+						entryPoint: '@absolutejs/queue-postgres',
+						symbols: [
+							{
+								description: '',
+								kind: 'export',
+								name: 'createNeonJobStore',
+								signature: 'createNeonJobStore'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'neonConfig',
+								signature: 'neonConfig'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'CreateNeonJobStoreOptions',
+								signature: 'CreateNeonJobStoreOptions'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'createPostgresJobStore',
+								signature: 'createPostgresJobStore'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'CreatePostgresJobStoreOptions',
+								signature: 'CreatePostgresJobStoreOptions'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueJobsTable',
+								signature: 'queueJobsTable'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueSchema',
+								signature: 'queueSchema'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobInsert',
+								signature: 'QueueJobInsert'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobRow',
+								signature: 'QueueJobRow'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'buildPostgresJobStore',
+								signature: 'buildPostgresJobStore'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/postgres',
+						symbols: [
+							{
+								description: '',
+								kind: 'type',
+								name: 'CreatePostgresJobStoreOptions',
+								signature:
+									'type CreatePostgresJobStoreOptions<Def extends JobDefinition> = {\n    jobs: Def;\n} & ({\n    client: PostgresClient;\n} | {\n    connectionString: string;\n});'
+							},
+							{
+								description: '',
+								kind: 'value',
+								name: 'createPostgresJobStore',
+								signature:
+									'const createPostgresJobStore: <const Def extends JobDefinition>(options: CreatePostgresJobStoreOptions<Def>) => JobStore<JobMapFromDefinition<Def>>;'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/neon',
+						symbols: [
+							{
+								description: '',
+								kind: 'export',
+								name: 'neonConfig',
+								signature: 'neonConfig'
+							},
+							{
+								description: '',
+								kind: 'type',
+								name: 'CreateNeonJobStoreOptions',
+								signature:
+									'type CreateNeonJobStoreOptions<Def extends JobDefinition> = {\n    jobs: Def;\n} & ({\n    connectionString: string;\n} | {\n    pool: Pool;\n});'
+							},
+							{
+								description: '',
+								kind: 'value',
+								name: 'createNeonJobStore',
+								signature:
+									'const createNeonJobStore: <const Def extends JobDefinition>(options: CreateNeonJobStoreOptions<Def>) => JobStore<JobMapFromDefinition<Def>>;'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/manifest',
+						symbols: [
+							{
+								description: '',
+								kind: 'value',
+								name: 'manifest',
+								signature:
+									'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<Record<never, never>, never>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<never>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<never>> | undefined;\n}) & {\n    settings: Type.TObject<{}>;\n});'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/drizzle',
+						symbols: [
+							{
+								description: '',
+								kind: 'export',
+								name: 'buildPostgresJobStore',
+								signature: 'buildPostgresJobStore'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueJobsTable',
+								signature: 'queueJobsTable'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueSchema',
+								signature: 'queueSchema'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobInsert',
+								signature: 'QueueJobInsert'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobRow',
+								signature: 'QueueJobRow'
+							}
+						]
+					}
+				],
 				commands: [
 					{
 						command:
 							'rm -rf dist && bun build src/index.ts src/drizzle.ts src/postgresJobStore.ts src/neonJobStore.ts src/manifest.ts --outdir dist --sourcemap --target=bun --external drizzle-orm --external postgres --external @neondatabase/serverless --external @absolutejs/queue && tsc --project tsconfig.build.json && absolute-manifest emit',
 						name: 'build'
+					},
+					{
+						command:
+							'bun run typecheck && bun test && absolute-changelog check',
+						name: 'check:package'
 					},
 					{
 						command: 'prettier --write "./**/*.{ts,json,md}"',
@@ -46011,7 +46482,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'@absolutejs/queue-postgres/drizzle'
 				],
 				readmeDigest:
-					'a6db607e67440c123f47f6af59841c1859cec26d185480fca01ea607a5c3c27d',
+					'0f1b2ec0f1331d6dedca6da87db853492a72ec1c51554a9992d4e9e5d7f50b43',
 				readmeSamples: [
 					{
 						code: '# pick your driver\nbun add @absolutejs/queue @absolutejs/queue-postgres drizzle-orm postgres\n# …or\nbun add @absolutejs/queue @absolutejs/queue-postgres drizzle-orm @neondatabase/serverless',
@@ -46029,7 +46500,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					{
 						code: "import {\n\tcreateNeonJobStore,\n\tneonConfig\n} from '@absolutejs/queue-postgres/neon';\nimport { createJobRegistry, defineJobs, queue, t } from '@absolutejs/queue';\nimport { Pool } from '@neondatabase/serverless';\n\n// Bun ships a global WebSocket; for node, polyfill once:\n//   import ws from 'ws'; neonConfig.webSocketConstructor = ws;\n\nconst jobs = defineJobs({\n\t'email.send': t.Object({ to: t.String(), subject: t.String() })\n});\n\n// Share an existing Neon Pool…\nconst pool = new Pool({ connectionString: process.env.DATABASE_URL });\nconst store = createNeonJobStore({ jobs, pool });\n\n// …or let the adapter open its own:\n// const store = createNeonJobStore({ connectionString: url, jobs });",
 						description:
-							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. Important: the queue's claimDue opens a transaction and selects with FOR UPDATE SKIP LOCKED. Neon's HTTP driver (drizzle-orm/neon-http) is single-statement and can't do row-level locks — use the WebSocket Pool driver here. Your app's other code can keep using the HTTP driver; they're independent.",
+							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. The factory accepts the Pool driver. Other parts of your application can independently use Neon's HTTP driver.",
 						heading: 'Usage with Neon (@neondatabase/serverless)',
 						language: 'typescript'
 					},
@@ -46041,9 +46512,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 						language: 'typescript'
 					},
 					{
-						code: "SELECT … FROM queue_jobs\nWHERE status = 'pending' AND run_at <= $now\nORDER BY run_at LIMIT $n\nFOR UPDATE SKIP LOCKED;        -- concurrent workers skip locked rows\n-- then UPDATE those ids → status='claimed'",
-						description: 'claimDue runs inside a transaction:',
-						heading: 'How claiming works',
+						code: 'ALTER TABLE queue_jobs ADD COLUMN IF NOT EXISTS claim_token text;',
+						description:
+							"The adapter now assigns claim_token with each claim and implements completeClaim / failClaim as conditional updates on job ID, token and status = 'claimed'. An expired, canceled or superseded attempt returns false without changing the current job. Updated queue workers use this capability automatically; requireClaimFencing: true refuses an incompatible store.",
+						heading: 'Atomic claim fencing',
 						language: 'sql'
 					}
 				],
@@ -46062,7 +46534,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					},
 					{
 						description:
-							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. Important: the queue's claimDue opens a transaction and selects with FOR UPDATE SKIP LOCKED. Neon's HTTP driver (drizzle-orm/neon-http) is single-statement and can't do row-level locks — use the WebSocket Pool driver here. Your app's other code can keep using the HTTP driver; they're independent.",
+							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. The factory accepts the Pool driver. Other parts of your application can independently use Neon's HTTP driver.",
 						details: [],
 						title: 'Usage with Neon (@neondatabase/serverless)'
 					},
@@ -46077,9 +46549,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 						title: 'Usage with any other Drizzle Postgres adapter'
 					},
 					{
-						description: 'claimDue runs inside a transaction:',
+						description:
+							'claimDue selects due IDs with FOR UPDATE SKIP LOCKED in a common table expression and updates them with RETURNING in the same statement. Concurrent workers skip rows held by other claims. Each row receives a fresh claim token. This avoids a separate rollback on a disconnected postgres.js session. No schema change is required.',
 						details: [
-							'This guarantees a job is handed to exactly one worker even with many workers polling. Crashed workers are recovered by reapStuck (lease expiry → back to pending).'
+							'A lost response can still mean the statement committed. Allow the worker poll loop to reconnect and reapStuck to recover expired leases. Fence completion and keep external effects idempotent. An application transaction around the store still owns its rollback and can encounter the postgres.js 3.4.9 late rollback failure after connection loss.'
 						],
 						title: 'How claiming works'
 					},
@@ -46098,10 +46571,50 @@ export const ecosystemProjects: EcosystemProject[] = [
 					}
 				],
 				sourcePath: 'postgres',
-				version: '0.1.9'
+				version: '0.2.1'
 			},
 			{
-				api: [],
+				api: [
+					{
+						entryPoint: '@absolutejs/queue-redis',
+						symbols: [
+							{
+								description:
+									'Minimal Redis command surface. Both ioredis and node-redis v4+ structurally satisfy this (their typed wrappers expose the same names + signatures). Reads/writes pass through as strings.',
+								kind: 'type',
+								name: 'RedisCommandClient',
+								signature:
+									"type RedisCommandClient = {\n    hset: (key: string, fields: Record<string, string>) => Promise<unknown>;\n    hgetall: (key: string) => Promise<Record<string, string> | null>;\n    hdel: (key: string, ...fields: string[]) => Promise<unknown>;\n    del: (...keys: string[]) => Promise<unknown>;\n    zadd: (key: string, score: number, member: string) => Promise<unknown>;\n    zrem: (key: string, ...members: string[]) => Promise<unknown>;\n    zrangebyscore: (key: string, min: number | string, max: number | string, offset?: number, count?: number) => Promise<string[]>;\n    zcard: (key: string) => Promise<number>;\n    sadd: (key: string, ...members: string[]) => Promise<unknown>;\n    srem: (key: string, ...members: string[]) => Promise<unknown>;\n    set: (key: string, value: string, mode?: 'NX') => Promise<string | null>;\n    get: (key: string) => Promise<string | null>;\n    scard: (key: string) => Promise<number>;\n    smembers: (key: string) => Promise<string[]>;\n    /**\n     * Execute a Lua script with the given KEYS and ARGV. Both ioredis\n     * (`eval(script, numkeys, ...keysAndArgs)`) and node-redis\n     * (`EVAL` via `sendCommand` or its scripting API) satisfy this\n     * via adapter wr"
+							},
+							{
+								description: '',
+								kind: 'type',
+								name: 'CreateRedisJobStoreOptions',
+								signature:
+									"type CreateRedisJobStoreOptions = {\n    /** The Redis client. See README for ioredis / node-redis wiring. */\n    client: RedisCommandClient;\n    /**\n     * Key prefix. Default `'absolutejs:queue:'`. Use a tenant- or\n     * env-scoped prefix to isolate multiple stores on the same Redis.\n     */\n    keyPrefix?: string;\n};"
+							},
+							{
+								description: '',
+								kind: 'value',
+								name: 'createRedisJobStore',
+								signature:
+									'const createRedisJobStore: <Jobs extends JobMap>(options: CreateRedisJobStoreOptions) => JobStore<Jobs>;'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-redis/manifest',
+						symbols: [
+							{
+								description: '',
+								kind: 'value',
+								name: 'manifest',
+								signature:
+									'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<CreateRedisJobStoreOptions, never>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<never>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<never>> | undefined;\n}) & {\n    settings: import("@sinclair/typebox").TObject<{}>;\n});'
+							}
+						]
+					}
+				],
 				commands: [
 					{
 						command:
@@ -46228,7 +46741,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					}
 				],
 				sourcePath: 'redis',
-				version: '0.0.4'
+				version: '0.0.6'
 			}
 		],
 		version: null
