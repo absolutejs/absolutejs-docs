@@ -19916,21 +19916,21 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'interface',
 						name: 'TaskTiming',
 						signature:
-							"interface TaskTiming {\n    readonly taskName?: string;\n    readonly outcome: 'completed' | 'failed' | 'aborted' | ComputeError['code'];\n    readonly totalMs: number;\n    /** Only available when the worker replied. Includes transport and startup. */\n    readonly busyMs?: number;\n}"
+							"interface TaskTiming {\n    readonly taskName?: string;\n    readonly outcome: 'completed' | 'failed' | 'aborted' | ComputeError['code'];\n    readonly totalMs: number;\n    readonly background: boolean;\n    /** Time in the scheduler queue, absent for admission failures. */\n    readonly queueMs?: number;\n    /** Handler wall time, absent without a handler reply. */\n    readonly executionMs?: number;\n    /** Only available when the worker replied. Includes transport and startup. */\n    readonly busyMs?: number;\n}"
 					},
 					{
 						description: '',
 						kind: 'interface',
 						name: 'PoolOptions',
 						signature:
-							"interface PoolOptions extends Budget {\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
+							"interface PoolOptions extends Budget {\n    /** Enable bounded outcome counters and latency histograms from pool creation. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
 					},
 					{
 						description: '',
 						kind: 'function',
 						name: 'createPool',
 						signature:
-							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    close: () => Promise<void>;\n};'
+							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    metrics: () => {\n        timings: {\n            foregroundBusySeconds: number;\n            backgroundBusySeconds: number;\n            foreground: {\n                outcomes: {\n                    CLOSED: number;\n                    OVERLOADED: number;\n                    TIMEOUT: number;\n                    NO_CAPACITY: number;\n                    EXIT: number;\n                    STARTUP: number;\n                    completed: number;\n                    failed: number;\n                    aborted: number;\n                };\n                queueSeconds: {\n                    count: number;\n                    sum: number;\n                    buckets: {\n                        le: number;\n                        count: number;\n                    }[];\n                };\n                executionSeconds: {\n                    count: number;\n                    sum: num'
 					},
 					{
 						description: '',
@@ -19958,7 +19958,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'function',
 						name: 'compute',
 						signature:
-							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            close: () => Promise<void>;\n        };\n    };\n    store: {};\n    derive: {};\n}, {\n    typebox: {};\n    error: [];\n}, import("elysia").DefaultMetadata, {}, import("elysia").DefaultEphemeral, import("elysia").DefaultEphemeral>;'
+							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            metrics: () => {\n                timings: {\n                    foregroundBusySeconds: number;\n                    backgroundBusySeconds: number;\n                    foreground: {\n                        outcomes: {\n                            CLOSED: number;\n                            OVERLOADED: number;\n                            TIMEOUT: number;\n                            NO_CAPACITY: number;\n                            EXIT: number;\n                            STARTUP: number;\n                            completed: number;\n                            failed: number;\n                            aborted: number;\n                        };\n                        queueSeconds: {\n              '
 					}
 				]
 			},
@@ -19980,12 +19980,19 @@ export const ecosystemProjects: EcosystemProject[] = [
 							'interface RunOptions {\n    signal?: AbortSignal;\n    timeoutMs?: number;\n    transfer?: ArrayBuffer[];\n    affinity?: number;\n    background?: boolean;\n}'
 					},
 					{
+						description: '',
+						kind: 'type',
+						name: 'ScheduleTiming',
+						signature:
+							'type ScheduleTiming = {\n    queueMs?: number;\n};'
+					},
+					{
 						description:
 							"Worker protocol: requests and replies share a numeric id. Entries that initialize asynchronously can send {type:'ready'} before receiving work.",
 						kind: 'function',
 						name: 'createScheduler',
 						signature:
-							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    close: () => Promise<void>;\n    recycle: () => void;\n};'
+							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions, timing?: ScheduleTiming) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    capacityStats: () => {\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n        retiring: number;\n        backgroundLimit: number;\n        maxPending: number;\n        backgroundActive: number;\n        backgroundPending: number;\n        reservationBlocked: boolean;\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    close: () => Promise<void>;\n    recycle: () => void;\n};'
 					}
 				]
 			},
@@ -20065,7 +20072,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'9437e98025fed2e8ac86e8ea52b3f210a35c84fe9386a97c0df2b096d0712f3f',
+			'381edbef91b4486a9d1025e12085e59d4813386a823c6a7d765f45f2da412cd7',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20132,9 +20139,18 @@ export const ecosystemProjects: EcosystemProject[] = [
 			},
 			{
 				description:
+					'Enable metrics: true when creating a pool to track outcomes and latency from its first call. Read pool.metrics() at any time. It returns a fresh snapshot and never resets the counters. With metrics off the capacity gauges still work and timings is undefined. pool.stats() is unchanged.',
+				details: [
+					'Use the same pool in your routes and Queue handlers. Use the existing registry if your service has one. Metrics 0.5 or later provides the collector, authenticated Elysia endpoint example and PromQL. Compute itself has no monitoring dependency and opens no endpoint.',
+					'backgroundLimit is the effective per-process cap. reservationBlocked means background calls are pending while the cap is reached and a slot is otherwise free. active and pending include both workloads. timings separates foreground and background outcomes and cumulative histograms in seconds. Busy seconds count occupied worker slots, including in-flight work, until settlement. They measure wall time, not CPU cycles. Only fixed buckets and outcome counts are retained. Task names, arguments, results, exceptions and URLs never enter the snapshot.'
+				],
+				title: 'Pool metrics'
+			},
+			{
+				description:
 					'Pass onTiming to the pool or Elysia plugin. Supply a static taskName when you want to group observations by task.',
 				details: [
-					'One event is scheduled for every call, including rejected submissions. totalMs measures the call through settlement. On a worker reply, busyMs measures dispatch through reply, including transport and cold startup. The difference includes admission, cloning and waiting for a slot. A timeout, abort, exit or rejected submission can have no reply, so busyMs can be absent. Outcomes include completed, failed, aborted and the pool error codes. The event excludes task paths, inputs, outputs and exception details. Keep labels free of user data. Observers run on the caller thread. Keep them lightweight. Their errors are isolated, and shutdown does not wait for asynchronous exporters.'
+					'One event is scheduled for every call, including rejected submissions. queueMs runs from admission after input cloning until dispatch or removal from the queue. Rejected submissions have no queue time. executionMs measures the handler inside the worker, including awaits and thrown errors. It excludes startup, module loading and message transport. Missing replies have no execution time. background identifies Queue handlers and calls explicitly marked as background. totalMs measures the call through settlement. On a worker reply, busyMs measures dispatch through reply, including transport and cold startup. The difference includes admission, cloning and waiting for a slot. A timeout, abort, exit or rejected submission can have no reply, so busyMs can be absent. Outcomes include completed, failed, aborted and the pool error codes. The event excludes task paths, inputs, outputs and exception details. Keep labels free of user data. Observers run on the caller thread. Keep them lightweight. Their errors are isolated, and shutdown does not wait for asynchronous exporters.'
 				],
 				title: 'Task timing'
 			},
@@ -20178,7 +20194,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.2.0'
+		version: '0.3.0'
 	},
 	{
 		api: [],
@@ -20634,7 +20650,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'd076cdb8567b5e00b94923f834ff118bef244a59382ec70e874ba9f2e88e2f26',
+			'fb1522f56c2f4febefaf4b2f150b1c62e9b4619c6176c9381a27f0eea3e2c19c',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20741,14 +20757,17 @@ export const ecosystemProjects: EcosystemProject[] = [
 				description:
 					'Run bun create absolutejs my-app --skip --plugin @absolutejs/compute with Bun 1.4.2 or newer. The opt-in starter adds a typed POST /compute/total route to the existing API for every frontend. Send [10, 20, 12] as JSON to get {"total":42}. Replace the sum in src/backend/total.ts with your CPU-intensive work. A small sum is just an example.',
 				details: [
-					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.'
+					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.',
+					'Monitor a shared pool',
+					'Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Compute alone keeps timing collection off and adds no metrics route.',
+					'Example queries cover slot utilization, queue latency and reservation pressure.'
 				],
 				title: 'Typed CPU tasks'
 			}
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.12'
+		version: '0.21.13'
 	},
 	{
 		api: [
@@ -42280,12 +42299,415 @@ export const ecosystemProjects: EcosystemProject[] = [
 		version: '0.8.0'
 	},
 	{
-		api: [],
+		api: [
+			{
+				entryPoint: '@absolutejs/metrics',
+				symbols: [
+					{
+						description:
+							"@absolutejs/metrics — Prometheus / OpenMetrics exposure for the AbsoluteJS substrate. The substrate already wears its instrumentation on its sleeve: every package exposes a metrics() method returning a typed snapshot. What's missing is the last mile — converting those shapes into the Prometheus text format so scrapers can read them. Shape: 1. MetricSample is the small intermediate format: a { name, value, type, help?, labels? } shape that maps cleanly to Prometheus / OpenMetrics output. 2. Metri",
+						kind: 'type',
+						name: 'MetricType',
+						signature:
+							"type MetricType = 'counter' | 'gauge' | 'histogram' | 'untyped';"
+					},
+					{
+						description:
+							'One emission of one metric. Collectors return an array of these; the registry renders them as Prometheus text. Label values are escaped per Prometheus text format. Label keys must match [a-zA-Z_][a-zA-Z0-9_].',
+						kind: 'type',
+						name: 'MetricSample',
+						signature:
+							'type MetricSample = {\n    /** Metric family used for HELP/TYPE metadata when row names carry suffixes. */\n    family?: string;\n    /** Metric name. Prometheus convention: `abs_<source>_<metric>` (lowercase, snake_case). */\n    name: string;\n    /** Numeric value. Counters MUST be monotonically non-decreasing; gauges may go up/down. */\n    value: number;\n    /** Metric type — emitted as `# TYPE` on first appearance. */\n    type: MetricType;\n    /** Human-readable description — emitted as `# HELP` on first appearance. */\n    help?: string;\n    /** Label key→value pairs. Values are escaped. */\n    labels?: Record<string, string>;\n};'
+					},
+					{
+						description:
+							'A collector is just a function that returns samples. Sync or async. Per-source collectors take a () => SourceMetrics callback so the core library never has a hard dep on the source package.',
+						kind: 'type',
+						name: 'MetricCollector',
+						signature:
+							'type MetricCollector = () => Promise<MetricSample[]> | MetricSample[];'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'HistogramSnapshot',
+						signature:
+							'type HistogramSnapshot = {\n    buckets: readonly {\n        count: number;\n        le: number;\n    }[];\n    count: number;\n    sum: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'MetricsRegistry',
+						signature:
+							"type MetricsRegistry = {\n    /**\n     * Add a collector. The `source` name is for debugging only — samples\n     * use their own `name` field for output. Re-adding under the same\n     * source replaces the previous collector.\n     */\n    register: (source: string, collector: MetricCollector) => void;\n    /** Remove a collector by source name. */\n    unregister: (source: string) => void;\n    /** Call every collector and return the flattened sample list. */\n    collect: () => Promise<MetricSample[]>;\n    /** Render every collector's output as Prometheus text. */\n    render: () => Promise<string>;\n    /** Operator visibility: which sources are wired right now. */\n    sources: () => string[];\n};"
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'createMetricsRegistry',
+						signature:
+							'const createMetricsRegistry: () => MetricsRegistry;'
+					},
+					{
+						description:
+							"Render MetricSample[] as Prometheus text format. Groups samples by metric name (so # HELP and # TYPE lines appear once per metric, ahead of all its label-permutations). Output is suitable for the Prometheus scraper's Content-Type: text/plain; version=0.0.4; charset=utf-8.",
+						kind: 'value',
+						name: 'renderPrometheus',
+						signature:
+							'const renderPrometheus: (samples: MetricSample[]) => string;'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'PROMETHEUS_CONTENT_TYPE',
+						signature:
+							'const PROMETHEUS_CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8";'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'MetricsPluginOptions',
+						signature:
+							"type MetricsPluginOptions = {\n    registry: MetricsRegistry;\n    /** Default `'/metrics'`. */\n    path?: string;\n    /**\n     * Optional request authorization. Runs before collection; return `false`\n     * to reject the scrape. Omit only on a trusted/internal listener.\n     */\n    authorize?: (request: Request) => boolean | Promise<boolean>;\n    /** Override the default 401 Bearer response for rejected scrapes. */\n    onUnauthorized?: (request: Request) => Response | Promise<Response>;\n    /**\n     * Optional Elysia factory. If omitted we dynamically import `elysia`.\n     * Inject a mock for tests.\n     */\n    makeElysia?: () => ElysiaLike;\n};"
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'metricsPlugin',
+						signature:
+							'function metricsPlugin(options: MetricsPluginOptions): Promise<ElysiaLike>;'
+					},
+					{
+						description:
+							'Build a counter sample. Convenience for collector authors.',
+						kind: 'value',
+						name: 'counter',
+						signature:
+							'const counter: (name: string, value: number, options?: {\n    help?: string;\n    labels?: Record<string, string>;\n}) => MetricSample;'
+					},
+					{
+						description:
+							'Build a gauge sample. Convenience for collector authors.',
+						kind: 'value',
+						name: 'gauge',
+						signature:
+							'const gauge: (name: string, value: number, options?: {\n    help?: string;\n    labels?: Record<string, string>;\n}) => MetricSample;'
+					},
+					{
+						description:
+							'Build a standards-correct cumulative Prometheus histogram family.',
+						kind: 'value',
+						name: 'histogram',
+						signature:
+							'const histogram: (name: string, snapshot: HistogramSnapshot, options?: {\n    help?: string;\n    labels?: Record<string, string>;\n}) => MetricSample[];'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/runtime',
+				symbols: [
+					{
+						description:
+							'Narrow subset of runtime.metrics() we read.',
+						kind: 'type',
+						name: 'RuntimeMetricsShape',
+						signature:
+							'type RuntimeMetricsShape = {\n    startedAt?: number;\n    uptimeMs?: number;\n    /** Current @absolutejs/runtime field. */\n    running?: number;\n    /** Legacy field retained for older runtime implementations. */\n    active?: number;\n    backoff?: number;\n    totalSpawns?: number;\n    totalExits?: Record<string, number>;\n    totalBackoffEntries?: number;\n    lastSpawnMs?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'runtimeCollector',
+						signature:
+							'const runtimeCollector: (source: () => RuntimeMetricsShape | Promise<RuntimeMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/router',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'RouterMetricsShape',
+						signature:
+							'type RouterMetricsShape = {\n    routes?: number;\n    acquires?: number;\n    rejectsByDecision?: Record<string, number>;\n    shardLoadDistribution?: Record<string, number>;\n    lastRouteMs?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'routerCollector',
+						signature:
+							'const routerCollector: (source: () => RouterMetricsShape | Promise<RouterMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/egress',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'EgressMetricsShape',
+						signature:
+							'type EgressMetricsShape = {\n    tenants?: number;\n    requests?: number;\n    denied?: Record<string, number>;\n    bytesEgress?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'egressCollector',
+						signature:
+							'const egressCollector: (source: () => EgressMetricsShape | Promise<EgressMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/queue',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'QueueMetricsShape',
+						signature:
+							'type QueueMetricsShape = {\n    active?: number;\n    capacity?: number;\n    draining?: boolean;\n    runs?: number;\n    completed?: number;\n    failed?: number;\n    retried?: number;\n    deadLettered?: number;\n    polls?: number;\n    reaped?: number;\n    lastTickMs?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'QueueCollectorOptions',
+						signature:
+							"type QueueCollectorOptions = {\n    /** Static labels added to every sample (e.g. `{ worker: 'email' }`). */\n    labels?: Record<string, string>;\n};"
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'WakeSchedulerMetricsShape',
+						signature:
+							'type WakeSchedulerMetricsShape = {\n    draining?: boolean;\n    enabled?: number;\n    entries?: number;\n    errors?: number;\n    firings?: number;\n    lastTickMs?: number;\n    missedSkipped?: number;\n    skippedTicks?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'queueCollector',
+						signature:
+							'const queueCollector: (source: () => QueueMetricsShape | Promise<QueueMetricsShape>, options?: QueueCollectorOptions) => MetricCollector;'
+					},
+					{
+						description:
+							"Collector for @absolutejs/queue's WakeScheduler.metrics() shape.",
+						kind: 'value',
+						name: 'wakeSchedulerCollector',
+						signature:
+							'const wakeSchedulerCollector: (source: () => WakeSchedulerMetricsShape | Promise<WakeSchedulerMetricsShape>, options?: QueueCollectorOptions) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/compute',
+				symbols: [
+					{
+						description:
+							'Structural subset of @absolutejs/compute 0.3 pool.metrics().',
+						kind: 'type',
+						name: 'ComputeMetricsShape',
+						signature:
+							'type ComputeMetricsShape = {\n    limit: number;\n    workers: number;\n    active: number;\n    pending: number;\n    closed: boolean;\n    retiring: number;\n    maxPending: number;\n    backgroundLimit: number;\n    backgroundActive: number;\n    backgroundPending: number;\n    reservationBlocked: boolean;\n    timings?: {\n        foreground: Workload;\n        background: Workload;\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n    };\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ComputeCollectorOptions',
+						signature:
+							"type ComputeCollectorOptions = {\n    /** Static labels only, e.g. {pool:'reports'}. */\n    labels?: Record<string, string>;\n};"
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'computeCollector',
+						signature:
+							'function computeCollector(source: () => ComputeMetricsShape | Promise<ComputeMetricsShape>, options?: ComputeCollectorOptions): MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/sync',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'SyncMetricsShape',
+						signature:
+							'type SyncMetricsShape = {\n    at?: number;\n    uptimeMs?: number;\n    version?: number;\n    changeLog?: {\n        entries?: number;\n        capacity?: number;\n        oldestAgeMs?: number | null;\n    };\n    subscriptions?: {\n        total?: number;\n        byCollection?: Record<string, number>;\n        byTenant?: Record<string, number>;\n    };\n    mutations?: {\n        completed?: number;\n        failed?: number;\n        retried?: number;\n        inFlight?: number;\n        queued?: number;\n    };\n    schedules?: {\n        registered?: number;\n    };\n    reactiveCache?: {\n        entries?: number;\n        capacity?: number;\n    };\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'syncCollector',
+						signature:
+							'const syncCollector: (source: () => SyncMetricsShape | Promise<SyncMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/secrets',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'SecretsMetricsShape',
+						signature:
+							'type SecretsMetricsShape = {\n    resolves?: number;\n    resolveHits?: number;\n    resolveMisses?: number;\n    resolveErrors?: number;\n    rotates?: number;\n    rotateErrors?: number;\n    invalidations?: number;\n    redactCalls?: number;\n    /** Current @absolutejs/secrets field. */\n    redactionsApplied?: number;\n    /** Current subset of redactionsApplied that matched base64 values. */\n    redactionsBase64?: number;\n    /** Legacy alias retained for older brokers. */\n    redactsApplied?: number;\n    cacheEntries?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'secretsCollector',
+						signature:
+							'const secretsCollector: (source: () => SecretsMetricsShape | Promise<SecretsMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/rate-limit',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'RateLimitMetricsShape',
+						signature:
+							'type RateLimitMetricsShape = {\n    allow?: number;\n    block?: number;\n    drift?: number;\n    rps?: number;\n    store?: {\n        entries?: number;\n        capacity?: number;\n    };\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'RateLimitCollectorOptions',
+						signature:
+							"type RateLimitCollectorOptions = {\n    /** Static labels (e.g. `{ limiter: 'api' }` when you run >1 in the same process). */\n    labels?: Record<string, string>;\n};"
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'rateLimitCollector',
+						signature:
+							'const rateLimitCollector: (source: () => RateLimitMetricsShape | Promise<RateLimitMetricsShape>, options?: RateLimitCollectorOptions) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/audit',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'AuditMetricsShape',
+						signature:
+							'type AuditMetricsShape = {\n    appended?: number;\n    appendErrors?: number;\n    sinkErrors?: Record<string, number>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'auditCollector',
+						signature:
+							'const auditCollector: (source: () => AuditMetricsShape | Promise<AuditMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/dispatch',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'DispatchMetricsShape',
+						signature:
+							'type DispatchMetricsShape = {\n    sent?: number;\n    failed?: number;\n    byChannel?: Record<string, {\n        sent?: number;\n        failed?: number;\n    }>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'dispatchCollector',
+						signature:
+							'const dispatchCollector: (source: () => DispatchMetricsShape | Promise<DispatchMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/errors',
+				symbols: [
+					{
+						description:
+							'Narrow subset of tracker.metrics() we read.',
+						kind: 'type',
+						name: 'ErrorsMetricsShape',
+						signature:
+							'type ErrorsMetricsShape = {\n    captured?: number;\n    captureErrors?: number;\n    byFingerprint?: Record<string, number>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'errorsCollector',
+						signature:
+							'const errorsCollector: (source: () => ErrorsMetricsShape | Promise<ErrorsMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/handoff',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'HandoffMetricsShape',
+						signature:
+							"type HandoffMetricsShape = Partial<Pick<HandoffMetrics, 'byOutcome' | 'bySource' | 'contradictions' | 'recorded' | 'sinkErrors'>>;"
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'handoffCollector',
+						signature:
+							'const handoffCollector: (source: () => HandoffMetricsShape | Promise<HandoffMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/logs',
+				symbols: [
+					{
+						description:
+							'Narrow subset of logger.metrics() we read.',
+						kind: 'type',
+						name: 'LogsMetricsShape',
+						signature:
+							'type LogsMetricsShape = {\n    /** Events that passed the level filter, keyed by level (bounded set). */\n    logged?: Record<string, number>;\n    writes?: number;\n    writeErrors?: number;\n    /** Per-sink error counts, keyed by sink name (bounded set). */\n    sinkErrors?: Record<string, number>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'logsCollector',
+						signature:
+							'const logsCollector: (source: () => LogsMetricsShape | Promise<LogsMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/manifest',
+				symbols: [
+					{
+						description: '',
+						kind: 'value',
+						name: 'manifest',
+						signature:
+							'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<MetricsPluginOptions, MetricsRegistry>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<MetricsRegistry>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<MetricsRegistry>> | undefined;\n}) & {\n    settings: Type.TObject<{\n        path: Type.TOptional<Type.TString>;\n    }>;\n});'
+					}
+				]
+			}
+		],
 		category: 'Observability',
 		commands: [
 			{
 				command:
-					'rm -rf dist && bun build src/index.ts src/collectors/runtime.ts src/collectors/router.ts src/collectors/egress.ts src/collectors/queue.ts src/collectors/sync.ts src/collectors/secrets.ts src/collectors/rateLimit.ts src/collectors/audit.ts src/collectors/dispatch.ts src/collectors/errors.ts src/collectors/handoff.ts src/collectors/logs.ts src/manifest.ts --outdir dist --root src --sourcemap --target=bun --external @absolutejs/handoff --external elysia && tsc --project tsconfig.build.json && absolute-manifest emit',
+					'rm -rf dist && bun build src/index.ts src/collectors/runtime.ts src/collectors/router.ts src/collectors/egress.ts src/collectors/queue.ts src/collectors/compute.ts src/collectors/sync.ts src/collectors/secrets.ts src/collectors/rateLimit.ts src/collectors/audit.ts src/collectors/dispatch.ts src/collectors/errors.ts src/collectors/handoff.ts src/collectors/logs.ts src/manifest.ts --outdir dist --root src --sourcemap --target=bun --external @absolutejs/handoff --external elysia && tsc --project tsconfig.build.json && absolute-manifest emit',
 				name: 'build'
 			},
 			{
@@ -42307,7 +42729,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			}
 		],
 		description:
-			"Prometheus / OpenMetrics exposure for the AbsoluteJS substrate. Standardizes every package's metrics() shape into MetricSample[] + a Prometheus text-format renderer + an Elysia metricsPlugin. Per-source collectors as subpaths: runtime, router, egress, queue, sync, secrets, rate-limit, audit, dispatch, errors, logs.",
+			"Prometheus / OpenMetrics exposure for the AbsoluteJS substrate. Standardizes every package's metrics() shape into MetricSample[] + a Prometheus text-format renderer + an Elysia metricsPlugin. Per-source collectors as subpaths: runtime, router, egress, queue, compute, sync, secrets, rate-limit, audit, dispatch, errors, logs.",
 		directory: 'metrics',
 		kind: 'package',
 		name: 'Metrics',
@@ -42319,6 +42741,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/metrics/router',
 			'@absolutejs/metrics/egress',
 			'@absolutejs/metrics/queue',
+			'@absolutejs/metrics/compute',
 			'@absolutejs/metrics/sync',
 			'@absolutejs/metrics/secrets',
 			'@absolutejs/metrics/rate-limit',
@@ -42331,7 +42754,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/metrics/manifest.json'
 		],
 		readmeDigest:
-			'bec05a90400ca8c68b38e8cc0d5a36b62990087d7faf82393e60ba26219a8941',
+			'cee83f734f3ed23142249ca6a182d4ceb7ef618df8d1738907b5b671bccc6b03',
 		readmeSamples: [
 			{
 				code: 'bun add @absolutejs/metrics',
@@ -42356,6 +42779,13 @@ export const ecosystemProjects: EcosystemProject[] = [
 				code: "import { counter, gauge } from '@absolutejs/metrics';\n\nregistry.register('app', () => [\n\tcounter('myapp_requests_total', requestCount, {\n\t\thelp: 'Total HTTP requests',\n\t\tlabels: { route: '/api/users' }\n\t}),\n\tgauge('myapp_workers', activeWorkers, {\n\t\thelp: 'Currently running workers'\n\t})\n]);",
 				description: 'Working example for Custom metrics.',
 				heading: 'Custom metrics',
+				language: 'typescript'
+			},
+			{
+				code: "import { createPool } from '@absolutejs/compute';\nimport { createMetricsRegistry, metricsPlugin } from '@absolutejs/metrics';\nimport { computeCollector } from '@absolutejs/metrics/compute';\nimport { Elysia } from 'elysia';\n\nconst pool = createPool({\n    maxWorkers: 2,\n    reserveForeground: 'auto',\n    metrics: true\n});\nconst registry = createMetricsRegistry();\nregistry.register('reports', computeCollector(pool.metrics, {\n    labels: { pool: 'reports' }\n}));\nconst token = process.env.METRICS_TOKEN?.trim();\nif (!token) throw new Error('Set METRICS_TOKEN before exposing metrics');\nconst app = new Elysia().use(await metricsPlugin({\n    registry,\n    authorize: request => request.headers.get('authorization') === 'Bearer ' + token\n}));",
+				description:
+					'With @absolutejs/compute 0.3 or later, register one collector per pool. Use the same worker pool for your HTTP routes and Queue handlers. A pool with metrics disabled reports gauges only. Add a static pool label when registering multiple pools in one process.',
+				heading: 'Compute pools',
 				language: 'typescript'
 			}
 		],
@@ -42412,11 +42842,23 @@ export const ecosystemProjects: EcosystemProject[] = [
 					"Counters end in _total. Gauges don't. (Per Prometheus naming conventions.)"
 				],
 				title: 'Naming'
+			},
+			{
+				description:
+					'With @absolutejs/compute 0.3 or later, register one collector per pool. Use the same worker pool for your HTTP routes and Queue handlers. A pool with metrics disabled reports gauges only. Add a static pool label when registering multiple pools in one process.',
+				details: [
+					'Scrape GET /metrics with a bearer token over a private or TLS-protected connection. The collector uses fixed workload and outcome labels. Keep request data out of static labels. Register the Queue collector separately for job activity and retries. Compute sees only work submitted to this pool.',
+					'Check your reservation',
+					'Average fraction of available slots occupied over five minutes per pool and scrape target, including worker startup and transport. Exclude pools with zero capacity. This measures wall time in occupied slots.',
+					'Foreground p99 seconds waiting for a worker. Replace queue with execution for handler wall time or total for end-to-end call time. Queue observations include cancelled waits. Handler observations require a reply. Total includes admission failures, so check the counters too.',
+					'This last query shows the fraction of scrapes when background work was waiting despite a free slot. If it stays high and foreground waits are low, try a smaller reservation under representative load. If foreground waits rise with both slots occupied, compare a larger reservation or a separate pool. Check abs_compute_tasks_total for OVERLOADED, TIMEOUT and NO_CAPACITY. A full shared pending queue can reject calls even when a reservation exists. Scrape gauges can miss short bursts. Compare latency histograms and rejection rates before changing concurrency.'
+				],
+				title: 'Compute pools'
 			}
 		],
 		repository: 'https://github.com/absolutejs/metrics',
 		subpackages: [],
-		version: '0.4.1'
+		version: '0.5.0'
 	},
 	{
 		api: [

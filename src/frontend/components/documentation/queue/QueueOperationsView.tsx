@@ -249,7 +249,7 @@ export const QueueOperationsView = ({
 						Pass the registry to your worker. Replace the log with
 						an awaited, idempotent write keyed by job ID. The
 						starter uses <code>reserveForeground: 'auto'</code> from{' '}
-						<code>@absolutejs/compute</code> 0.2.0. With two worker
+						<code>@absolutejs/compute</code> 0.3.0. With two worker
 						slots, one stays available to foreground calls. A single
 						slot serves both kinds of work. The bound handler marks
 						work as background. Custom handlers can pass{' '}
@@ -257,6 +257,25 @@ export const QueueOperationsView = ({
 						<code>pool.run</code>. Set Queue concurrency near the
 						available background capacity and drain Queue before
 						stopping the server.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To monitor the shared pool, add{' '}
+						<code>--plugin @absolutejs/metrics</code> to the Compute
+						starter command. Set a private{' '}
+						<code>METRICS_TOKEN</code> on the server. Scrape{' '}
+						<code>GET /metrics</code> with that bearer token over a
+						trusted connection. Without a configured token the
+						endpoint returns 401.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Compare <code>abs_compute_queue_seconds</code> with{' '}
+						<code>abs_compute_execution_seconds</code> by workload.
+						If background waits are long and{' '}
+						<code>abs_compute_reservation_blocked</code> is often 1,
+						a reserved slot is sitting free. Check foreground
+						latency and rejection rates before reducing the
+						reservation. Busy seconds measure time occupying a
+						worker slot and include time spent awaiting I/O.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With PostgreSQL, use{' '}
