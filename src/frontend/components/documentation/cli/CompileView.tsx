@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.5.0
+const nativeCommands = `bun add @absolutejs/compute@^0.5.1
 bun run absolute-compute init src/backend/nativeSum
 # For local development only
 bun run absolute-compute build src/backend/nativeSum
@@ -43,6 +43,7 @@ import nativeSum from './nativeSum';
 
 const pool = createPool({
     isolation: 'process',
+    metrics: true,
     maxWorkers: 1,
     maxPending: 8,
     timeoutMs: 5000
@@ -306,6 +307,19 @@ export const CompileView = ({
 						showLineNumbers={true}
 						themeSprings={themeSprings}
 					/>
+					<p style={paragraphSpacedStyle}>
+						With Compute 0.5.1 or later, read{' '}
+						<code>pool.metrics().processes</code> for CPU time,
+						resident memory, sample age and unexpected exits by
+						worker slot. Register{' '}
+						<code>computeCollector(pool.metrics)</code> with Metrics
+						0.6.1 or later to see the same data in the authenticated
+						dashboard. Linux with procfs can sample a busy child. On
+						macOS and Windows the last reading can age until the
+						task replies. A restart counts a replacement after an
+						unexpected exit. Timeouts and idle shutdowns are
+						excluded.
+					</p>
 					<p style={paragraphSpacedStyle}>
 						For a manual build, pass <code>--target</code> with a
 						Rust target triple to both <code>build</code> and{' '}

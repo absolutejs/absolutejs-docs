@@ -19976,14 +19976,14 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'interface',
 						name: 'PoolOptions',
 						signature:
-							"interface PoolOptions extends Budget {\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Enable bounded outcome counters and latency histograms from pool creation. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
+							"interface PoolOptions extends Budget {\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Collect bounded outcomes, timings and process worker samples. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
 					},
 					{
 						description: '',
 						kind: 'function',
 						name: 'createPool',
 						signature:
-							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    metrics: () => {\n        timings: {\n            foregroundBusySeconds: number;\n            backgroundBusySeconds: number;\n            foreground: {\n                outcomes: {\n                    CLOSED: number;\n                    OVERLOADED: number;\n                    TIMEOUT: number;\n                    NO_CAPACITY: number;\n                    EXIT: number;\n                    STARTUP: number;\n                    completed: number;\n                    failed: number;\n                    aborted: number;\n                };\n                queueSeconds: {\n                    count: number;\n                    sum: number;\n                    buckets: {\n                        le: number;\n                        count: number;\n                    }[];\n                };\n                executionSeconds: {\n                    count: number;\n                    sum: num'
+							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    metrics: () => {\n        processes: {\n            readonly slot: number;\n            readonly starts: number;\n            readonly unexpectedExits: number;\n            readonly restarts: number;\n            readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n            readonly usage: {\n                ageSeconds: number;\n                rssBytes: number;\n                cpuSeconds: number;\n            } | undefined;\n        }[] | undefined;\n        timings: {\n            foregroundBusySeconds: number;\n            backgroundBusySeconds: number;\n            foreground: {\n                outcomes: {\n                    CLOSED: number;\n                    OVERLOADED: number;\n                    TIMEOUT: number;\n                    NO_CAPACITY: number;\n                    EXIT: number;\n                    STARTUP: number;\n          '
 					},
 					{
 						description: '',
@@ -20011,7 +20011,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'function',
 						name: 'compute',
 						signature:
-							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            metrics: () => {\n                timings: {\n                    foregroundBusySeconds: number;\n                    backgroundBusySeconds: number;\n                    foreground: {\n                        outcomes: {\n                            CLOSED: number;\n                            OVERLOADED: number;\n                            TIMEOUT: number;\n                            NO_CAPACITY: number;\n                            EXIT: number;\n                            STARTUP: number;\n                            completed: number;\n                            failed: number;\n                            aborted: number;\n                        };\n                        queueSeconds: {\n              '
+							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            metrics: () => {\n                processes: {\n                    readonly slot: number;\n                    readonly starts: number;\n                    readonly unexpectedExits: number;\n                    readonly restarts: number;\n                    readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n                    readonly usage: {\n                        ageSeconds: number;\n                        rssBytes: number;\n                        cpuSeconds: number;\n                    } | undefined;\n                }[] | undefined;\n                timings: {\n                    foregroundBusySeconds: number;\n                    backgroundBusySeconds: nu'
 					}
 				]
 			},
@@ -20045,7 +20045,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'function',
 						name: 'createScheduler',
 						signature:
-							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions, timing?: ScheduleTiming) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    capacityStats: () => {\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n        retiring: number;\n        backgroundLimit: number;\n        maxPending: number;\n        backgroundActive: number;\n        backgroundPending: number;\n        reservationBlocked: boolean;\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    close: () => Promise<void>;\n    recycle: () => void;\n};'
+							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions, timing?: ScheduleTiming) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    capacityStats: () => {\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n        retiring: number;\n        backgroundLimit: number;\n        maxPending: number;\n        backgroundActive: number;\n        backgroundPending: number;\n        reservationBlocked: boolean;\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    processStats: () => {\n        readonly slot: number;\n        readonly starts: number;\n        readonly unexpectedExits: number;\n        readonly restarts: number;\n        readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n        readonly usage: {\n            ageSeconds: number;\n            rssBytes: number;\n            cpuSeconds: number;\n        } | undefined;\n    }[] | undefined;\n  '
 					}
 				]
 			},
@@ -20131,7 +20131,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'f0d1e2a942108b89db8a082ceed46965b699aef1da47cc2f8c4f0b942283b909',
+			'48464b27df7c22e5c9eb613a1d2e46595310be8f60e30ec8ff85168ab49670a0',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20214,6 +20214,14 @@ export const ecosystemProjects: EcosystemProject[] = [
 			},
 			{
 				description:
+					"For a pool with isolation: 'process' and metrics: true, read pool.metrics().processes or connect the existing Metrics dashboard below. Each slot has a state, starts, unexpected exits and restarts. A restart is the next successful spawn in the same slot after an unexpected exit. A crash can leave a stopped slot until new work arrives. Idle retirement, cancellation, timeout, reload and close do not count as unexpected exits. A handler exception alone does not retire the child.",
+				details: [
+					'When available, usage contains rssBytes, cumulative user and system cpuSeconds for the current child, and ageSeconds since sampling. Linux x64 and arm64 read procfs on demand, even inside a synchronous native call. Other hosts, including those without readable auxiliary vectors, use samples received at startup and on replies. Check the age during long calls. Missing reads omit usage. RSS includes shared pages and is approximate. No process IDs, task arguments or error strings are collected. Thread pools and pools with metrics off omit process readings.'
+				],
+				title: 'Monitor child processes'
+			},
+			{
+				description:
 					'Enable metrics: true when creating a pool to track outcomes and latency from its first call. Read pool.metrics() at any time. It returns a fresh snapshot and never resets the counters. With metrics off the capacity gauges still work and timings is undefined. pool.stats() is unchanged.',
 				details: [
 					'Use the same pool in your routes and Queue handlers. Use the existing registry if your service has one. Metrics 0.5 or later provides the collector, authenticated Elysia endpoint example and PromQL. Compute itself has no monitoring dependency and opens no endpoint.',
@@ -20269,7 +20277,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.5.0'
+		version: '0.5.1'
 	},
 	{
 		api: [],
@@ -20725,7 +20733,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'6f8602da98f868e7feb7b25ae634c98c71fbbdef65f4456c52ccba037ba98ffc',
+			'41ac3f9e2940021fde5ad4ba190da5f9b48c9d76e384f17f253611b9daa0876c',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20835,9 +20843,9 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.',
 					'Add an isolated Rust task',
 					'With the Compute plugin installed and rustc on your path, run these commands from your generated project. The default TypeScript route requires no Rust.',
-					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. Build the library for the target host before preparing or compiling the server. See native tasks for the deployment checks and failure behavior.",
+					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. The manual build is for development. With rustc installed, absolute prepare and absolute compile rebuild the imported Rust task for the build host. See native tasks for the deployment checks and failure behavior.",
 					'Monitor a shared pool',
-					'Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Compute alone keeps timing collection off and adds no metrics route.',
+					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Compute alone keeps timing collection off and adds no metrics route.",
 					'Example queries cover slot utilization, queue latency and reservation pressure.',
 					'With both plugins selected and a nonempty server-side METRICS_TOKEN, open /metrics/compute and enter the token to see live worker capacity, latency percentiles and reservation guidance. Connect over HTTPS or loopback. Without a token the starter leaves the dashboard unmounted. The public sign-in page contains no pool data. The dashboard keeps up to five minutes of samples in this tab. Use Prometheus for history across restarts or multiple replicas.'
 				],
@@ -20846,7 +20854,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.15'
+		version: '0.21.16'
 	},
 	{
 		api: [
@@ -42586,11 +42594,11 @@ export const ecosystemProjects: EcosystemProject[] = [
 				symbols: [
 					{
 						description:
-							'Structural subset of @absolutejs/compute 0.3 pool.metrics().',
+							'Structural subset of pool.metrics(), including optional process samples.',
 						kind: 'type',
 						name: 'ComputeMetricsShape',
 						signature:
-							'type ComputeMetricsShape = {\n    limit: number;\n    workers: number;\n    active: number;\n    pending: number;\n    closed: boolean;\n    retiring: number;\n    maxPending: number;\n    backgroundLimit: number;\n    backgroundActive: number;\n    backgroundPending: number;\n    reservationBlocked: boolean;\n    timings?: {\n        foreground: Workload;\n        background: Workload;\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n    };\n};'
+							'type ComputeMetricsShape = {\n    limit: number;\n    workers: number;\n    active: number;\n    pending: number;\n    closed: boolean;\n    retiring: number;\n    maxPending: number;\n    backgroundLimit: number;\n    backgroundActive: number;\n    backgroundPending: number;\n    reservationBlocked: boolean;\n    processes?: readonly {\n        slot: number;\n        state: (typeof states)[number];\n        starts: number;\n        unexpectedExits: number;\n        restarts: number;\n        usage?: {\n            rssBytes: number;\n            cpuSeconds: number;\n            ageSeconds: number;\n        };\n    }[];\n    timings?: {\n        foreground: Workload;\n        background: Workload;\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n    };\n};'
 					},
 					{
 						description: '',
@@ -42833,7 +42841,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/metrics/manifest.json'
 		],
 		readmeDigest:
-			'c412120f0c2d90edbe0a53721d765eb112b186833d010b78402e9f45ce0fd094',
+			'd4938f57a1a489039bf6322ecbcc529a87910e0a70b8891f6bc8605972a01800',
 		readmeSamples: [
 			{
 				code: 'bun add @absolutejs/metrics',
@@ -42931,20 +42939,20 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Average fraction of available slots occupied over five minutes per pool and scrape target, including worker startup and transport. Exclude pools with zero capacity. This measures wall time in occupied slots.',
 					'Foreground p99 seconds waiting for a worker. Replace queue with execution for handler wall time or total for end-to-end call time. Queue observations include cancelled waits. Handler observations require a reply. Total includes admission failures, so check the counters too.',
 					'This last query shows the fraction of scrapes when background work was waiting despite a free slot. If it stays high and foreground waits are low, try a smaller reservation under representative load. If foreground waits rise with both slots occupied, compare a larger reservation or a separate pool. Check abs_compute_tasks_total for OVERLOADED, TIMEOUT and NO_CAPACITY. A full shared pending queue can reject calls even when a reservation exists. Scrape gauges can miss short bursts. Compare latency histograms and rejection rates before changing concurrency.',
+					'Worker processes',
+					"With Compute 0.5.1+ and Metrics 0.6.1+, set isolation: 'process' and metrics: true on the pool above. The same collector and authenticated dashboard show one row per occupied or previously used slot. process_slot is reserved for these series. Each slot keeps three counters under abs_compute_process_ — starts_total, unexpected_exits_total and restarts_total. Restarts count replacement launches following unexpected exits. Planned retirements, including timeouts, do not inflate them.",
+					'The state gauge encodes stopped (0), starting (1), idle (2), foreground (3), background (4) and retiring (5). resident_memory_bytes, cpu_seconds and sample_age_seconds describe the current child when measurable. The CPU gauge resets with each new child. The dashboard computes utilization only between fresh samples from the same child. 100% corresponds to one core. Linux x64 and arm64 with procfs support live readings. On other hosts the last reply or startup sample can age while native code runs.',
 					'Live Compute dashboard',
 					"Enable the dashboard on the same Elysia plugin that serves Prometheus. Register computeCollector(pool.metrics, { labels: { pool: 'api' } }) as above, with a different static pool label per pool. Set metrics: true on each pool to include timings.",
 					'Visit /metrics/compute over HTTPS or loopback. Enter the token in the page, never in the URL. The sign-in shell is public. The data endpoint at /metrics/compute/data uses the same authorization as the scrape. A custom scrape path replaces the /metrics prefix. The dashboard is off by default and requires an authorization callback. The built-in client uses bearer authentication. Disconnect or reload to forget the token.',
-					'Phone view. Screenshots use local tasks with synthetic delays. They illustrate the UI and are not benchmarks.',
-					'Each connected tab collects the registry every five seconds. The feed only includes Compute numbers and pool names. History stays in memory for up to five minutes. A server change, counter reset, changed reservation or gap over 15 seconds starts a new window. Use a sticky target for a replicated service and Prometheus for fleet history. Pause to stop polling.',
-					'Utilization uses busy slot seconds divided by capacity and elapsed time.',
-					'The latency chart shows interval p95. The table estimates p50, p95 and p99'
+					'Phone view. Screenshots use local tasks with synthetic delays. They illustrate the UI and are not benchmarks.'
 				],
 				title: 'Compute pools'
 			}
 		],
 		repository: 'https://github.com/absolutejs/metrics',
 		subpackages: [],
-		version: '0.6.0'
+		version: '0.6.1'
 	},
 	{
 		api: [
