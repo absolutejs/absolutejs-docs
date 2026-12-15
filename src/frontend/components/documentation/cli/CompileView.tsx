@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.9.0
+const nativeCommands = `bun add @absolutejs/compute@^0.10.0
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
@@ -55,6 +55,29 @@ const structuredTask = `compute_task! {
             preview: data.into_iter().take(16).collect()
         }
     }
+}`;
+
+const catalogTypes = `compute_types! {
+    Catalog;
+    struct Item { name: String, qty: u32 }
+    enum Issue { Empty, Invalid(String) }
+}`;
+const lookupRust = `include!("catalog.types.rs");
+
+compute_task! {
+    use Catalog;
+    fn lookup(item: Item) -> Result<(String, u32), Issue> {
+        if item.name.is_empty() { return Err(Issue::Empty); }
+        if item.qty == 0 { return Err(Issue::Invalid(item.name)); }
+        Ok((item.name, item.qty))
+    }
+}`;
+const lookupCall = `const result = await pool.run(lookup, { name: "tea", qty: 0 });
+if (result.ok) {
+    const [name, qty] = result.value;
+    console.log(name, qty);
+} else if (result.error.kind === "Invalid") {
+    console.log(result.error.value);
 }`;
 
 const binaryRust = `compute_task! {
@@ -496,6 +519,62 @@ export const CompileView = ({
 						task itself and convert binary data explicitly for JSON.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						<strong>Reusable Rust types and typed errors</strong>{' '}
+						are available with Compute 0.10 and AbsoluteJS beta.511.
+						Run{' '}
+						<code>
+							bun run absolute-compute init src/backend/lookup
+						</code>{' '}
+						with a fresh scaffold. Save the following declarations
+						as <code>src/backend/catalog.types.rs</code>. Put
+						structs before enums.
+					</p>
+					<PrismPlus
+						codeString={catalogTypes}
+						language="rust"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Replace the final task block in <code>lookup.rs</code>{' '}
+						with this example. A second task can include the same
+						file. In a sibling Cargo task’s <code>src/lib.rs</code>,
+						the path is <code>../../catalog.types.rs</code>. Dev
+						watches sibling <code>*.types.rs</code> files.
+					</p>
+					<PrismPlus
+						codeString={lookupRust}
+						language="rust"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Run{' '}
+						<code>
+							bun run absolute-compute bind src/backend/lookup
+						</code>
+						, import the default task as <code>lookup</code> and
+						call it from your process pool. After editing the shared
+						declaration, regenerate every consuming task. Commit the
+						shared Rust file and the generated bindings.
+					</p>
+					<PrismPlus
+						codeString={lookupCall}
+						language="ts"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Return the result from an Elysia route to let Eden
+						narrow it using <code>ok</code>. Rust <code>Err</code>{' '}
+						resolves normally, so a Queue handler decides whether to
+						retry. A timeout or a worker crash still rejects. Each
+						enum variant has a <code>kind</code> and can carry one
+						payload in <code>value</code>. Use a named struct or a
+						tuple for multiple fields. Tuples support one to eight
+						elements and Rust unit maps to <code>null</code>.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						<strong>Large buffers and streams</strong> work with
 						Compute 0.9 process pools. For Rust, run{' '}
 						<code>
@@ -543,6 +622,27 @@ export const CompileView = ({
 						inputs into smaller calls and defaults to 1 MiB. Pass a
 						signal for an overall deadline. Cancelling the response
 						cancels the source and active job.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						<strong>Linux shared memory</strong> is optional in
+						Compute 0.10. Set <code>sharedMemory: true</code> on a
+						process pool with <code>binaryMiB</code>. On Linux x64
+						and arm64, transfers over 1 MiB can use an anonymous
+						file in <code>/dev/shm</code>. The worker receives
+						private bytes. Compute releases shared pages after each
+						read and falls back to IPC if space runs out.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Budget up to one extra payload per busy worker. In a
+						local 24 MiB Rust{' '}
+						<a href="https://github.com/absolutejs/compute/blob/main/benchmarks/binary.md">
+							benchmark
+						</a>
+						, shared memory reduced median latency from 520 ms to
+						269 ms. Streaming used the least memory. With metrics
+						enabled, check{' '}
+						<code>pool.metrics().processes?.[0]?.sharedMemory</code>{' '}
+						for bytes sent and received through shared memory.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Compute 0.5.2 or later, read{' '}
