@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.7.0
+const nativeCommands = `bun add @absolutejs/compute@^0.8.0
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
@@ -45,6 +45,17 @@ const bindingRust = `compute_task! {
 
 const bindingCommands = `bun run absolute-compute bind src/backend/nativeSum
 bun run absolute-compute bind src/backend/nativeSum --check`;
+
+const structuredTask = `compute_task! {
+    struct Report { name: String, size: u32, preview: Vec<u8> }
+    fn inspect(name: &str, data: Vec<u8>) -> Report {
+        Report {
+            name: name.to_owned(),
+            size: data.len() as u32,
+            preview: data.into_iter().take(16).collect()
+        }
+    }
+}`;
 
 const bindingCall = `const allowed: boolean = await pool.run(nativeSum, {
     values: new Uint16Array([20, 22]),
@@ -325,9 +336,9 @@ export const CompileView = ({
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With AbsoluteJS 0.20.0-beta.507 and Compute 0.5.3 or
-						later, keep backend HMR enabled. <code>absolute dev</code>{' '}
-						builds the library on first use. Save{' '}
-						<code>nativeSum.rs</code> to reload it without
+						later, keep backend HMR enabled.{' '}
+						<code>absolute dev</code> builds the library on first
+						use. Save <code>nativeSum.rs</code> to reload it without
 						restarting Elysia. Active calls finish on the previous
 						library. New scaffolds check the FFI symbols in a
 						separate process. A failed build or check keeps the
@@ -350,18 +361,19 @@ export const CompileView = ({
 						<code>use itertools::Itertools;</code> and change{' '}
 						<code>values.iter()</code> to{' '}
 						<code>values.iter().unique()</code>. The same typed
-						process pool now returns 42 for <code>[20, 20, 22]</code>.
-						Commit <code>distinctSum.ts</code> and the Cargo project,
+						process pool now returns 42 for{' '}
+						<code>[20, 20, 22]</code>. Commit{' '}
+						<code>distinctSum.ts</code> and the Cargo project,
 						including <code>Cargo.lock</code>. Only use trusted
 						crates because build scripts run on the build host.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Dev watches Rust, TOML and lockfile edits inside the
 						task project, including nested path dependencies.
-						Restart dev after changing external dependencies.
-						Builds use <code>--locked</code> and fail if the
-						lockfile is missing or stale. Use <code>cargo add</code>{' '}
-						to update the manifest and lockfile together.
+						Restart dev after changing external dependencies. Builds
+						use <code>--locked</code> and fail if the lockfile is
+						missing or stale. Use <code>cargo add</code> to update
+						the manifest and lockfile together.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Production builds detect the task’s{' '}
@@ -395,7 +407,8 @@ export const CompileView = ({
 					<p style={paragraphSpacedStyle}>
 						Generate the binding before typechecking. Commit the
 						generated TypeScript unchanged and exclude it from
-						formatting. The second command checks it without writing.
+						formatting. The second command checks it without
+						writing.
 					</p>
 					<PrismPlus
 						codeString={bindingCommands}
@@ -416,14 +429,48 @@ export const CompileView = ({
 						themeSprings={themeSprings}
 					/>
 					<p style={paragraphSpacedStyle}>
-						Use up to eight scalar arguments and one scalar result.
-						The first argument can instead be a borrowed numeric
-						slice. Use booleans, fixed-width integers up to 64 bits
-						or 32-bit and 64-bit floats. Pass 64-bit integers as{' '}
+						For direct scalar calls, use up to eight arguments. The
+						first argument can instead be a borrowed numeric slice.
+						Use booleans, fixed-width integers up to 64 bits or
+						32-bit and 64-bit floats. Pass 64-bit integers as{' '}
 						<code>bigint</code> and encode them explicitly for JSON.
 						Dev refreshes the binding after a successful rebuild.
 						Prepare and compile reject stale generated bindings.
 						Manual bindings stay under your control.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Compute 0.8 and AbsoluteJS beta.510 or later, you
+						can also return a named Rust struct. Start with a new
+						scaffold, replace the final macro block with this
+						example and run the binding command again. Older
+						scaffolds keep their original macro.
+					</p>
+					<PrismPlus
+						codeString={structuredTask}
+						language="rust"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Pass{' '}
+						<code>
+							{
+								'pool.run(nativeSum, { name: "demo", data: new Uint8Array([42]) })'
+							}
+						</code>
+						. TypeScript infers a string name, numeric size and a
+						<code> Uint8Array</code> preview. Declare nested structs
+						in the same block. Use <code>{'Option<T>'}</code> for
+						nullable values. Numeric vectors use typed arrays and
+						other vectors use arrays.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Each binary request and reply can use up to 16 MiB,
+						including the request signature. Lists of nonnumeric
+						values share a limit of 65,536 entries per direction.
+						The worker copies the result and releases Rust storage
+						before decoding. Allow extra memory for the task itself
+						and convert binary data explicitly for JSON.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Compute 0.5.2 or later, read{' '}
