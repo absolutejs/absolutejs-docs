@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.8.0
+const nativeCommands = `bun add @absolutejs/compute@^0.9.0
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
@@ -56,6 +56,29 @@ const structuredTask = `compute_task! {
         }
     }
 }`;
+
+const binaryRust = `compute_task! {
+    fn invert(data: &[u8]) -> Vec<u8> {
+        data.iter().map(|x| !x).collect()
+    }
+}`;
+
+const binaryCall = `import { createPool } from '@absolutejs/compute';
+import invert from './invert';
+
+const pool = createPool({
+    isolation: 'process',
+    maxWorkers: 1,
+    binaryMiB: 32,
+    bufferedMiB: 48
+});
+
+// Whole input, one task call
+const pixels = await pool.run(invert, new Uint8Array(24 * 1024 ** 2));
+
+// Independent chunks, one task call per pull
+const body = pool.stream(invert, Bun.file('pixels.raw').stream());
+const response = new Response(body);`;
 
 const bindingCall = `const allowed: boolean = await pool.run(nativeSum, {
     values: new Uint16Array([20, 22]),
@@ -465,12 +488,61 @@ export const CompileView = ({
 						other vectors use arrays.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						Each binary request and reply can use up to 16 MiB,
-						including the request signature. Lists of nonnumeric
-						values share a limit of 65,536 entries per direction.
-						The worker copies the result and releases Rust storage
-						before decoding. Allow extra memory for the task itself
-						and convert binary data explicitly for JSON.
+						By default, binary requests and replies allow 16 MiB
+						each, including the request signature. Lists of
+						nonnumeric values share a limit of 65,536 entries per
+						direction. The worker copies the result and releases
+						Rust storage before decoding. Allow extra memory for the
+						task itself and convert binary data explicitly for JSON.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						<strong>Large buffers and streams</strong> work with
+						Compute 0.9 process pools. For Rust, run{' '}
+						<code>
+							bun run absolute-compute init src/backend/invert
+						</code>{' '}
+						with the new version, replace the final block with this
+						example and run{' '}
+						<code>
+							bun run absolute-compute bind src/backend/invert
+						</code>
+						. Older scaffolds only accept the original request
+						format.
+					</p>
+					<PrismPlus
+						codeString={binaryRust}
+						language="rust"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<PrismPlus
+						codeString={binaryCall}
+						language="ts"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Use <code>binaryMiB</code> for tasks taking and
+						returning a single private <code>Uint8Array</code>. Each
+						direction allows 1 to 64 MiB. Set the budget on the
+						pool, <code>bindTask</code> or a single call. The pool
+						setting caps overrides. Inputs across active and queued
+						binary calls share <code>bufferedMiB</code>, default 64.
+						Excess work fails with <code>OVERLOADED</code>. Allow
+						additional memory for copies, native allocations and
+						replies.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use <code>stream</code> only when arbitrary chunk
+						boundaries preserve the result. It runs one independent
+						call per chunk in order, waiting for demand. Use a whole
+						call for an image codec that needs the entire file.
+						Streams have no total size limit. Each source chunk and
+						output must fit <code>binaryMiB</code>, defaulting to
+						the pool setting or 1. <code>chunkBytes</code> splits
+						inputs into smaller calls and defaults to 1 MiB. Pass a
+						signal for an overall deadline. Cancelling the response
+						cancels the source and active job.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Compute 0.5.2 or later, read{' '}

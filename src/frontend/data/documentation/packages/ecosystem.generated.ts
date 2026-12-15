@@ -19973,7 +19973,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'interface',
 						name: 'RunOptions',
 						signature:
-							'interface RunOptions extends ScheduleOptions {\n    /** Optional static label for telemetry. Never pass request data here. */\n    taskName?: string;\n}'
+							'interface RunOptions extends ScheduleOptions {\n    /** Opt into bounded Uint8Array to Uint8Array process calls. */\n    binaryMiB?: number;\n    /** Optional static label for telemetry. Never pass request data here. */\n    taskName?: string;\n}'
 					},
 					{
 						description: '',
@@ -19994,14 +19994,14 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'interface',
 						name: 'PoolOptions',
 						signature:
-							"interface PoolOptions extends Budget {\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Hard limits shared by this pool's children. Requires Linux cgroup v2. */\n    processLimits?: ProcessLimits;\n    /** Collect bounded outcomes, timings and process worker samples. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
+							"interface PoolOptions extends Budget {\n    /** Ceiling for binaryMiB overrides and default for direct Uint8Array inputs. */\n    binaryMiB?: number;\n    /** Maximum total binary input MiB held by active and queued jobs. Defaults to 64. */\n    bufferedMiB?: number;\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Hard limits shared by this pool's children. Requires Linux cgroup v2. */\n    processLimits?: ProcessLimits;\n    /** Collect bounded outcomes, timings and process worker samples. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
 					},
 					{
 						description: '',
 						kind: 'function',
 						name: 'createPool',
 						signature:
-							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    metrics: () => {\n        processes: {\n            readonly slot: number;\n            readonly starts: number;\n            readonly unexpectedExits: number;\n            readonly restarts: number;\n            readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n            readonly usage: {\n                ageSeconds: number;\n                rssBytes: number;\n                cpuSeconds: number;\n            } | undefined;\n        }[] | undefined;\n        processGroup: {\n            memoryBytes: number | undefined;\n            tasks: number | undefined;\n            oomKills: number | undefined;\n            throttledPeriods: number | undefined;\n            taskRejections: number | undefined;\n        } | undefined;\n        timings: {\n            foregroundBusySeconds: number;\n            backgroundBusySeconds: number;\n            foregr'
+							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stream: (task: ReturnType<typeof defineTask<Uint8Array, Uint8Array | Promise<Uint8Array>>>, source: ReadableStream<Uint8Array>, opts?: Omit<RunOptions, "transfer"> & {\n        chunkBytes?: number;\n    }) => ReadableStream<Uint8Array<ArrayBufferLike>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    metrics: () => {\n        processes: {\n            readonly slot: number;\n            readonly starts: number;\n            readonly unexpectedExits: number;\n            readonly restarts: number;\n            readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n            readonly usage: {\n                ageSeconds: number;\n                rssBytes: number;\n                cpuSeconds: number;\n            } | undefined;\n        }[] | undefined;\n        processGroup: {\n            memoryBytes: number | undefined;\n            tasks: number | undefined;\n            oomKills: number |'
 					},
 					{
 						description: '',
@@ -20016,7 +20016,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'function',
 						name: 'bindTask',
 						signature:
-							"function bindTask<I, O>(pool: ComputePool, task: ReturnType<typeof defineTask<I, O>>, { taskName, timeoutMs }?: Pick<RunOptions, 'taskName' | 'timeoutMs'>): {\n    run: (input: I, options?: RunOptions) => Promise<Awaited<O>>;\n    handler: <C extends {\n        signal: AbortSignal;\n    }>(onResult: (result: Awaited<O>, context: C, input: I) => void | Promise<void>) => (input: I, context: C) => Promise<void>;\n};"
+							"function bindTask<I, O>(pool: ComputePool, task: ReturnType<typeof defineTask<I, O>>, { taskName, timeoutMs, binaryMiB }?: Pick<RunOptions, 'taskName' | 'timeoutMs' | 'binaryMiB'>): {\n    run: (input: I, options?: RunOptions) => Promise<Awaited<O>>;\n    handler: <C extends {\n        signal: AbortSignal;\n    }>(onResult: (result: Awaited<O>, context: C, input: I) => void | Promise<void>) => (input: I, context: C) => Promise<void>;\n};"
 					}
 				]
 			},
@@ -20029,7 +20029,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'function',
 						name: 'compute',
 						signature:
-							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            metrics: () => {\n                processes: {\n                    readonly slot: number;\n                    readonly starts: number;\n                    readonly unexpectedExits: number;\n                    readonly restarts: number;\n                    readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n                    readonly usage: {\n                        ageSeconds: number;\n                        rssBytes: number;\n                        cpuSeconds: number;\n                    } | undefined;\n                }[] | undefined;\n                processGroup: {\n                    memoryBytes: number | undefined;\n                    tasks: number | un'
+							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stream: (task: ReturnType<typeof import("./index.js").defineTask>, source: ReadableStream<Uint8Array>, opts?: Omit<import("./index.js").RunOptions, "transfer"> & {\n                chunkBytes?: number;\n            }) => ReadableStream<Uint8Array<ArrayBufferLike>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            metrics: () => {\n                processes: {\n                    readonly slot: number;\n                    readonly starts: number;\n                    readonly unexpectedExits: number;\n                    readonly restarts: number;\n                    readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n                    readonly usage: {\n                        ageSeconds: number;\n '
 					}
 				]
 			},
@@ -20149,7 +20149,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'c2250fe1942c4b5b83b2710c775212d3f91627d5c8ddcf034af4143d7f003be5',
+			'582f82263e40cfd561b29062032e9c6ef9137d12f353dc35fa0d9cc0db7d1fc5',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20315,7 +20315,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.8.0'
+		version: '0.9.0'
 	},
 	{
 		api: [],
@@ -20771,7 +20771,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'ace91390f53efb4c8651ca9054962949f2cabfc1406fdb4a5431d4478eb45982',
+			'4726747ba097f7bc586695cfd12f5d8c275fe9fd16fccab815190e2fdc0d972c',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20882,7 +20882,8 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Add an isolated Rust task',
 					'With the Compute plugin installed and rustc on your path, run these commands from your generated project. The default TypeScript route requires no Rust.',
 					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. With backend HMR enabled, absolute dev builds the library on first use. Edit nativeSum.rs and save to reload it. Active calls finish and failed builds keep the previous library available. Outside dev, run bun run absolute-compute build src/backend/nativeSum. With rustc installed, absolute prepare and absolute compile rebuild the imported Rust task for the build host. See native tasks for the deployment checks and failure behavior.",
-					'Edit the compute_task! block in Rust to change the task signature. New scaffolds support strings, typed arrays, nullable values, lists and named structs defined inside that block. Binary requests and replies each have a 16 MiB limit. Keep 64-bit integers as bigint until the JSON boundary. Run bun run absolute-compute bind src/backend/nativeSum before typechecking. Commit the generated TypeScript file unchanged and exclude it from formatting. Use bun run absolute-compute bind src/backend/nativeSum --check in CI. A used task regenerates after a successful signature change in dev. Prepare and compile reject a stale binding without changing your source files.',
+					'Edit the compute_task! block in Rust to change the task signature. New scaffolds support strings, typed arrays, nullable values, lists and named structs defined inside that block. Binary requests and replies each have a 16 MiB default limit. Keep 64-bit integers as bigint until the JSON boundary. Run bun run absolute-compute bind src/backend/nativeSum before typechecking. Commit the generated TypeScript file unchanged and exclude it from formatting. Use bun run absolute-compute bind src/backend/nativeSum --check in CI. A used task regenerates after a successful signature change in dev. Prepare and compile reject a stale binding without changing your source files.',
+					'For tasks taking and returning a single Uint8Array, use a fresh Compute 0.9 scaffold. Set binaryMiB on a process call to allow up to 64 MiB per direction. Use pool.stream(task, source) for independent chunks, with backpressure and cancellation. See the byte transfer guide.',
 					'For crates and multiple Rust files, scaffold a Cargo task with bun run absolute-compute init src/backend/distinctSum --cargo. Install dependencies with cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools. Commit the entire project including Cargo.lock alongside distinctSum.ts. The same process pool can call either task. Development watches nested Rust files and production builds use the locked dependencies.',
 					'Monitor a shared pool',
 					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Linux, macOS and Windows support sampling during synchronous native work. On Linux you can also set processLimits with a delegated cgroup v2 parent to cap worker memory, CPU bandwidth and OS task count. Limits are opt-in. Compute alone keeps timing collection off and adds no metrics route.",
@@ -20894,7 +20895,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.21'
+		version: '0.21.22'
 	},
 	{
 		api: [
