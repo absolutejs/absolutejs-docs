@@ -31,11 +31,14 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.5.3
+const nativeCommands = `bun add @absolutejs/compute@^0.6.0
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
 bun run absolute-compute check src/backend/nativeSum`;
+
+const cargoCommands = `bun run absolute-compute init src/backend/distinctSum --cargo
+cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools`;
 
 const nativeTask = `// src/backend/compute.ts
 import { bindTask, createPool } from '@absolutejs/compute';
@@ -317,8 +320,36 @@ export const CompileView = ({
 						correct the source and save again.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						Production
-						builds detect the task’s{' '}
+						For multiple Rust files or crate dependencies, install
+						Cargo and use AbsoluteJS 0.20.0-beta.508 with Compute
+						0.6.0 or later. Choose one source layout per task.
+					</p>
+					<PrismPlus
+						codeString={cargoCommands}
+						language="bash"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						In <code>distinctSum.rust/src/lib.rs</code>, add{' '}
+						<code>use itertools::Itertools;</code> and change{' '}
+						<code>values.iter()</code> to{' '}
+						<code>values.iter().unique()</code>. The same typed
+						process pool now returns 42 for <code>[20, 20, 22]</code>.
+						Commit <code>distinctSum.ts</code> and the Cargo project,
+						including <code>Cargo.lock</code>. Only use trusted
+						crates because build scripts run on the build host.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Dev watches Rust, TOML and lockfile edits inside the
+						task project, including nested path dependencies.
+						Restart dev after changing external dependencies.
+						Builds use <code>--locked</code> and fail if the
+						lockfile is missing or stale. Use <code>cargo add</code>{' '}
+						to update the manifest and lockfile together.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Production builds detect the task’s{' '}
 						<code>@absolutejs/compute/native</code> import and
 						matching Rust source. They rebuild from source even if a
 						previous local build exists in{' '}
