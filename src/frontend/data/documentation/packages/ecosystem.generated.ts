@@ -19883,6 +19883,19 @@ export const ecosystemProjects: EcosystemProject[] = [
 	{
 		api: [
 			{
+				entryPoint: '@absolutejs/compute/build',
+				symbols: [
+					{
+						description:
+							'Compile one dependency-free cdylib without changing the source directory.',
+						kind: 'function',
+						name: 'buildRustTask',
+						signature:
+							'function buildRustTask(input: string, target?: string): {\n    file: string;\n    bytes: NonSharedBuffer;\n};'
+					}
+				]
+			},
+			{
 				entryPoint: '@absolutejs/compute/native',
 				symbols: [
 					{
@@ -20110,6 +20123,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		packageName: '@absolutejs/compute',
 		private: false,
 		publicExports: [
+			'@absolutejs/compute/build',
 			'@absolutejs/compute/native',
 			'@absolutejs/compute',
 			'@absolutejs/compute/elysia',
@@ -20117,7 +20131,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'07757d4f3794afcaf43939e49382d2952dc266ee2215578ea2f0b6e71d6ea149',
+			'f0d1e2a942108b89db8a082ceed46965b699aef1da47cc2f8c4f0b942283b909',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20158,7 +20172,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Target and deployment checks',
 					'Pass --target aarch64-apple-darwin to both build and check to select a Rust target explicitly. Supported triples start with x86_64- or aarch64- and end with unknown-linux-gnu, unknown-linux-musl, apple-darwin or pc-windows-msvc. Install the matching Rust standard library, linker and SDK or build on the target host. The CLI uses rustc directly for a single dependency-free cdylib.',
 					'The build, check command and generated loader verify a regular file, target name, binary format and CPU before loading. For existing thin libraries, import verifyNativeLibrary(path) from @absolutejs/compute/native. Headers cannot prove ABI compatibility, symbol availability or provenance. Test on the deployment host and sign the release.',
-					'AbsoluteJS 0.20.0-beta.505 and newer package the sibling directory. Build the Rust task before absolute prepare or absolute compile and restart existing pools after a library change. A standalone binary reuses its own Bun runtime for children. No separate Rust or Bun installation is required on the server. The host still needs any dynamically linked system libraries.'
+					'AbsoluteJS 0.20.0-beta.506 automatically builds imported scaffolded tasks during absolute prepare and absolute compile. Install rustc on the build host and keep the matching .rs beside the TypeScript task. Version beta.505 requires the manual build above. Restart existing pools after changes. Other build tools can call buildRustTask(sourcePath, target?) from @absolutejs/compute/build to get verified { file, bytes } without writing to the source tree. A standalone binary reuses its own Bun runtime for children. No separate Rust or Bun installation is required on the server. The host still needs any dynamically linked system libraries.'
 				],
 				title: 'Isolate a native task'
 			},
@@ -20255,7 +20269,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.4.0'
+		version: '0.5.0'
 	},
 	{
 		api: [],

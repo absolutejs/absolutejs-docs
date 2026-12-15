@@ -31,8 +31,9 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.4.0
+const nativeCommands = `bun add @absolutejs/compute@^0.5.0
 bun run absolute-compute init src/backend/nativeSum
+# For local development only
 bun run absolute-compute build src/backend/nativeSum
 bun run absolute-compute check src/backend/nativeSum`;
 
@@ -272,10 +273,13 @@ export const CompileView = ({
 						Native Compute Tasks
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
-						AbsoluteJS <code>0.20.0-beta.505</code> and later
-						package native libraries alongside Compute tasks. With
-						Rust installed, generate a typed task and build the
-						library before preparing or compiling the server.
+						From <code>0.20.0-beta.506</code>, import a generated
+						task into your server and run{' '}
+						<code>absolute prepare</code> or{' '}
+						<code>absolute compile</code>. AbsoluteJS builds the
+						Rust library for the build host and packages it
+						privately. Install rustc on that host. Ordinary
+						TypeScript tasks need no Rust toolchain.
 					</p>
 					<PrismPlus
 						codeString={nativeCommands}
@@ -285,11 +289,16 @@ export const CompileView = ({
 					/>
 					<p style={paragraphSpacedStyle}>
 						The CLI creates <code>nativeSum.ts</code> and{' '}
-						<code>nativeSum.rs</code>. The build places the library
-						in <code>nativeSum.native/</code>. The generated task
-						checks its binary format and CPU before loading it in a
-						child process. Use a process pool even when Queue and
-						HTTP share the task.
+						<code>nativeSum.rs</code>. Commit both files. Production
+						builds detect the task’s{' '}
+						<code>@absolutejs/compute/native</code> import and
+						matching Rust source. They rebuild from source even if a
+						previous local build exists in{' '}
+						<code>nativeSum.native/</code>. For a prebuilt library,
+						omit the matching Rust source from the build input. The
+						generated task checks its binary format and CPU before
+						loading it in a child process. Use a process pool even
+						when Queue and HTTP share the task.
 					</p>
 					<PrismPlus
 						codeString={nativeTask}
@@ -298,16 +307,16 @@ export const CompileView = ({
 						themeSprings={themeSprings}
 					/>
 					<p style={paragraphSpacedStyle}>
-						Pass <code>--target</code> with a Rust target triple to
-						both <code>build</code> and <code>check</code> when
-						cross-compiling. Install the matching SDK and linker.
-						Build for the target operating system, architecture and
-						ABI. Use only regular <code>.node</code>,{' '}
-						<code>.so</code>, versioned <code>.so.1</code>,{' '}
-						<code>.dylib</code> or <code>.dll</code> files. Keep
-						source files and symlinks outside this directory. On
-						Linux, use <code>$ORIGIN</code> to locate adjacent
-						dependencies.
+						For a manual build, pass <code>--target</code> with a
+						Rust target triple to both <code>build</code> and{' '}
+						<code>check</code> when cross-compiling. Install the
+						matching SDK and linker. Build for the target operating
+						system, architecture and ABI. Use only regular{' '}
+						<code>.node</code>, <code>.so</code>, versioned{' '}
+						<code>.so.1</code>, <code>.dylib</code> or{' '}
+						<code>.dll</code> files. Keep source files and symlinks
+						outside this directory. On Linux, use{' '}
+						<code>$ORIGIN</code> to locate adjacent dependencies.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Deploy the entire prepared output, including{' '}
