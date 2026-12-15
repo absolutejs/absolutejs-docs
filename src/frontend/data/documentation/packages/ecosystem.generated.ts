@@ -19897,7 +19897,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'function',
 						name: 'buildRustTask',
 						signature:
-							'function buildRustTask(input: string, target?: string): {\n    file: string;\n    bytes: NonSharedBuffer;\n};'
+							'function buildRustTask(input: string, target?: string, cache?: string): {\n    file: string;\n    bytes: NonSharedBuffer;\n};'
 					}
 				]
 			},
@@ -20149,7 +20149,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'1e2dbb28884892cf7052c3352edd23ac462748d70b2c1cab867e0c6ba00845a9',
+			'b7e0eeb3e1699b70dc18c5c5e4a5175b4de038d74e3dc8cd4634c8bd63fe3017',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20315,7 +20315,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.10.0'
+		version: '0.11.0'
 	},
 	{
 		api: [],
@@ -20771,7 +20771,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'15faf40ed1942caaacf50e9d966b2b4d399409b7a976bdc782bb469027d44468',
+			'bc80b72be177143fd0405c71b7aeaa75094f3f0e9372d12db27de5c467803206',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20885,18 +20885,18 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Edit the compute_task! block in Rust to change the task signature. New scaffolds support strings, typed arrays, nullable values, lists and named structs defined inside that block. Binary requests and replies each have a 16 MiB default limit. Keep 64-bit integers as bigint until the JSON boundary. Run bun run absolute-compute bind src/backend/nativeSum before typechecking. Commit the generated TypeScript file unchanged and exclude it from formatting. Use bun run absolute-compute bind src/backend/nativeSum --check in CI. A used task regenerates after a successful signature change in dev. Prepare and compile reject a stale binding without changing your source files.',
 					'For tasks taking and returning a single Uint8Array, use a fresh Compute 0.10 scaffold. Set binaryMiB on a process call to allow up to 64 MiB per direction. Use pool.stream(task, source) for independent chunks, with backpressure and cancellation. See the byte transfer guide.',
 					'Share compute_types! declarations using sibling .types.rs files. Enums, tuples and Result<T, E> keep their types through the generated task and Eden. For large whole-buffer calls on Linux, set sharedMemory: true on the process pool to try anonymous tmpfs transfers. Budget extra shared pages per busy worker. See shared Rust types.',
+					'With Compute 0.11 and AbsoluteJS beta.512, use bun run absolute-compute init src/backend/tasks/images --workspace and repeat for src/backend/tasks/analytics. Each #[task] function gets a typed binding and its own library. Commit the shared Cargo.toml, Cargo.lock and shared.rs alongside the tasks. Install JS dependencies before running Cargo because Compute includes the Rust macro crate. Use bun run absolute-compute upgrade src/backend/tasks/total --check to inspect an older generated task and omit --check to migrate it. Single files join the workspace and standalone Cargo projects keep their manifests. Rerun upgrade when the locked macro version changes.',
 					'For crates and multiple Rust files, scaffold a Cargo task with bun run absolute-compute init src/backend/distinctSum --cargo. Install dependencies with cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools. Commit the entire project including Cargo.lock alongside distinctSum.ts. The same process pool can call either task. Development watches nested Rust files and production builds use the locked dependencies.',
 					'Monitor a shared pool',
 					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Linux, macOS and Windows support sampling during synchronous native work. On Linux you can also set processLimits with a delegated cgroup v2 parent to cap worker memory, CPU bandwidth and OS task count. Limits are opt-in. Compute alone keeps timing collection off and adds no metrics route.",
-					'Example queries cover slot utilization, queue latency and reservation pressure.',
-					'With both plugins selected and a nonempty server-side METRICS_TOKEN, open /metrics/compute and enter the token to see live worker capacity, latency percentiles and reservation guidance. Connect over HTTPS or loopback. Without a token the starter leaves the dashboard unmounted. The public sign-in page contains no pool data. The dashboard keeps up to five minutes of samples in this tab. Use Prometheus for history across restarts or multiple replicas.'
+					'Example queries cover slot utilization, queue latency and reservation pressure.'
 				],
 				title: 'Typed CPU tasks'
 			}
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.23'
+		version: '0.21.24'
 	},
 	{
 		api: [

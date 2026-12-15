@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.10.0
+const nativeCommands = `bun add @absolutejs/compute@^0.11.0
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
@@ -108,6 +108,17 @@ const bindingCall = `const allowed: boolean = await pool.run(nativeSum, {
     min: 42,
     enabled: true
 });`;
+
+const workspaceCommands = `bun run absolute-compute init src/backend/tasks/images --workspace
+bun run absolute-compute init src/backend/tasks/analytics --workspace
+cargo add --manifest-path src/backend/tasks/Cargo.toml itertools`;
+
+const workspaceExample = `use absolute_compute::task;
+
+#[task]
+pub fn sum(values: &[i32]) -> f64 {
+    compute_shared::total(values) as f64
+}`;
 
 const cargoCommands = `bun run absolute-compute init src/backend/distinctSum --cargo
 cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools`;
@@ -390,6 +401,55 @@ export const CompileView = ({
 						separate process. A failed build or check keeps the
 						previous library available. If the first build fails,
 						correct the source and save again.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Compute 0.11 and AbsoluteJS 0.20.0-beta.512 or
+						later, put related Rust tasks in one directory. Install
+						Rust with Cargo and run these commands from the app
+						root.
+					</p>
+					<PrismPlus
+						codeString={workspaceCommands}
+						language="bash"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Each task gets its own library and typed binding. Both
+						tasks use the same dependencies and helpers. For
+						example, <code>images.rs</code> calls a function from{' '}
+						<code>shared.rs</code>.
+					</p>
+					<PrismPlus
+						codeString={workspaceExample}
+						language="rust"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Commit Cargo.toml, Cargo.lock, shared.rs and the task
+						files. Install JS dependencies before running Cargo. The
+						Rust macro crate ships inside Compute. Dev rebuilds
+						tasks after shared edits and reuses compiled
+						dependencies. For named types, place{' '}
+						<code>absolute_compute::bridge!();</code> before{' '}
+						<code>include!("catalog.types.rs");</code> and use{' '}
+						<code>#[task(Catalog)]</code>.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To check a generated task from Compute 0.7 through 0.10,
+						run{' '}
+						<code>
+							bun run absolute-compute upgrade
+							src/backend/tasks/total --check
+						</code>
+						. This exits nonzero if migration is needed or
+						unsupported. Omit <code>--check</code> to upgrade.
+						Single files join the workspace and existing Cargo
+						projects keep their manifests. Upgrade preserves the
+						task block, rejects modified bridges and resolves
+						dependencies offline. Rerun it when the installed bridge
+						version changes.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						For multiple Rust files or crate dependencies, install
