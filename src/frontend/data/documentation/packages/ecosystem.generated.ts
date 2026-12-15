@@ -19883,6 +19883,39 @@ export const ecosystemProjects: EcosystemProject[] = [
 	{
 		api: [
 			{
+				entryPoint: '@absolutejs/compute/native',
+				symbols: [
+					{
+						description: '',
+						kind: 'function',
+						name: 'hostTarget',
+						signature: 'function hostTarget(): string;'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'filename',
+						signature: 'function filename(target: string): string;'
+					},
+					{
+						description:
+							'Inspect one thin shared library, without loading it.',
+						kind: 'function',
+						name: 'verifyNativeLibrary',
+						signature:
+							'function verifyNativeLibrary(path: string, target?: string): string;'
+					},
+					{
+						description:
+							'Use a constant task name selected by application code.',
+						kind: 'function',
+						name: 'nativeLibrary',
+						signature:
+							'function nativeLibrary(directory: string, name: string, target?: string): string;'
+					}
+				]
+			},
+			{
 				entryPoint: '@absolutejs/compute',
 				symbols: [
 					{
@@ -19920,10 +19953,17 @@ export const ecosystemProjects: EcosystemProject[] = [
 					},
 					{
 						description: '',
+						kind: 'function',
+						name: 'processOnly',
+						signature:
+							'function processOnly<I, O>(handler: (input: I) => O): (input: I) => O;'
+					},
+					{
+						description: '',
 						kind: 'interface',
 						name: 'PoolOptions',
 						signature:
-							"interface PoolOptions extends Budget {\n    /** Enable bounded outcome counters and latency histograms from pool creation. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
+							"interface PoolOptions extends Budget {\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Enable bounded outcome counters and latency histograms from pool creation. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
 					},
 					{
 						description: '',
@@ -20054,6 +20094,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 				name: 'test:deployment'
 			},
 			{
+				command: 'bun run build && bun tests/native.mjs',
+				name: 'test:native'
+			},
+			{
 				command: 'tsc --noEmit',
 				name: 'typecheck'
 			}
@@ -20066,13 +20110,14 @@ export const ecosystemProjects: EcosystemProject[] = [
 		packageName: '@absolutejs/compute',
 		private: false,
 		publicExports: [
+			'@absolutejs/compute/native',
 			'@absolutejs/compute',
 			'@absolutejs/compute/elysia',
 			'@absolutejs/compute/scheduler',
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'381edbef91b4486a9d1025e12085e59d4813386a823c6a7d765f45f2da412cd7',
+			'07757d4f3794afcaf43939e49382d2952dc266ee2215578ea2f0b6e71d6ea149',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20082,16 +20127,17 @@ export const ecosystemProjects: EcosystemProject[] = [
 				language: 'typescript'
 			},
 			{
-				code: "import { Elysia, t } from 'elysia';\nimport { compute } from '@absolutejs/compute/elysia';\nimport total from './total';\n\nexport const app = new Elysia()\n    .use(compute({ maxWorkers: 2, maxPending: 8 }))\n    .post('/total', {\n        body: t.Array(t.Number(), { maxItems: 100000 })\n    }, ({ body, compute, request }) =>\n        compute.run(total, new Float64Array(body), { signal: request.signal })\n    );",
-				description: 'Working example for Use with Elysia 2 and Eden.',
-				heading: 'Use with Elysia 2 and Eden',
-				language: 'typescript'
+				code: 'bun add @absolutejs/compute\nbun run absolute-compute init src/backend/nativeSum\nbun run absolute-compute build src/backend/nativeSum\nbun run absolute-compute check src/backend/nativeSum',
+				description:
+					'Use Compute 0.4.0 or newer and a Rust toolchain. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
+				heading: 'Isolate a native task',
+				language: 'sh'
 			}
 		],
 		readmeTopics: [
 			{
 				description:
-					'Run trusted, CPU-intensive TypeScript in a bounded pool of Bun worker threads. Prefer a native asynchronous API when one already does the job. Queue owns durability, retries and scheduling. Compute owns execution while a caller waits.',
+					'Run trusted, CPU-intensive tasks in a bounded pool of Bun threads or child processes. Prefer a native asynchronous API when one already does the job. Queue owns durability, retries and scheduling. Compute owns execution while a caller waits.',
 				details: [],
 				title: 'Overview'
 			},
@@ -20100,6 +20146,21 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Use one default export per file. Keep module initialization cheap and free of side effects because the caller and worker both import this file.',
 				details: [],
 				title: 'Define a task'
+			},
+			{
+				description:
+					'Use Compute 0.4.0 or newer and a Rust toolchain. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
+				details: [
+					'This creates nativeSum.ts and nativeSum.rs. The build writes a target-named library in nativeSum.native/. The sum illustrates the binding, not a reason to move small additions across a process boundary. Profile the whole operation.',
+					'For existing tasks, move library loading and all native calls inside the handler, wrap it with processOnly, and bind it to a process pool. The server still imports task modules. Top-level native initialization or a native import from the server can still crash it. The generated handler rejects direct calls and ordinary thread pools before loading Rust. Queue can use the same bound task and the same reservation and metric APIs.',
+					'Each slot reuses a Bun child. A child exit rejects the active job with EXIT. The scheduler can replace it for queued work. It never replays the interrupted job. A deadline can win first, including when a crashed child stalls in a crash reporter. That returns TIMEOUT and kills the child. Cancellation also kills the child. The slot stays occupied until exit. Make side effects idempotent before enabling external retries.',
+					"Process isolation contains native crashes. Children inherit the application's permissions and environment. Run only trusted code. Account for each child's memory and IPC copies. A pool budget estimates capacity and does not enforce a hard memory limit. Process pools reject transfer lists. Thread pools remain the default for ordinary tasks.",
+					'Target and deployment checks',
+					'Pass --target aarch64-apple-darwin to both build and check to select a Rust target explicitly. Supported triples start with x86_64- or aarch64- and end with unknown-linux-gnu, unknown-linux-musl, apple-darwin or pc-windows-msvc. Install the matching Rust standard library, linker and SDK or build on the target host. The CLI uses rustc directly for a single dependency-free cdylib.',
+					'The build, check command and generated loader verify a regular file, target name, binary format and CPU before loading. For existing thin libraries, import verifyNativeLibrary(path) from @absolutejs/compute/native. Headers cannot prove ABI compatibility, symbol availability or provenance. Test on the deployment host and sign the release.',
+					'AbsoluteJS 0.20.0-beta.505 and newer package the sibling directory. Build the Rust task before absolute prepare or absolute compile and restart existing pools after a library change. A standalone binary reuses its own Bun runtime for children. No separate Rust or Bun installation is required on the server. The host still needs any dynamically linked system libraries.'
+				],
+				title: 'Isolate a native task'
 			},
 			{
 				description:
@@ -20166,7 +20227,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'timeoutMs defaults to 30000 including queue time. A timeout rejects with',
 					'TIMEOUT. Aborting rejects with the signal reason. Both retire a running worker. A native call can delay exit. A retiring worker still occupies its slot. Idle workers retire after idleMs (default 10000).',
 					'pool.stats() reports limit, workers, active, pending and closed.',
-					'Use structured-cloneable data. For large input buffers pass',
+					'Use structured-cloneable data. For large thread-pool input buffers pass',
 					'{ transfer: [buffer] } to give up ownership immediately. Results are cloned. Only pass task definitions imported from trusted files. Never accept a task URL from a request. Worker threads share process privileges.',
 					'Use a separate task module on disk. Bundlers must preserve its URL and',
 					'package the worker entry. In an AbsoluteJS dev runtime that installs the Compute reload hook, successful server edits retire idle workers immediately. Running work finishes, then queued jobs start on fresh workers. Always close caller-owned pools on shutdown.'
@@ -20194,7 +20255,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.3.0'
+		version: '0.4.0'
 	},
 	{
 		api: [],
@@ -20650,7 +20711,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'906d3f865999f13a0c51e8901cc4950e94bcdc1296f7090cd599ba63e289680c',
+			'6f8602da98f868e7feb7b25ae634c98c71fbbdef65f4456c52ccba037ba98ffc',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20758,6 +20819,9 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Run bun create absolutejs my-app --skip --plugin @absolutejs/compute with Bun 1.4.2 or newer. The opt-in starter adds a typed POST /compute/total route to the existing API for every frontend. Send [10, 20, 12] as JSON to get {"total":42}. Replace the sum in src/backend/total.ts with your CPU-intensive work. A small sum is just an example.',
 				details: [
 					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.',
+					'Add an isolated Rust task',
+					'With the Compute plugin installed and rustc on your path, run these commands from your generated project. The default TypeScript route requires no Rust.',
+					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. Build the library for the target host before preparing or compiling the server. See native tasks for the deployment checks and failure behavior.",
 					'Monitor a shared pool',
 					'Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Compute alone keeps timing collection off and adds no metrics route.',
 					'Example queries cover slot utilization, queue latency and reservation pressure.',
@@ -20768,7 +20832,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.14'
+		version: '0.21.15'
 	},
 	{
 		api: [

@@ -31,20 +31,24 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeTask = `import { defineTask } from '@absolutejs/compute';
+const nativeCommands = `bun add @absolutejs/compute@^0.4.0
+bun run absolute-compute init src/backend/nativeSum
+bun run absolute-compute build src/backend/nativeSum
+bun run absolute-compute check src/backend/nativeSum`;
 
-type EdgeAddon = { edges(frame: Uint8Array): number };
-let addon: EdgeAddon | undefined;
+const nativeTask = `// src/backend/compute.ts
+import { bindTask, createPool } from '@absolutejs/compute';
+import nativeSum from './nativeSum';
 
-export default defineTask(import.meta.url, (frame: Uint8Array) => {
-	if (frame.byteLength !== 1920 * 1080)
-		throw new RangeError('Expected a grayscale frame');
-	addon ??= require(
-		import.meta.dir + '/edges.native/edges.node'
-	) as EdgeAddon;
-
-	return addon.edges(frame);
-});`;
+const pool = createPool({
+    isolation: 'process',
+    maxWorkers: 1,
+    maxPending: 8,
+    timeoutMs: 5000
+});
+export const sum = bindTask(pool, nativeSum);
+const result: number = await sum.run(new Int32Array([40, 2]));
+// Call pool.close() during server shutdown.`;
 
 const compileOutputText = compileOutput.replace('$ absolute compile\n\n', '');
 
@@ -268,13 +272,24 @@ export const CompileView = ({
 						Native Compute Tasks
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
-						Starting in <code>0.20.0-beta.505</code>, put a task’s
-						prebuilt libraries in a sibling directory with the same
-						base name. For <code>edges.ts</code>, place the Node-API
-						addon <code>edges.node</code> and its linked library{' '}
-						<code>rust.so</code> in <code>edges.native/</code>. Load
-						the addon in the worker using a fixed path. The example
-						expects one 1920 × 1080 grayscale frame.
+						AbsoluteJS <code>0.20.0-beta.505</code> and later
+						package native libraries alongside Compute tasks. With
+						Rust installed, generate a typed task and build the
+						library before preparing or compiling the server.
+					</p>
+					<PrismPlus
+						codeString={nativeCommands}
+						language="bash"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						The CLI creates <code>nativeSum.ts</code> and{' '}
+						<code>nativeSum.rs</code>. The build places the library
+						in <code>nativeSum.native/</code>. The generated task
+						checks its binary format and CPU before loading it in a
+						child process. Use a process pool even when Queue and
+						HTTP share the task.
 					</p>
 					<PrismPlus
 						codeString={nativeTask}
@@ -283,13 +298,16 @@ export const CompileView = ({
 						themeSprings={themeSprings}
 					/>
 					<p style={paragraphSpacedStyle}>
+						Pass <code>--target</code> with a Rust target triple to
+						both <code>build</code> and <code>check</code> when
+						cross-compiling. Install the matching SDK and linker.
 						Build for the target operating system, architecture and
 						ABI. Use only regular <code>.node</code>,{' '}
 						<code>.so</code>, versioned <code>.so.1</code>,{' '}
 						<code>.dylib</code> or <code>.dll</code> files. Keep
 						source files and symlinks outside this directory. On
-						Linux, use <code>$ORIGIN</code>
-						to locate adjacent dependencies.
+						Linux, use <code>$ORIGIN</code> to locate adjacent
+						dependencies.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Deploy the entire prepared output, including{' '}
@@ -298,8 +316,19 @@ export const CompileView = ({
 						standalone executable. Prebuilt servers and compiled
 						apps verify the library digests at startup. Sign the
 						release and restrict write access to the runtime
-						directory. Compute can replace a worker that exits, but
-						a native crash can stop the server.
+						directory. If a child crashes, the active call can fail
+						with <code>EXIT</code> or <code>TIMEOUT</code>. Compute
+						replaces the child when work is pending. It never
+						retries the failed call automatically.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For an existing addon, wrap the handler in{' '}
+						<code>processOnly</code> from{' '}
+						<code>@absolutejs/compute</code> and move the native
+						import or <code>dlopen</code> inside it. Top-level
+						initialization still runs in the server. Thread pools
+						share the server process. Child processes inherit its
+						privileges, so load only trusted libraries.
 					</p>
 				</section>
 
