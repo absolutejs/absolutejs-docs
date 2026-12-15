@@ -19886,18 +19886,18 @@ export const ecosystemProjects: EcosystemProject[] = [
 				entryPoint: '@absolutejs/compute/build',
 				symbols: [
 					{
-						description:
-							'Compile a .rs file or locked Cargo.toml into a cdylib without changing the source directory.',
-						kind: 'function',
-						name: 'buildRustTask',
-						signature:
-							'function buildRustTask(input: string, target?: string): {\n    file: string;\n    bytes: NonSharedBuffer;\n};'
-					},
-					{
 						description: '',
 						kind: 'export',
 						name: 'rustTaskSource',
 						signature: 'rustTaskSource'
+					},
+					{
+						description:
+							'Build without source writes. Reject stale generated bindings before packaging.',
+						kind: 'function',
+						name: 'buildRustTask',
+						signature:
+							'function buildRustTask(input: string, target?: string): {\n    file: string;\n    bytes: NonSharedBuffer;\n};'
 					}
 				]
 			},
@@ -20143,7 +20143,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'7596dc21c6d4d62b1f60a7769319fbd5205087e5f767ee38731b0cb792c2cd00',
+			'205e524219667c1a7e6026ba033a5e5dd7762eb2c73e6bd50395f16f94014d5e',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20155,7 +20155,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			{
 				code: 'bun add @absolutejs/compute\nbun run absolute-compute init src/backend/nativeSum\n# Outside absolute dev, also run\nbun run absolute-compute build src/backend/nativeSum\nbun run absolute-compute check src/backend/nativeSum',
 				description:
-					'Use Compute 0.4.0 or newer and a Rust toolchain. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
+					'Use Compute 0.7.0 or newer and current stable Rust. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
 				heading: 'Isolate a native task',
 				language: 'sh'
 			}
@@ -20175,20 +20175,20 @@ export const ecosystemProjects: EcosystemProject[] = [
 			},
 			{
 				description:
-					'Use Compute 0.4.0 or newer and a Rust toolchain. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
+					'Use Compute 0.7.0 or newer and current stable Rust. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
 				details: [
 					'This creates nativeSum.ts and nativeSum.rs. The build writes a target-named library in nativeSum.native/. The sum illustrates the binding, not a reason to move small additions across a process boundary. Profile the whole operation.',
 					'With AbsoluteJS 0.20.0-beta.507 and Compute 0.5.3 or later, leave backend HMR enabled and run absolute dev. The first call builds the matching .rs file in a temporary directory. Allow time for compilation in the call timeout. Edit the sum to add one, save, and call again after the reload message. The answer changes from 42 to 43 without restarting Elysia.',
 					'Compute watches the sibling Rust file and its TypeScript binding for each used task. Pools in the same Compute instance share one build, and only one compiler runs at a time. Active calls finish on the old library. Queued calls use the version available when a worker takes them. A failed build leaves the last working library in place. Without one, calls reject until you correct the source. Close pools to release watchers and files.',
-					'New scaffolds also export checkNativeBinding. For an older scaffold, add this beside its existing load function to check exported symbol names in a disposable process before switching.',
-					'This check cannot verify a Rust function signature or its behavior. Keep the FFI declaration in sync. For a standalone .rs task, keep the Rust code in that file. Use a Cargo task below for dependencies and modules. The compiler and binding check are development tools outside worker cgroups.',
-					'For existing tasks, move library loading and all native calls inside the handler, wrap it with processOnly, and bind it to a process pool. The server still imports task modules. Top-level native initialization or a native import from the server can still crash it. The generated handler rejects direct calls and ordinary thread pools before loading Rust. Queue can use the same bound task and the same reservation and metric APIs.',
-					'Each slot reuses a Bun child. A child exit rejects the active job with EXIT. The scheduler can replace it for queued work. It never replays the interrupted job. A deadline can win first, including when a crashed child stalls in a crash reporter. That returns TIMEOUT and kills the child. Cancellation also kills the child. The slot stays occupied until exit. Make side effects idempotent before enabling external retries.',
-					"Process isolation contains native crashes. Children inherit the application's permissions and environment. Run only trusted code. Account for each child's memory and IPC copies. A pool budget estimates capacity and does not enforce a hard memory limit. Process pools reject transfer lists. Thread pools remain the default for ordinary tasks.",
-					'Use crates and multiple Rust files',
-					'With Compute 0.6.0, install Rust with Cargo and scaffold a library project beside the typed task. Keep using the same process pool and Eden routes.',
-					'In distinctSum.rust/src/lib.rs, add use itertools::Itertools; and change values.iter() to values.iter().unique(). The generated TypeScript binding stays the same. Passing new Int32Array([20, 20, 22]) now returns 42. Outside Absolute dev, run bun run absolute-compute build src/backend/distinctSum and bun run absolute-compute check src/backend/distinctSum.',
-					'Commit the TypeScript file and the entire .rust/ project, including Cargo.toml and Cargo.lock. Choose either a sibling .rs or a .rust/ project for a given name. Builds run Cargo with --locked and one job. Use cargo add or regenerate the lockfile after changing dependencies. Use only trusted crates. Cargo can run build scripts with build-host privileges.'
+					'Generate the binding from Rust',
+					'In new single-file and Cargo tasks, edit the compute_task! block at the end of the Rust source. The macro emits the native entry point and signature together. Compute reads that signature from the compiled library without loading foreign code in your server or executing a cross build.',
+					'The generated file exports Input, Output and a default task. Use the same pool as above. TypeScript checks argument names and types, the worker checks ranges before FFI, and Eden infers the route result.',
+					'Use one function per task and up to eight arguments. Pass a single',
+					'argument directly, multiple arguments as a named object, or undefined for no arguments. Use ASCII identifiers of up to 64 characters.',
+					'Scalars are bool, i8, u8, i16, u16, i32, u32, i64, u64,',
+					'f32 and f64. Use bigint for 64-bit integers and encode them explicitly for JSON. Return one scalar.',
+					'The first parameter may be a borrowed numeric slice. Pass its matching',
+					'typed array with up to one million elements. The worker supplies the pointer and length. Strings, owned buffers and arbitrary structs require a custom binding.'
 				],
 				title: 'Isolate a native task'
 			},
@@ -20309,7 +20309,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.6.0'
+		version: '0.7.0'
 	},
 	{
 		api: [],
@@ -20765,7 +20765,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'6ebd599e842b7603e11af76f7c6e53382e2254ee36a93c53ebc421f2587fed75',
+			'44533ddbf6bcf47a2e08af8bd8b3c3941d82a70e87d0cae3024b851dc52fe0ac',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20876,6 +20876,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Add an isolated Rust task',
 					'With the Compute plugin installed and rustc on your path, run these commands from your generated project. The default TypeScript route requires no Rust.',
 					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. With backend HMR enabled, absolute dev builds the library on first use. Edit nativeSum.rs and save to reload it. Active calls finish and failed builds keep the previous library available. Outside dev, run bun run absolute-compute build src/backend/nativeSum. With rustc installed, absolute prepare and absolute compile rebuild the imported Rust task for the build host. See native tasks for the deployment checks and failure behavior.",
+					'Edit the compute_task! block in Rust to change the task signature. Run bun run absolute-compute bind src/backend/nativeSum before typechecking. Commit the generated TypeScript file unchanged and exclude it from formatting. Use bun run absolute-compute bind src/backend/nativeSum --check in CI. A used task regenerates after a successful signature change in dev. Prepare and compile reject a stale binding without changing your source files.',
 					'For crates and multiple Rust files, scaffold a Cargo task with bun run absolute-compute init src/backend/distinctSum --cargo. Install dependencies with cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools. Commit the entire project including Cargo.lock alongside distinctSum.ts. The same process pool can call either task. Development watches nested Rust files and production builds use the locked dependencies.',
 					'Monitor a shared pool',
 					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Linux, macOS and Windows support sampling during synchronous native work. On Linux you can also set processLimits with a delegated cgroup v2 parent to cap worker memory, CPU bandwidth and OS task count. Limits are opt-in. Compute alone keeps timing collection off and adds no metrics route.",
@@ -20887,7 +20888,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.19'
+		version: '0.21.20'
 	},
 	{
 		api: [

@@ -31,11 +31,26 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.6.0
+const nativeCommands = `bun add @absolutejs/compute@^0.7.0
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
 bun run absolute-compute check src/backend/nativeSum`;
+
+const bindingRust = `compute_task! {
+    fn qualifies(values: &[u16], min: u32, enabled: bool) -> bool {
+        enabled && values.iter().map(|v| *v as u32).sum::<u32>() >= min
+    }
+}`;
+
+const bindingCommands = `bun run absolute-compute bind src/backend/nativeSum
+bun run absolute-compute bind src/backend/nativeSum --check`;
+
+const bindingCall = `const allowed: boolean = await pool.run(nativeSum, {
+    values: new Uint16Array([20, 22]),
+    min: 42,
+    enabled: true
+});`;
 
 const cargoCommands = `bun run absolute-compute init src/backend/distinctSum --cargo
 cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools`;
@@ -365,6 +380,51 @@ export const CompileView = ({
 						showLineNumbers={true}
 						themeSprings={themeSprings}
 					/>
+					<p style={paragraphSpacedStyle}>
+						With Compute 0.7.0 and AbsoluteJS beta.509 or later,
+						edit the <code>compute_task!</code> block in the Rust
+						source to change the arguments and return type. For
+						example, replace the sum with this predicate.
+					</p>
+					<PrismPlus
+						codeString={bindingRust}
+						language="rust"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Generate the binding before typechecking. Commit the
+						generated TypeScript unchanged and exclude it from
+						formatting. The second command checks it without writing.
+					</p>
+					<PrismPlus
+						codeString={bindingCommands}
+						language="bash"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Pass one argument directly or several as a named object.
+						The generated task exports <code>Input</code> and{' '}
+						<code>Output</code>. Return the result from an Elysia
+						route and Eden infers a boolean.
+					</p>
+					<PrismPlus
+						codeString={bindingCall}
+						language="ts"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Use up to eight scalar arguments and one scalar result.
+						The first argument can instead be a borrowed numeric
+						slice. Use booleans, fixed-width integers up to 64 bits
+						or 32-bit and 64-bit floats. Pass 64-bit integers as{' '}
+						<code>bigint</code> and encode them explicitly for JSON.
+						Dev refreshes the binding after a successful rebuild.
+						Prepare and compile reject stale generated bindings.
+						Manual bindings stay under your control.
+					</p>
 					<p style={paragraphSpacedStyle}>
 						With Compute 0.5.2 or later, read{' '}
 						<code>pool.metrics().processes</code> for CPU time,
