@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.5.1
+const nativeCommands = `bun add @absolutejs/compute@^0.5.2
 bun run absolute-compute init src/backend/nativeSum
 # For local development only
 bun run absolute-compute build src/backend/nativeSum
@@ -52,6 +52,18 @@ export const sum = bindTask(pool, nativeSum);
 const result: number = await sum.run(new Int32Array([40, 2]));
 // Call pool.close() during server shutdown.`;
 
+const limitedPool = `import { createPool } from '@absolutejs/compute';
+
+const parent = process.env.COMPUTE_CGROUP_PARENT;
+if (!parent) throw Error('Set COMPUTE_CGROUP_PARENT');
+
+const pool = createPool({
+    isolation: 'process',
+    metrics: true,
+    maxWorkers: 2,
+    processLimits: { parent, memoryMiB: 384, cpuPercent: 100, maxTasks: 64 }
+});`;
+
 const compileOutputText = compileOutput.replace('$ absolute compile\n\n', '');
 
 const tocItems: TocItem[] = [
@@ -61,6 +73,7 @@ const tocItems: TocItem[] = [
 	{ href: '#runtime-contract', label: 'Runtime Contract' },
 	{ href: '#runtime-files', label: 'Runtime Files' },
 	{ href: '#native-compute', label: 'Native Compute Tasks' },
+	{ href: '#worker-limits', label: 'Linux Worker Limits' },
 	{ href: '#caveats', label: 'Caveats' },
 	{ href: '#cli-options', label: 'CLI Options' },
 	{ href: '#package-scripts', label: 'Package Scripts' }
@@ -308,17 +321,17 @@ export const CompileView = ({
 						themeSprings={themeSprings}
 					/>
 					<p style={paragraphSpacedStyle}>
-						With Compute 0.5.1 or later, read{' '}
+						With Compute 0.5.2 or later, read{' '}
 						<code>pool.metrics().processes</code> for CPU time,
 						resident memory, sample age and unexpected exits by
 						worker slot. Register{' '}
 						<code>computeCollector(pool.metrics)</code> with Metrics
-						0.6.1 or later to see the same data in the authenticated
-						dashboard. Linux with procfs can sample a busy child. On
-						macOS and Windows the last reading can age until the
-						task replies. A restart counts a replacement after an
-						unexpected exit. Timeouts and idle shutdowns are
-						excluded.
+						0.6.2 or later to see the same data in the authenticated
+						dashboard. Linux with procfs, macOS and Windows can
+						sample a child during synchronous native work. If access
+						is restricted, check the sample age. A restart counts a
+						replacement after an unexpected exit. Timeouts and idle
+						shutdowns are excluded.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						For a manual build, pass <code>--target</code> with a
@@ -352,6 +365,50 @@ export const CompileView = ({
 						initialization still runs in the server. Thread pools
 						share the server process. Child processes inherit its
 						privileges, so load only trusted libraries.
+					</p>
+				</section>
+
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="worker-limits"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Linux Worker Limits
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						Use <code>processLimits</code> for a hard budget shared
+						by a pool’s children and their descendants. The
+						top-level <code>memoryMiB</code> option estimates worker
+						capacity. The nested value caps memory charged by Linux
+						and disables swap. CPU bandwidth of 100 allows one core
+						on average. The task limit includes runtime threads.
+					</p>
+					<PrismPlus
+						codeString={limitedPool}
+						language="ts"
+						showLineNumbers={true}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Provide an absolute path to a delegated Linux cgroup v2
+						directory. Keep the server in a separate child directory
+						and enable the requested controllers in the parent’s{' '}
+						<code>cgroup.subtree_control</code>. Compute creates a
+						private group for each pool and verifies worker
+						membership before dispatch. Each cluster replica has its
+						own budget. Setup fails on unsupported hosts or when
+						controls are unavailable.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Check <code>pool.metrics().processGroup</code> for
+						charged memory, task counts, CPU throttling,
+						out-of-memory kills and rejected OS tasks. A killed
+						worker can reject its current call with{' '}
+						<code>EXIT</code>. Compute starts a replacement when
+						needed. Drain Queue, stop child subprocesses and await{' '}
+						<code>pool.close()</code> on shutdown.
 					</p>
 				</section>
 
