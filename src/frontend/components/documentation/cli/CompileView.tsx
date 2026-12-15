@@ -31,9 +31,9 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.5.2
+const nativeCommands = `bun add @absolutejs/compute@^0.5.3
 bun run absolute-compute init src/backend/nativeSum
-# For local development only
+# Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
 bun run absolute-compute check src/backend/nativeSum`;
 
@@ -303,7 +303,21 @@ export const CompileView = ({
 					/>
 					<p style={paragraphSpacedStyle}>
 						The CLI creates <code>nativeSum.ts</code> and{' '}
-						<code>nativeSum.rs</code>. Commit both files. Production
+						<code>nativeSum.rs</code>. Commit both files.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With AbsoluteJS 0.20.0-beta.507 and Compute 0.5.3 or
+						later, keep backend HMR enabled. <code>absolute dev</code>{' '}
+						builds the library on first use. Save{' '}
+						<code>nativeSum.rs</code> to reload it without
+						restarting Elysia. Active calls finish on the previous
+						library. New scaffolds check the FFI symbols in a
+						separate process. A failed build or check keeps the
+						previous library available. If the first build fails,
+						correct the source and save again.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Production
 						builds detect the task’s{' '}
 						<code>@absolutejs/compute/native</code> import and
 						matching Rust source. They rebuild from source even if a

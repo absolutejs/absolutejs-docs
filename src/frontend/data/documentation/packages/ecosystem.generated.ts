@@ -20137,7 +20137,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'76b9a042023de2bafaa710336bd478a910c1720d1f353eff6756283ca17185bf',
+			'a46206e0423504ed99c42cecb213e6e33b29fddb4a3f2498978e5e531df51398',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20147,7 +20147,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 				language: 'typescript'
 			},
 			{
-				code: 'bun add @absolutejs/compute\nbun run absolute-compute init src/backend/nativeSum\nbun run absolute-compute build src/backend/nativeSum\nbun run absolute-compute check src/backend/nativeSum',
+				code: 'bun add @absolutejs/compute\nbun run absolute-compute init src/backend/nativeSum\n# Outside absolute dev, also run\nbun run absolute-compute build src/backend/nativeSum\nbun run absolute-compute check src/backend/nativeSum',
 				description:
 					'Use Compute 0.4.0 or newer and a Rust toolchain. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
 				heading: 'Isolate a native task',
@@ -20172,6 +20172,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Use Compute 0.4.0 or newer and a Rust toolchain. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
 				details: [
 					'This creates nativeSum.ts and nativeSum.rs. The build writes a target-named library in nativeSum.native/. The sum illustrates the binding, not a reason to move small additions across a process boundary. Profile the whole operation.',
+					'With AbsoluteJS 0.20.0-beta.507 and Compute 0.5.3 or later, leave backend HMR enabled and run absolute dev. The first call builds the matching .rs file in a temporary directory. Allow time for compilation in the call timeout. Edit the sum to add one, save, and call again after the reload message. The answer changes from 42 to 43 without restarting Elysia.',
+					'Compute watches the sibling Rust file and its TypeScript binding for each used task. Pools in the same Compute instance share one build, and only one compiler runs at a time. Active calls finish on the old library. Queued calls use the version available when a worker takes them. A failed build leaves the last working library in place. Without one, calls reject until you correct the source. Close pools to release watchers and files.',
+					'New scaffolds also export checkNativeBinding. For an older scaffold, add this beside its existing load function to check exported symbol names in a disposable process before switching.',
+					'This check cannot verify a Rust function signature or its behavior. Keep the FFI declaration in sync. Use a single dependency-free Rust file. Cargo dependencies and additional Rust modules are outside the watch scope. The compiler and binding check are development tools outside worker cgroups.',
 					'For existing tasks, move library loading and all native calls inside the handler, wrap it with processOnly, and bind it to a process pool. The server still imports task modules. Top-level native initialization or a native import from the server can still crash it. The generated handler rejects direct calls and ordinary thread pools before loading Rust. Queue can use the same bound task and the same reservation and metric APIs.',
 					'Each slot reuses a Bun child. A child exit rejects the active job with EXIT. The scheduler can replace it for queued work. It never replays the interrupted job. A deadline can win first, including when a crashed child stalls in a crash reporter. That returns TIMEOUT and kills the child. Cancellation also kills the child. The slot stays occupied until exit. Make side effects idempotent before enabling external retries.',
 					"Process isolation contains native crashes. Children inherit the application's permissions and environment. Run only trusted code. Account for each child's memory and IPC copies. A pool budget estimates capacity and does not enforce a hard memory limit. Process pools reject transfer lists. Thread pools remain the default for ordinary tasks.",
@@ -20299,7 +20303,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.5.2'
+		version: '0.5.3'
 	},
 	{
 		api: [],
@@ -20755,7 +20759,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'fb00204a8c03c6fe4f9a246b901f4dde0a67baf004181602d77ca98e4d375c54',
+			'aefe221bc5af8658636279fa499278e1eb2990fb7f5e9bfde19c9b6c4309ed80',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20865,7 +20869,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.',
 					'Add an isolated Rust task',
 					'With the Compute plugin installed and rustc on your path, run these commands from your generated project. The default TypeScript route requires no Rust.',
-					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. The manual build is for development. With rustc installed, absolute prepare and absolute compile rebuild the imported Rust task for the build host. See native tasks for the deployment checks and failure behavior.",
+					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. With backend HMR enabled, absolute dev builds the library on first use. Edit nativeSum.rs and save to reload it. Active calls finish and failed builds keep the previous library available. Outside dev, run bun run absolute-compute build src/backend/nativeSum. With rustc installed, absolute prepare and absolute compile rebuild the imported Rust task for the build host. See native tasks for the deployment checks and failure behavior.",
 					'Monitor a shared pool',
 					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Linux, macOS and Windows support sampling during synchronous native work. On Linux you can also set processLimits with a delegated cgroup v2 parent to cap worker memory, CPU bandwidth and OS task count. Limits are opt-in. Compute alone keeps timing collection off and adds no metrics route.",
 					'Example queries cover slot utilization, queue latency and reservation pressure.',
@@ -20876,7 +20880,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.17'
+		version: '0.21.18'
 	},
 	{
 		api: [
