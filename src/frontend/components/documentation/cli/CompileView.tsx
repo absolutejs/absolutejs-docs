@@ -31,6 +31,21 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
+const nativeTask = `import { defineTask } from '@absolutejs/compute';
+
+type EdgeAddon = { edges(frame: Uint8Array): number };
+let addon: EdgeAddon | undefined;
+
+export default defineTask(import.meta.url, (frame: Uint8Array) => {
+	if (frame.byteLength !== 1920 * 1080)
+		throw new RangeError('Expected a grayscale frame');
+	addon ??= require(
+		import.meta.dir + '/edges.native/edges.node'
+	) as EdgeAddon;
+
+	return addon.edges(frame);
+});`;
+
 const compileOutputText = compileOutput.replace('$ absolute compile\n\n', '');
 
 const tocItems: TocItem[] = [
@@ -39,6 +54,7 @@ const tocItems: TocItem[] = [
 	{ href: '#whats-embedded', label: "What's Embedded" },
 	{ href: '#runtime-contract', label: 'Runtime Contract' },
 	{ href: '#runtime-files', label: 'Runtime Files' },
+	{ href: '#native-compute', label: 'Native Compute Tasks' },
 	{ href: '#caveats', label: 'Caveats' },
 	{ href: '#cli-options', label: 'CLI Options' },
 	{ href: '#package-scripts', label: 'Package Scripts' }
@@ -240,6 +256,51 @@ export const CompileView = ({
 						showLineNumbers={true}
 						themeSprings={themeSprings}
 					/>
+				</section>
+
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="native-compute"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Native Compute Tasks
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						Starting in <code>0.20.0-beta.505</code>, put a task’s
+						prebuilt libraries in a sibling directory with the same
+						base name. For <code>edges.ts</code>, place the Node-API
+						addon <code>edges.node</code> and its linked library{' '}
+						<code>rust.so</code> in <code>edges.native/</code>. Load
+						the addon in the worker using a fixed path. The example
+						expects one 1920 × 1080 grayscale frame.
+					</p>
+					<PrismPlus
+						codeString={nativeTask}
+						language="ts"
+						showLineNumbers={true}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Build for the target operating system, architecture and
+						ABI. Use only regular <code>.node</code>,{' '}
+						<code>.so</code>, versioned <code>.so.1</code>,{' '}
+						<code>.dylib</code> or <code>.dll</code> files. Keep
+						source files and symlinks outside this directory. On
+						Linux, use <code>$ORIGIN</code>
+						to locate adjacent dependencies.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Deploy the entire prepared output, including{' '}
+						<code>.absolute-compute/server</code> and{' '}
+						<code>absolute-runtime.json</code>, or copy the
+						standalone executable. Prebuilt servers and compiled
+						apps verify the library digests at startup. Sign the
+						release and restrict write access to the runtime
+						directory. Compute can replace a worker that exits, but
+						a native crash can stop the server.
+					</p>
 				</section>
 
 				<section style={sectionStyle}>
