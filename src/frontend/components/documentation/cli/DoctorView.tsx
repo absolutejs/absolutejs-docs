@@ -144,6 +144,15 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.17 or AbsoluteJS beta.533, run{' '}
+						<code>absolute doctor --sync --production</code> before
+						scaling out. Doctor warns about process-local buses and
+						checks the adapters passed to{' '}
+						<code>connectCluster</code> and{' '}
+						<code>registerCrdt</code>. It reads source without
+						connecting to Redis or Postgres.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.16 or AbsoluteJS beta.532, run{' '}
 						<code>
 							absolute doctor --policy --outcomes

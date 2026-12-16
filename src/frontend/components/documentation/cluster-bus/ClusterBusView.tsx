@@ -314,6 +314,19 @@ export const ClusterBusView = ({
 						cluster bus, two clients hitting different nodes never
 						converge.
 					</p>
+					<p style={paragraphSpacedStyle}>
+						Before adding a second process, run{' '}
+						<code>absolute doctor --sync --production</code> with
+						AbsoluteJS beta.533 or later and Sync 4.0.2 or later. An
+						in-memory bus only reaches engines in the same process.
+						Connect each replica to the same shared transport and
+						give each engine its own stable <code>instanceId</code>.
+						For Redis, use separate publisher and subscriber
+						connections. Verify delivery by writing through one
+						replica and observing the change on another. Doctor
+						cannot confirm network delivery or count running
+						replicas.
+					</p>
 					<StepFlow
 						steps={[
 							{
