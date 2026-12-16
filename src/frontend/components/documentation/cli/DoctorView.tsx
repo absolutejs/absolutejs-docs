@@ -144,6 +144,27 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With AbsoluteJS beta.529 or Doctor 0.13 and Auth
+						0.113.3, run <code>absolute doctor --auth</code> to
+						check session stores, verification providers and literal
+						session settings. Doctor recognizes <code>auth</code>{' '}
+						from the root and
+						<code> @absolutejs/auth/server</code>, plus the root
+						<code> createAuthApplications</code> entry point.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For example,{' '}
+						<code>providersFromEnv({'{ google: {} }'})</code>
+						in <code>providersConfiguration</code> activates checks
+						for
+						<code> GOOGLE_CLIENT_ID</code> and{' '}
+						<code>GOOGLE_CLIENT_SECRET</code>. Key presence does not
+						verify credentials. Manual credentials and custom
+						environments stay unverified. Run{' '}
+						<code>absolute doctor --auth-twilio</code> for the
+						Twilio adapter prerequisites.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.9, run{' '}
 						<code>absolute doctor --voice --json</code> to check
 						which adapter factories appear in direct Voice calls.
