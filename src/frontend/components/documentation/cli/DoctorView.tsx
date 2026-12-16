@@ -135,6 +135,34 @@ export const DoctorView = ({
 						framework checks.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Doctor 0.5 checks the running Bun version and matches
+						adapter contracts across direct dependencies. For
+						example,
+						<code> absolute doctor --queue --json</code> lists
+						compatible stores in <code>adapter.packages</code>. A
+						match shows availability. Your application still chooses
+						the store.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Inspect adapter requirements with{' '}
+						<code>
+							absolute doctor --voice-deepgram --fix --dry-run
+						</code>
+						. For a selected package with one implementation, Doctor
+						can add missing required keys to{' '}
+						<code>.env.example</code>. Values stay blank. A general
+						fix skips adapter keys. Read <code>proposal</code> in
+						JSON for suggested actions.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For package authors, <code>--manifest</code> checks
+						local manifest exports and <code>--changelog</code>{' '}
+						checks release history. Use <code>--isolated-jsc</code>{' '}
+						to probe for JavaScriptCore in a worker. Install the
+						corresponding package directly and check{' '}
+						<code>--list</code> for provider support.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With <code>@absolutejs/queue</code> 0.10.5 or later,{' '}
 						<code>absolute doctor --queue</code> checks concurrency,
 						worker mode and the selected store at direct Queue calls
