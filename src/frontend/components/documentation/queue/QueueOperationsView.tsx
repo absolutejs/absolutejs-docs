@@ -219,6 +219,43 @@ export const QueueOperationsView = ({
 
 				<section style={sectionStyle}>
 					<AnchorHeading
+						id="doctor"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Check worker configuration
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						With Queue 0.10.5 or later, run{' '}
+						<code>bun run absolute doctor --queue</code>. In
+						standalone Bun apps, install{' '}
+						<code>@absolutejs/doctor</code> and use{' '}
+						<code>bun run absolute-doctor --queue</code>. Add{' '}
+						<code>--json</code> for CI.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Doctor inspects direct calls to <code>queue</code>,{' '}
+						<code>createQueueWorker</code> and{' '}
+						<code>runQueueWorker</code>. Findings point to the
+						source file and line. Concurrency defaults to 5 and
+						accepts integers from 1 through 1000. When{' '}
+						<code>runWorker</code> is false, verify another worker
+						consumes the same jobs. An in-memory store needs a
+						worker sharing that instance.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Doctor checks the selected factory against the published{' '}
+						<code>queue/job-store</code> contract. It can follow
+						simple local constants. Dynamic or cross-file
+						configuration can remain unverified. A passing check
+						cannot establish that the worker is running or that the
+						database is reachable. No jobs are claimed or enqueued.
+					</p>
+				</section>
+
+				<section style={sectionStyle}>
+					<AnchorHeading
 						id="compute"
 						level="h2"
 						style={gradientHeadingStyle(themeSprings)}

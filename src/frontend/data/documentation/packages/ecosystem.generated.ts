@@ -46898,7 +46898,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'value',
 						name: 'manifest',
 						signature:
-							'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<QueuePluginOptions<JobMap>, JobStore<JobMap>>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<JobStore<JobMap>>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<JobStore<JobMap>>> | undefined;\n}) & {\n    settings: import("@sinclair/typebox").TObject<{\n        concurrency: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TInteger>;\n        runWorker: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;\n    }>;\n});'
+							'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<QueuePluginOptions<JobMap>, JobStore<JobMap>>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<JobStore<JobMap>>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<JobStore<JobMap>>> | undefined;\n}) & {\n    settings: Type.TObject<{\n        concurrency: Type.TOptional<Type.TInteger>;\n        runWorker: Type.TOptional<Type.TBoolean>;\n    }>;\n});'
 					}
 				]
 			}
@@ -46907,11 +46907,12 @@ export const ecosystemProjects: EcosystemProject[] = [
 		commands: [
 			{
 				command:
-					'rm -rf dist && bun build src/index.ts src/manifest.ts --outdir dist --sourcemap --target=bun --external elysia && tsc --project tsconfig.build.json && absolute-manifest emit',
+					'rm -rf dist && bun build src/index.ts src/manifest.ts --outdir dist --sourcemap --target=bun --external elysia && bun build src/diagnostics.ts --outdir dist --target=bun --minify --external typebox --external @absolutejs/manifest --metafile=dist/diagnostics.meta.json && bun scripts/notices.ts && tsc --project tsconfig.build.json && absolute-manifest emit',
 				name: 'build'
 			},
 			{
-				command: 'absolute-changelog check',
+				command:
+					'absolute-changelog check && bun test tests/queueSource.test.ts',
 				name: 'check:package'
 			},
 			{
@@ -46921,6 +46922,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 			{
 				command: 'bun test',
 				name: 'test'
+			},
+			{
+				command: 'bun tests/doctor.mjs',
+				name: 'test:doctor'
 			},
 			{
 				command: 'tsc --noEmit',
@@ -46937,16 +46942,24 @@ export const ecosystemProjects: EcosystemProject[] = [
 		publicExports: [
 			'@absolutejs/queue',
 			'@absolutejs/queue/manifest',
-			'@absolutejs/queue/manifest.json'
+			'@absolutejs/queue/manifest.json',
+			'@absolutejs/queue/diagnostics'
 		],
 		readmeDigest:
-			'33471978e7950e64af8da6e20c74f3a3af6ee557e2e0dbe0e3dbbcc2142544a9',
+			'5f89537869b235f97fe6ce16475447c99948b7a15d9bafb98a6ec6cc7be811f2',
 		readmeSamples: [
 			{
 				code: 'bun add @absolutejs/queue elysia',
 				description: 'Working example for Install.',
 				heading: 'Install',
 				language: 'bash'
+			},
+			{
+				code: 'bun run absolute doctor --queue\n# Standalone Bun\nbun add -d @absolutejs/doctor\nbun run absolute-doctor --queue --json',
+				description:
+					'With Queue 0.10.5 or later installed directly in your project, run',
+				heading: 'Diagnose a Queue setup',
+				language: 'sh'
 			},
 			{
 				code: "import { Elysia } from 'elysia';\nimport {\n\tcreateInMemoryJobStore,\n\tcreateJobRegistry,\n\tdefineJobs,\n\tqueue,\n\tt\n} from '@absolutejs/queue';\n\n// Define jobs once: kind -> payload schema. Payload types are inferred from this\n// (no hand-written job map, no generics) and validated at enqueue + dequeue.\n// Build schemas with `t` from this package so they share one TypeBox instance.\nconst jobs = defineJobs({\n\t'email.send': t.Object({ to: t.String(), subject: t.String() }),\n\t'webhook.deliver': t.Object({ url: t.String(), body: t.Unknown() })\n});\n\nconst store = createInMemoryJobStore(jobs);\nconst registry = createJobRegistry(jobs)\n\t.on('email.send', async ({ to, subject }) => {\n\t\t// to: string, subject: string — inferred from the schema\n\t})\n\t.on('webhook.deliver', async ({ url, body }, { attempts }) => {\n\t\t// retried automatically; `attempts` is which try this is\n\t});\n\nconst app = new Elysia()\n\t.use(queue({ registry, store })) // in-process worker auto-starts\n\t.post('/welcome/:email', ({ params, queue }) =>\n\t\tqueue.enqueue('email.send', {\n\t\t\tsubject: 'Welcome',\n\t\t\tto: params.email\n\t\t})\n\t)\n\t.post('/notify', ({ body, queue }) =>\n\t\t// delayed one-shot: deliver the webhook in 1 hour\n\t\tqueue.enqueue(\n\t\t\t'webhook.deliver',\n\t\t\t{ body, url: 'https://example.com/hook' },\n\t\t\t{ runAt: Date.now() + 60 * 60 * 1000 }\n\t\t)\n\t)\n\t.listen(3000);",
@@ -46975,9 +46988,19 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'A durable, typed background-job queue for Elysia and the AbsoluteJS ecosystem. Persists jobs, claims them safely across workers, retries with backoff, dead-letters, and runs delayed one-shots.',
 				details: [
 					'It does not reinvent cron — pair it with @elysiajs/cron for recurring triggers. Cron decides _when_; the queue guarantees the work _happens_ (once, surviving restarts).',
-					'Status: early (0.4.0). In-memory store, schema-defined typed registry, worker, Elysia plugin, admin routes, standalone worker runner, a runHandlerOnce helper for manual triggers / tests, and a control-plane createWakeScheduler for waking idle-killed tenants. Production store: @absolutejs/queue-postgres.'
+					'In-memory store, schema-defined typed registry, worker, Elysia plugin, admin routes, standalone worker runner, a runHandlerOnce helper for manual triggers / tests, and a control-plane createWakeScheduler for waking idle-killed tenants. Production store: @absolutejs/queue-postgres.'
 				],
 				title: 'Overview'
+			},
+			{
+				description:
+					'With Queue 0.10.5 or later installed directly in your project, run',
+				details: [
+					'Doctor reads JavaScript and TypeScript source for calls to queue, createQueueWorker and runQueueWorker imported from this package. Each finding includes the file and line. For example, queue({ registry, store, concurrency: 0 }) fails the settings check. Choose an integer from 1 to 1000 or omit it for the default of 5.',
+					"Doctor checks literal settings, simple local constants and the selected factory's published queue/job-store contract. Installing an adapter alone doesn't select it. With runWorker: false, check that a separate worker consumes the same store. A different process cannot drain an in-memory store. A worker sharing that instance must run in the same process.",
+					'These checks describe source code, including calls in inactive branches. They never import the app, start a worker, claim jobs or connect to a store. Dynamic configuration, custom stores and wiring across files can remain unverified. Doctor reports incomplete scans when it reaches 32 calls, 50,000 entries or 32 MiB of source, or skips files over 1 MiB. It ignores tests, fixtures, hidden paths, symlinks and common build output. Use --metadata-only to skip provider execution.'
+				],
+				title: 'Diagnose a Queue setup'
 			},
 			{
 				description: 'Recurring jobs (with @elysiajs/cron)',
@@ -47014,7 +47037,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/queue',
 		subpackages: [],
-		version: '0.10.1'
+		version: '0.10.5'
 	},
 	{
 		api: [],

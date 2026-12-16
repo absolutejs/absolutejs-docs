@@ -135,6 +135,25 @@ export const DoctorView = ({
 						framework checks.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With <code>@absolutejs/queue</code> 0.10.5 or later,{' '}
+						<code>absolute doctor --queue</code> checks concurrency,
+						worker mode and the selected store at direct Queue calls
+						in JavaScript and TypeScript. It reads source and
+						adapter manifests without importing your app, starting
+						workers or contacting a store. Runtime settings and
+						cross-file wiring can remain unverified.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For example, <code>concurrency: 0</code> fails. If{' '}
+						<code>runWorker</code> is false, confirm another worker
+						consumes the same jobs. A separate process cannot drain
+						an in-memory store. See the{' '}
+						<a href="/documentation/queue-operations#doctor">
+							Queue guide
+						</a>
+						.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With <code>@absolutejs/compute</code> 0.12 or later
 						installed directly, run{' '}
 						<code>absolute doctor --compute</code> to check native

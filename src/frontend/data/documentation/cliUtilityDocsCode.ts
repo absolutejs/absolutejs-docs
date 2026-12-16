@@ -170,8 +170,10 @@ absolute doctor --list
 # Inspect manifest data only
 absolute doctor --metadata-only
 
-# Focus on Queue in an app that uses it
+# Check Queue settings and store wiring
 absolute doctor --queue --json
+
+# Inspect native Compute tasks
 absolute doctor --compute
 # Compile offline only in a trusted project
 absolute doctor --compute --build
