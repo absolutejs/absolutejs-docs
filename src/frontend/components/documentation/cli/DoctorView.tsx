@@ -197,11 +197,15 @@ export const DoctorView = ({
 						<code>tsconfig.json.doctor.json</code> or{' '}
 						<code>jsconfig.json.doctor.json</code> with your config.
 						After upgrading a preset, run{' '}
-						<code>absolute doctor --all</code>
-						to find changes. Repeat the focused preview and fix
-						above to update untouched aliases. Doctor preserves
-						local edits and deletions. Review proposed removals
-						because scanning JS and TS can miss dynamic imports.
+						<code>absolute doctor --all</code> to find changes.
+						Repeat the focused preview and fix above to update
+						untouched aliases. Doctor preserves local edits and
+						deletions. From beta.528 or Doctor 0.12, removal checks
+						follow constants, concatenations and template literals
+						in JS and TS, including tests. If an import could use
+						the alias at runtime, Doctor keeps it. Review custom
+						loaders and files outside the scan before applying
+						removals.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						To start tracking an older copy, preview{' '}
@@ -210,8 +214,11 @@ export const DoctorView = ({
 							--dry-run
 						</code>
 						. Remove <code>--dry-run</code> to create only the
-						tracking file. This requires a single root config whose
-						full alias table matches the current preset.
+						tracking file. Use a single root config. From beta.528
+						or Doctor 0.12, even one matching alias is enough.
+						Partial tracking updates only the keys listed in the
+						preview. It leaves custom entries and the base URL alone
+						and skips missing and new keys.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Dynamic settings, cycles, later spreads and wrappers can
