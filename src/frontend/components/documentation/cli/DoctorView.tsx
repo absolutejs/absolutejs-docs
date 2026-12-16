@@ -144,6 +144,25 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.6, run{' '}
+						<code>absolute doctor --voice --json</code> to check
+						which adapter factories appear in direct Voice calls.
+						For example, a Deepgram speech recognizer in the
+						text-to-speech slot fails the contract check. Look for
+						<code> source.file</code> and <code>source.line</code>.
+						A slot result identifies a specific call. A factory
+						result alone leaves the host unknown.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Focused checks and <code>--all</code> use published
+						wiring recipes and local JS or TS source. Doctor follows
+						simple constants in the same file. Dynamic settings,
+						later spreads, wrappers and cross-file options can leave
+						wiring unknown. Doctor never executes the source it
+						scans. Use <code>--metadata-only</code> to skip source
+						analysis and provider execution.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Inspect adapter requirements with{' '}
 						<code>
 							absolute doctor --voice-deepgram --fix --dry-run
