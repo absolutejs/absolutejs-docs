@@ -144,7 +144,7 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						With Doctor 0.7, run{' '}
+						With Doctor 0.8, run{' '}
 						<code>absolute doctor --voice --json</code> to check
 						which adapter factories appear in direct Voice calls.
 						For example, a Deepgram speech recognizer in the
@@ -161,11 +161,17 @@ export const DoctorView = ({
 						<code>voice(settings)</code> with settings imported from{' '}
 						<code>./speech</code>, Doctor reports the line in{' '}
 						<code>server.ts</code> and checks each adapter where it
-						was imported. Dynamic settings, path aliases, cycles,
-						later spreads and wrappers can leave wiring unknown.
-						Doctor never executes the source it scans. Use{' '}
-						<code>--metadata-only</code> to skip source analysis and
-						provider execution.
+						was imported. Doctor also follows aliases in the nearest{' '}
+						<code>tsconfig.json</code> or <code>jsconfig.json</code>
+						. If <code>@/*</code> maps to <code>src/*</code>, an
+						import from <code>@/speech</code> can select{' '}
+						<code>src/speech.ts</code>. Doctor reads local relative{' '}
+						<code>extends</code> entries. An unsupported config,
+						such as a package-based preset, produces a coverage
+						warning. Dynamic settings, cycles, later spreads and
+						wrappers can leave wiring unknown. Doctor never executes
+						the source it scans. Use <code>--metadata-only</code> to
+						skip source analysis and provider execution.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Inspect adapter requirements with{' '}
@@ -192,9 +198,10 @@ export const DoctorView = ({
 						worker mode and the selected store at direct Queue calls
 						in JavaScript and TypeScript. It reads source and
 						adapter manifests without importing your app, starting
-						workers or contacting a store. Queue 0.10.7 also follows
-						relative imports of settings and stores. Runtime
-						settings can remain unverified.
+						workers or contacting a store. Queue 0.10.8 follows
+						relative imports and configured path aliases for
+						settings and stores. Runtime settings can remain
+						unverified.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						For example, <code>concurrency: 0</code> fails. If{' '}

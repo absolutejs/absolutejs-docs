@@ -249,10 +249,12 @@ export const QueueOperationsView = ({
 						<code>queue/job-store</code> contract. It can follow
 						simple constants. From Queue 0.10.7, this includes
 						settings and stores imported through relative paths and
-						explicit re-exports. Dynamic configuration can remain
-						unverified. A passing check cannot establish that the
-						worker is running or that the database is reachable. No
-						jobs are claimed or enqueued.
+						explicit re-exports. Queue 0.10.8 also follows local
+						aliases defined by <code>compilerOptions.paths</code>{' '}
+						and <code>baseUrl</code>. Dynamic configuration can
+						remain unverified. A passing check cannot establish that
+						the worker is running or that the database is reachable.
+						No jobs are claimed or enqueued.
 					</p>
 				</section>
 
