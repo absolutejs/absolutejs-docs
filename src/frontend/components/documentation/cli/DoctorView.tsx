@@ -223,11 +223,24 @@ export const DoctorView = ({
 						trusted project configuration and diagnostic providers.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						Doctor reruns checks after local changes. If a repair
-						fails, it tries to restore its own unchanged edits. A
-						failed install can leave partial changes. Inspect the
-						reported backup directory, lockfile and installed
-						packages before retrying.
+						From beta.518, Doctor builds a temporary installation.
+						If Bun fails, the live manifest, lockfiles and
+						dependency trees stay in place. Doctor checks the staged
+						dependency graph and looks for concurrent edits before
+						swapping the outputs. A failed swap triggers rollback.
+						If restoration is incomplete, Doctor reports a recovery
+						directory.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Allow room for a fresh install. Use a temporary
+						directory outside the project on the same filesystem.
+						Doctor stops for unsupported layouts such as linked
+						dependency directories, negated workspace globs or local
+						packages outside the install root. A successful repair
+						replaces dependency trees. Keep custom files outside{' '}
+						<code>node_modules</code>, stop other installers and
+						avoid interrupting the swap. A forced exit or power loss
+						can interrupt recovery.
 					</p>
 				</section>
 				<DocsNavigation
