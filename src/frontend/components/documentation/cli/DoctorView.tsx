@@ -144,6 +144,15 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Blob 0.8 and AbsoluteJS beta.530 or Doctor 0.14,
+						run <code>absolute doctor --blob</code> to check local
+						roots, S3 buckets and clients, and SDK versions for the
+						selected store. UploadThing checks for{' '}
+						<code>UPLOADTHING_TOKEN</code> when no API or token is
+						supplied. Dynamic values may be skipped. No requests are
+						made to storage providers.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With AbsoluteJS beta.529 or Doctor 0.13 and Auth
 						0.113.3, run <code>absolute doctor --auth</code> to
 						check session stores, verification providers and literal
