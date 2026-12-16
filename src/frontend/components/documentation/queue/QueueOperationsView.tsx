@@ -257,7 +257,11 @@ export const QueueOperationsView = ({
 						AbsoluteJS beta.526, preview local alias settings with{' '}
 						<code>absolute doctor --queue --fix --dry-run</code>.
 						Review the entire table before applying it with{' '}
-						<code>absolute doctor --queue --fix</code>. Dynamic
+						<code>absolute doctor --queue --fix</code>. From
+						beta.527, commit the generated <code>.doctor.json</code>{' '}
+						file alongside the config. After a preset upgrade,
+						repeat the preview to see which aliases can be updated
+						and which local changes need review. Dynamic
 						configuration can remain unverified. A passing check
 						cannot establish that the worker is running or that the
 						database is reachable. No jobs are claimed or enqueued.

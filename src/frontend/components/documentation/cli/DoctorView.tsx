@@ -185,13 +185,33 @@ export const DoctorView = ({
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Review every proposed alias. A local paths table
-						replaces the inherited one, so future preset updates
-						need review. Doctor copies the full table only when all
-						targets are local and every key starts with{' '}
-						<code>@/</code>, <code>~/</code> or <code>#</code>. It
-						preserves comments and skips conflicts. Remove{' '}
+						replaces the inherited one. Doctor copies the full table
+						only when all targets are local and every key starts
+						with <code>@/</code>, <code>~/</code> or <code>#</code>.
+						It preserves comments and skips conflicts. Remove{' '}
 						<code>--dry-run</code> to apply, then test the import in
 						Bun. The preset itself stays unchanged.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						From beta.527 or Doctor 0.11, commit the generated{' '}
+						<code>tsconfig.json.doctor.json</code> or{' '}
+						<code>jsconfig.json.doctor.json</code> with your config.
+						After upgrading a preset, run{' '}
+						<code>absolute doctor --all</code>
+						to find changes. Repeat the focused preview and fix
+						above to update untouched aliases. Doctor preserves
+						local edits and deletions. Review proposed removals
+						because scanning JS and TS can miss dynamic imports.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To start tracking an older copy, preview{' '}
+						<code>
+							absolute doctor --voice --fix --track-aliases
+							--dry-run
+						</code>
+						. Remove <code>--dry-run</code> to create only the
+						tracking file. This requires a single root config whose
+						full alias table matches the current preset.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Dynamic settings, cycles, later spreads and wrappers can
