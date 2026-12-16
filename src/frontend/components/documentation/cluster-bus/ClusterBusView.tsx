@@ -323,9 +323,34 @@ export const ClusterBusView = ({
 						give each engine its own stable <code>instanceId</code>.
 						For Redis, use separate publisher and subscriber
 						connections. Verify delivery by writing through one
-						replica and observing the change on another. Doctor
-						cannot confirm network delivery or count running
-						replicas.
+						replica and observing the change on another. That test
+						exercises client delivery as well as the bus.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Sync 4.1 on a trusted channel, enable{' '}
+						<code>respondToClusterProbes</code> on participating
+						engines. After connecting engine A, run{' '}
+						<code>
+							{
+								'await engine.probeCluster({ expectedPeers: ["B", "C"] })'
+							}
+						</code>{' '}
+						in an operator task. Use stable peer IDs from deployment
+						inventory and exclude A. Save the result as JSON. Run{' '}
+						<code>
+							absolute doctor --sync --evidence sync-report.json
+						</code>{' '}
+						within one minute with AbsoluteJS beta.535 or later.
+						Repeat from B and C to test every direction.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						The probe sends an empty batch and waits for replies
+						without writing rows. Missing replies can mean a
+						disconnected engine, disabled responder or timeout.
+						Duplicate and unexpected IDs fail the check. Shared
+						JavaScript runtimes trigger a warning. The snapshot is
+						unsigned and cannot count silent replicas outside your
+						inventory.
 					</p>
 					<StepFlow
 						steps={[

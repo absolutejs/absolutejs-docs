@@ -144,6 +144,26 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.18 or AbsoluteJS beta.535, run{' '}
+						<code>absolute doctor --discover</code> to check the
+						dataset and search paths in Discover 0.3.4. A company
+						lookup alone cannot find people. Pair extraction with a
+						search or research callback. Use{' '}
+						<code>absolute doctor --engagement</code> with
+						Engagement 0.0.14, Apollo 0.0.20 and Moltsets 0.0.3 to
+						review provider inputs without spending credits.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To check a live Sync 4.1 bus, save the result of{' '}
+						<code>engine.probeCluster</code> and run{' '}
+						<code>
+							absolute doctor --sync --evidence sync-report.json
+						</code>{' '}
+						within one minute. Only use a report from a trusted
+						operator. Doctor reads a local snapshot. It never opens
+						a Redis or Postgres connection.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.17 or AbsoluteJS beta.533, run{' '}
 						<code>absolute doctor --sync --production</code> before
 						scaling out. Doctor warns about process-local buses and
