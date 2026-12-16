@@ -144,6 +144,26 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.16 or AbsoluteJS beta.532, run{' '}
+						<code>
+							absolute doctor --policy --outcomes
+							--agent-reputation --production
+						</code>{' '}
+						to review process-local stores and literal{' '}
+						<code>allowUnverified: true</code>. You can also pair{' '}
+						<code>--production</code> with <code>--all</code>.
+						Setting <code>NODE_ENV=production</code> enables the
+						same warnings during source scans.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Doctor checks store contracts and Drizzle peer versions.
+						It names the migration helper for the selected store. It
+						leaves database access, migrations and data movement to
+						the app. Policy and Agent Reputation also support a
+						direct PostgreSQL client. Those stores use different
+						tables from Drizzle.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.15 or AbsoluteJS beta.531, use{' '}
 						<code>absolute doctor --commerce</code> to check
 						payment, shipping and email adapters. Doctor checks the
