@@ -1,0 +1,44 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAN/z0R9N+IGejQVskqILEpOSe9ZAhgsjznAVOCJWBTWw=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "1ce31009416bd2e3b707b9111ec4a16bda1273d9",
+    "tree": "05e53404a1d84cc762d24d55aa007a560b40bd6b",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.4",
+    "scope": "Local documentation assets only. No deployment.",
+    "environment": {
+      "ABSOLUTE_BUILD_WORKERS": 2,
+      "TELEMETRY_OFF": 1,
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH": 0,
+      "LINT_CONCURRENCY": 1,
+      "NODE_OPTIONS": "--max-old-space-size=2200"
+    },
+    "checkReceipt": {
+      "bun": "1.4.4",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail; git archive HEAD | tar -xC \"$BUILD_TEMP\"; cd \"$BUILD_TEMP\"; bun install --frozen-lockfile;for step in typecheck lint check:languages check:examples check:search;do echo RUN \"$step\";bun run \"$step\";done; bun run absolute build;tar czf \"$BUILD_TEMP.tgz\" build"
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-16T17:36:06.441Z",
+      "sourceTree": "05e53404a1d84cc762d24d55aa007a560b40bd6b",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "d8ef3dc0a0b2ecf6e0419513b0c584e1ab7251e89a67fb9d42668d25681e67bd",
+        "signature": "r01alvg0YdL0zbkDujTwpoih0EYMxyCeIi+RAno2QiHUPwxztxQZgYMRaDuXA8xQE5WXp4P47+wmAj4hMVFiDw=="
+      }
+    },
+    "logsSha256": "857f8bb060c21238a9a661404f4cb9c3add85de7a49268dce54c1d5c3a7fe004",
+    "artifact": {
+      "name": "site-build.tgz",
+      "sha256": "e2f9b8ca82f09724bc4ff09b2593b10befcff303e88bc8b8e5a959b96ee0e77b",
+      "bytes": 8833972,
+      "signature": "1EnsByAGI46buSWbq2k6oLSL8eRAhU7zCHTwsSX3W4HNwfn4CWgIH9LWLWzHEQV8rC4qG51SkU0DtVp9vDNgCQ=="
+    }
+  },
+  "signatureOfCompactJson": "xxts3FISLmiP7VbH36XXqmmT0y5oWJT8RQ9zdPoOIX+/URf9RGfQx5CqXjM+OV6cnyAqdc5KCzbYbwoQDAWdBQ=="
+}
