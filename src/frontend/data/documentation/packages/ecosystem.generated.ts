@@ -20772,7 +20772,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'667e81174bf707fcd7a9fa749e49362b4d380511548eabbe8d2804e078f21309',
+			'0c3fe7bfdf8f3b1a3a144917bbd266f95b9269358b17168ab56ecd64ab51ba67',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20820,7 +20820,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 				description:
 					'From the project directory, run bun run absolute doctor. Preview changes with bun run absolute doctor --fix --dry-run. Apply local repairs with bun run absolute doctor --fix. Doctor creates missing framework directories and adds blank keys to .env.example. Existing values stay intact. A blank example does not configure the environment.',
 				details: [
-					'Starting with beta.516, dependency alignment requires bun run absolute doctor --fix --install. Add --dry-run first to see the workspace root, proposed overrides and affected package paths. This can run bun install --force, download dependencies and execute lifecycle scripts. If installation fails, Doctor tries to restore its own edits, reports any remaining backups and warns about partial installation. Review the lockfile, installed packages and script effects before retrying.'
+					'Starting with beta.516, dependency alignment requires bun run absolute doctor --fix --install. Add --dry-run first to see the workspace root, proposed overrides and affected package paths. From beta.517 Doctor runs bun install --force --ignore-scripts. It can download packages but skips lifecycle hooks in the project, workspaces and trusted dependencies. If a package needs a setup script, review it and run it separately. Doctor still evaluates trusted configuration and diagnostic providers. If installation fails, Doctor tries to restore its own edits and reports the backup location. Check the lockfile and installed packages before retrying.'
 				],
 				title: 'Check a new project'
 			},
@@ -20905,7 +20905,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.28'
+		version: '0.21.29'
 	},
 	{
 		api: [

@@ -209,19 +209,25 @@ export const DoctorView = ({
 					<p style={paragraphSpacedStyle}>
 						Starting with AbsoluteJS beta.516,{' '}
 						<code>--fix --install</code> is required to edit
-						workspace overrides, replace stale packages and run{' '}
-						<code>bun install --force</code>. Add{' '}
-						<code>--dry-run</code> to inspect paths first. Earlier
-						versions can reinstall dependencies with{' '}
-						<code>--fix</code> alone. Use trusted projects because
-						installation can run lifecycle scripts.
+						workspace overrides and replace stale packages. Add{' '}
+						<code>--dry-run</code> to inspect the affected paths and
+						install command first.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						From beta.517, Doctor uses{' '}
+						<code>bun install --force --ignore-scripts</code>. Bun
+						can download packages but skips lifecycle scripts for
+						the project, workspaces and trusted dependencies. Review
+						and run any required package setup separately. Earlier
+						releases can run install scripts. Doctor still runs
+						trusted project configuration and diagnostic providers.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Doctor reruns checks after local changes. If a repair
 						fails, it tries to restore its own unchanged edits. A
 						failed install can leave partial changes. Inspect the
-						reported backup directory, lockfile, installed packages
-						and script effects.
+						reported backup directory, lockfile and installed
+						packages before retrying.
 					</p>
 				</section>
 				<DocsNavigation

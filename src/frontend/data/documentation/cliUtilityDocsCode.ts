@@ -182,7 +182,7 @@ absolute doctor --compute --build
 absolute doctor --fix --dry-run
 absolute doctor --fix
 
-# Preview dependency alignment before allowing a forced Bun install
+# Preview dependency alignment. From beta.517 Doctor skips install scripts.
 absolute doctor --fix --install --dry-run
 absolute doctor --fix --install
 
