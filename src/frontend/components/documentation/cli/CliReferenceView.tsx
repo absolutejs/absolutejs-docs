@@ -112,7 +112,7 @@ const commandRows: DocsTableCell[][] = [
 	],
 	[
 		{
-			code: 'absolute doctor [--list] [--metadata-only] [--package <name>] [--json]'
+			code: 'absolute doctor [--list] [--metadata-only] [--package <name> | --compute [--build]] [--json]'
 		},
 		'Diagnose project tools, types, configuration, framework directories, environment, and ports.'
 	],

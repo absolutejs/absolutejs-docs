@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.11.1
+const nativeCommands = `bun add @absolutejs/compute@^0.12.0
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum

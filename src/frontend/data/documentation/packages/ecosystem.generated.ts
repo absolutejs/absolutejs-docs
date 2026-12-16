@@ -20141,6 +20141,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		packageName: '@absolutejs/compute',
 		private: false,
 		publicExports: [
+			'@absolutejs/compute/diagnostics',
 			'@absolutejs/compute/build',
 			'@absolutejs/compute/native',
 			'@absolutejs/compute',
@@ -20149,7 +20150,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/budget'
 		],
 		readmeDigest:
-			'33100b608b8e7dbd8610b8fb6a098ee8e208407a19feb34623cba3594af67ebb',
+			'929ab10ccc1fa00b07590c7f2d2f3b12c2359df50d9c2e4e0f9f550091f0ab95',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20315,7 +20316,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.11.1'
+		version: '0.12.0'
 	},
 	{
 		api: [],
@@ -20771,7 +20772,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'4788c5350fc5a3d3e917d6eb8b76a60960b19d57d50bdabda2c7003dd4b613f1',
+			'60f4c5345049b32756cabea90741c14e3fead70b9cac763a9adb6738ba14e1f5',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20885,18 +20886,18 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Edit the compute_task! block in Rust to change the task signature. New scaffolds support strings, typed arrays, nullable values, lists and named structs defined inside that block. Binary requests and replies each have a 16 MiB default limit. Keep 64-bit integers as bigint until the JSON boundary. Run bun run absolute-compute bind src/backend/nativeSum before typechecking. Commit the generated TypeScript file unchanged and exclude it from formatting. Use bun run absolute-compute bind src/backend/nativeSum --check in CI. A used task regenerates after a successful signature change in dev. Prepare and compile reject a stale binding without changing your source files.',
 					'For tasks taking and returning a single Uint8Array, use a fresh Compute 0.10 scaffold. Set binaryMiB on a process call to allow up to 64 MiB per direction. Use pool.stream(task, source) for independent chunks, with backpressure and cancellation. See the byte transfer guide.',
 					'Share compute_types! declarations using sibling .types.rs files. Enums, tuples and Result<T, E> keep their types through the generated task and Eden. For large whole-buffer calls on Linux, set sharedMemory: true on the process pool to try anonymous tmpfs transfers. Budget extra shared pages per busy worker. See shared Rust types.',
-					'With Compute 0.11 and AbsoluteJS beta.512, use bun run absolute-compute init src/backend/tasks/images --workspace and repeat for src/backend/tasks/analytics. Each #[task] function gets a typed binding and its own library. Commit the shared Cargo.toml, Cargo.lock and shared.rs alongside the tasks. Install JS dependencies before running Cargo because Compute includes the Rust macro crate. Use bun run absolute-compute upgrade src/backend/tasks/total --check to inspect an older generated task and omit --check to migrate it. Single files join the workspace and standalone Cargo projects keep their manifests. Rerun upgrade when the locked macro version changes. With Compute 0.11.1, add --preserve to adopt custom Rust or a manual binding. Edited generated bindings become manually maintained. Verify the FFI declarations yourself. Use --fetch to download missing locked Cargo dependencies during migration. Keep --check offline.',
+					'With Compute 0.11 and AbsoluteJS beta.512, use bun run absolute-compute init src/backend/tasks/images --workspace and repeat for src/backend/tasks/analytics. Each #[task] function gets a typed binding and its own library. Commit the shared Cargo.toml, Cargo.lock and shared.rs alongside the tasks. Install JS dependencies before running Cargo because Compute includes the Rust macro crate. Use bun run absolute-compute upgrade src/backend/tasks/total --check to inspect an older generated task and omit --check to migrate it. Single files join the workspace and standalone Cargo projects keep their manifests. Rerun upgrade when the locked macro version changes. With Compute 0.12, run bun run absolute doctor --compute to inspect native tasks for this host. TypeScript-only tasks need no Rust toolchain. Add --build in a trusted project to compile offline in temporary storage and check generated bindings against Rust signatures. Cargo build scripts can run project code. Even --all skips compilation. See the Compute guide for manual signature checks.',
+					'With Compute 0.11.1, add --preserve to adopt custom Rust or a manual binding. Edited generated bindings become manually maintained. Verify the FFI declarations yourself. Use --fetch to download missing locked Cargo dependencies during migration. Keep --check offline.',
 					'For crates and multiple Rust files, scaffold a Cargo task with bun run absolute-compute init src/backend/distinctSum --cargo. Install dependencies with cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools. Commit the entire project including Cargo.lock alongside distinctSum.ts. The same process pool can call either task. Development watches nested Rust files and production builds use the locked dependencies.',
 					'Monitor a shared pool',
-					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Linux, macOS and Windows support sampling during synchronous native work. On Linux you can also set processLimits with a delegated cgroup v2 parent to cap worker memory, CPU bandwidth and OS task count. Limits are opt-in. Compute alone keeps timing collection off and adds no metrics route.",
-					'Example queries cover slot utilization, queue latency and reservation pressure.'
+					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Linux, macOS and Windows support sampling during synchronous native work. On Linux you can also set processLimits with a delegated cgroup v2 parent to cap worker memory, CPU bandwidth and OS task count. Limits are opt-in. Compute alone keeps timing collection off and adds no metrics route."
 				],
 				title: 'Typed CPU tasks'
 			}
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.26'
+		version: '0.21.27'
 	},
 	{
 		api: [
@@ -29053,7 +29054,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'type',
 						name: 'RunOptions',
 						signature:
-							'type RunOptions = Options & {\n    metadataOnly?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
+							'type RunOptions = Options & {\n    metadataOnly?: boolean;\n    build?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
 					},
 					{
 						description: '',
@@ -29116,7 +29117,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: ['@absolutejs/doctor'],
 		readmeDigest:
-			'b4457619f5f83f3d12de283012d79ccd1ea16ebd1b66708a5edff2d1a91a02ec',
+			'4c3599c4b5a031fca529c781d4b26e985ac3ad95fc5e764fc668e721b1ef2126',
 		readmeSamples: [
 			{
 				code: 'bun add -d @absolutejs/doctor\nbun run absolute-doctor\nbun run absolute-doctor --list\nbun run absolute-doctor --queue --json\nbun run absolute-doctor --package @vendor/jobs',
@@ -29167,7 +29168,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 				details: [
 					'Declare "absolutejs": { "doctorContract": 1 } in package.json and export "./diagnostics": "./dist/checks.js". A package can also publish its manifest. The default export must conform to the provider contract.',
 					'The host assigns package names and prefixes IDs. Return at most 100 findings and 64 KiB of JSON. IDs start with a lowercase letter and use lowercase letters, digits, dots, dashes and underscores. Keep labels within 128 characters and details within 1024. Optional proposal: { id, summary } is advisory. Never return secrets or terminal controls. Validated text is shown to users.',
-					'Checks run sequentially. The default scope is quick with a three-second deadline per package. A selector requests focused and --all requests detailed local checks across packages. Both have ten seconds per package. Only the local capability is granted. Providers should read local evidence, skip inapplicable checks, honor cancellation and avoid writes, installs, network access and launching services. Use the supplied project root. The child runs in a temporary directory with a reduced environment and its own output streams discarded. This contains crashes. It is not an OS sandbox. A timeout or malformed response fails that package and remaining checks run.',
+					'Checks run sequentially. The default scope is quick with a three-second deadline per package. A selector requests focused and --all requests detailed local checks across packages. Both have ten seconds per package. The default capability is local. With Doctor 0.3, a provider can also declare "doctorCapabilities": ["build"] next to doctorContract. For example, absolute-doctor --compute --build gives one selected provider the additional build capability, a two-minute deadline and temporary build storage. Use this only with trusted projects because builds may run dependency scripts. --all never grants build permission. Library callers can pass { packages: [\'@absolutejs/compute\'], build: true } to runDiagnostics. Without build permission, providers should read local evidence, skip inapplicable checks, honor cancellation and avoid writes, installs, network access and launching services. Use the supplied project root. The child runs in a temporary directory with a reduced environment and its own output streams discarded. This contains crashes. It is not an OS sandbox. A timeout or malformed response fails that package and remaining checks run.',
 					'Exit code 0 means no failures, 1 means failed checks and 2 means invalid input or an unreadable project. --json emits one JSON document. Inspect packages to distinguish a clean report from an empty project. --list validates metadata without checking peers or the environment.'
 				],
 				title: 'Package providers'
@@ -29187,7 +29188,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/doctor',
 		subpackages: [],
-		version: '0.2.0'
+		version: '0.3.0'
 	},
 	{
 		api: [

@@ -135,6 +135,26 @@ export const DoctorView = ({
 						framework checks.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With <code>@absolutejs/compute</code> 0.12 or later
+						installed directly, run{' '}
+						<code>absolute doctor --compute</code> to check native
+						task sources, Cargo lockfiles, generated bindings and
+						libraries for this host. TypeScript-only projects need
+						no Rust tools. For prebuilt tasks, Doctor can compare
+						embedded signatures without loading the library.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use <code>--compute --build</code> to compare bindings
+						with current Rust sources. This requires one selected
+						package and cached dependencies. Even <code>--all</code>{' '}
+						skips compilation. Cargo runs offline with one job and
+						temporary output. Build scripts can still run project
+						code. A manual binding can declare its expected
+						signature in a sibling <code>.abi.json</code> file.
+						Verify hand-written calls separately. See the{' '}
+						<a href="/documentation/compute">Compute guide</a>.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Providers are trusted project code, including
 						third-party modules. Each runs in a subprocess with a
 						deadline. It retains filesystem and network access. For

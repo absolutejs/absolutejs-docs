@@ -172,6 +172,9 @@ absolute doctor --metadata-only
 
 # Focus on Queue in an app that uses it
 absolute doctor --queue --json
+absolute doctor --compute
+# Compile offline only in a trusted project
+absolute doctor --compute --build
 
 # Repair framework issues, including dependency reinstalls where needed
 absolute doctor --fix
