@@ -174,13 +174,30 @@ export const DoctorView = ({
 					</p>
 					<p style={paragraphSpacedStyle}>
 						When Doctor follows an alias inherited from a package,
-						verify that Bun can load the module. If it cannot,
-						declare the alias in the app’s own{' '}
-						<code>compilerOptions.paths</code>. Dynamic settings,
-						cycles, later spreads and wrappers can leave wiring
-						unknown. Doctor never executes the source it scans. Use{' '}
-						<code>--metadata-only</code> to skip source analysis and
-						provider execution.
+						verify that Bun can load it. If it cannot, preview the
+						fix with{' '}
+						<code>absolute doctor --voice --fix --dry-run</code>.
+						From AbsoluteJS beta.526 or standalone Doctor 0.10, a
+						focused repair can add missing <code>paths</code> and{' '}
+						<code>baseUrl</code> settings to the consuming app
+						config. A general <code>--fix</code> leaves aliases
+						alone.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Review every proposed alias. A local paths table
+						replaces the inherited one, so future preset updates
+						need review. Doctor copies the full table only when all
+						targets are local and every key starts with{' '}
+						<code>@/</code>, <code>~/</code> or <code>#</code>. It
+						preserves comments and skips conflicts. Remove{' '}
+						<code>--dry-run</code> to apply, then test the import in
+						Bun. The preset itself stays unchanged.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Dynamic settings, cycles, later spreads and wrappers can
+						leave wiring unknown. Doctor never executes the source
+						it scans. Use <code>--metadata-only</code> to skip
+						source analysis and provider execution.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Inspect adapter requirements with{' '}
