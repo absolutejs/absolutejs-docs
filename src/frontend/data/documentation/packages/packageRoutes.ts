@@ -107,8 +107,12 @@ export const legacyPackageProjectViewId = (project: EcosystemProject) => {
 	return `${project.directory}-overview`;
 };
 
+// Generated reference pages that would otherwise shadow a hand-written CLI guide.
+const referenceRoutes: Record<string, string> = { doctor: 'doctor-package' };
+
 export const packageProjectViewId = (project: EcosystemProject) =>
 	documentationViewByDirectory[project.directory] ??
+	referenceRoutes[project.directory] ??
 	(project.subpackages.length > 0
 		? `${project.directory}-overview`
 		: project.directory);

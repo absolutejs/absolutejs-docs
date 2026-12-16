@@ -144,7 +144,7 @@ export const DoctorView = ({
 						authors can declare{' '}
 						<code>absolutejs.doctorContract</code> version 1 and
 						export <code>./diagnostics</code>. See the{' '}
-						<a href="https://github.com/absolutejs/doctor">
+						<a href="/documentation/doctor-package">
 							provider contract
 						</a>
 						.
