@@ -164,7 +164,16 @@ export const doctorCommand = `\
 # Diagnose the project (bun, config, framework dirs, env, dev port)
 absolute doctor
 
-# Auto-fix safe issues: create missing framework dirs, scaffold .env.example
+# Discover installed packages without running providers
+absolute doctor --list
+
+# Inspect manifest data only
+absolute doctor --metadata-only
+
+# Focus on Queue in an app that uses it
+absolute doctor --queue --json
+
+# Repair framework issues, including dependency reinstalls where needed
 absolute doctor --fix
 
 # Machine-readable, exits non-zero on failures (for CI)
@@ -174,14 +183,13 @@ export const doctorOutput: TerminalSession = {
 	output: `\
   ✓ Bun runtime           v1.3.14
   ✓ @absolutejs/absolute  v${absoluteVersion}
-  ✓ Native binary         v${absoluteVersion}
   ✓ Config                absolute.config.ts loaded
   ✓ react pages           ./src/frontend/react
   ✓ vue pages             ./src/frontend/vue
   ✗ Env vars              missing DATABASE_URL
   ⚠ Dev port              3000 in use by pid 48210
 
-  8 checks · 1 failed · 1 warning`
+  7 checks · 1 failed · 1 warning`
 };
 export const envCommand = `\
 # Report the env vars the app reads via getEnv()

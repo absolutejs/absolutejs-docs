@@ -24,7 +24,8 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 
 const tocItems: TocItem[] = [
 	{ href: '#usage', label: 'Usage' },
-	{ href: '#checks', label: 'What it checks' }
+	{ href: '#checks', label: 'What it checks' },
+	{ href: '#packages', label: 'Package diagnostics' }
 ];
 
 export const DoctorView = ({
@@ -70,15 +71,11 @@ export const DoctorView = ({
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
 						Run <code>absolute doctor</code> from your project root.
-						Each check is green (ok), yellow (warning), or red
-						(failure); the command exits non-zero if anything fails,
-						so it doubles as a CI gate. <code>--fix</code> repairs
-						the safe issues automatically — creating any missing
-						framework directories and scaffolding unset{' '}
-						<code>getEnv()</code> keys into{' '}
-						<code>.env.example</code> (placeholders only, never
-						invented secrets). <code>--json</code> emits the checks
-						for scripting.
+						In beta.514 and later this runs the framework checks and
+						quick checks from installed direct dependencies. Run it
+						in a trusted project. For a metadata check that skips
+						framework configuration and provider code, use{' '}
+						<code>absolute doctor --metadata-only</code>.
 					</p>
 					<PrismPlus
 						codeString={doctorCommand}
@@ -99,11 +96,10 @@ export const DoctorView = ({
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
 						The Bun runtime, that <code>@absolutejs/absolute</code>{' '}
-						and the platform native binary resolve, that{' '}
-						<code>absolute.config.ts</code> loads, that each
-						configured framework’s <code>pages</code> directory
-						exists, that every <code>getEnv()</code> variable is
-						set, and whether the dev port is free.
+						resolves, that <code>absolute.config.ts</code> loads,
+						that each configured framework’s <code>pages</code>{' '}
+						directory exists, that every <code>getEnv()</code>{' '}
+						variable is set, and whether the dev port is free.
 					</p>
 					<TerminalFrame
 						command={doctorOutput.command}
@@ -111,6 +107,57 @@ export const DoctorView = ({
 					/>
 				</section>
 
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="packages"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Package diagnostics
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						Use <code>--list</code> to see which installed
+						dependencies participate. Manifests supply environment
+						key names and peer requirements. Conditional settings
+						and live services can be skipped. A skipped check means
+						Doctor lacks evidence to verify it.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Focus on an official package with{' '}
+						<code>absolute doctor --queue</code> or select any
+						participating package by its exact name with{' '}
+						<code>--package @vendor/jobs</code>. Repeat selectors to
+						combine them. Focused checks skip framework
+						configuration and unrelated packages. <code>--all</code>{' '}
+						requests detailed local checks.{' '}
+						<code>--framework-only</code> keeps the original
+						framework checks.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Providers are trusted project code, including
+						third-party modules. Each runs in a subprocess with a
+						deadline. It retains filesystem and network access. For
+						a standalone Bun project install{' '}
+						<code>@absolutejs/doctor</code> as a dev dependency and
+						use <code>bun run absolute-doctor</code>. Package
+						authors can declare{' '}
+						<code>absolutejs.doctorContract</code> version 1 and
+						export <code>./diagnostics</code>. See the{' '}
+						<a href="https://github.com/absolutejs/doctor">
+							provider contract
+						</a>
+						.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use <code>--json</code> for CI. Failed checks return 1
+						and invalid input returns 2. Warnings and skipped checks
+						alone return 0. Provider fixes are suggestions. The
+						existing framework <code>--fix</code> can create
+						folders, add environment placeholders and reinstall
+						dependencies to repair the type graph.
+					</p>
+				</section>
 				<DocsNavigation
 					currentPageId={currentPageId}
 					isMobileOrTablet={isMobileOrTablet}

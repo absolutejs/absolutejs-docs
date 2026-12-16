@@ -20896,7 +20896,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.25'
+		version: '0.21.26'
 	},
 	{
 		api: [
@@ -28965,6 +28965,229 @@ export const ecosystemProjects: EcosystemProject[] = [
 		repository: 'https://github.com/absolutejs/absolutejs-docs',
 		subpackages: [],
 		version: '0.0.1'
+	},
+	{
+		api: [
+			{
+				entryPoint: '@absolutejs/doctor',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'DoctorError',
+						signature: 'DoctorError'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'PackageInfo',
+						signature: 'type PackageInfo'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'defineDiagnostics',
+						signature: 'defineDiagnostics'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DiagnosticsProvider',
+						signature: 'type DiagnosticsProvider'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Finding',
+						signature: 'type Finding'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ProviderContext',
+						signature: 'type ProviderContext'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Proposal',
+						signature: 'type Proposal'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Check',
+						signature:
+							'type Check = {\n    proposal?: Proposal;\n    id: string;\n    package: string;\n    label: string;\n    detail: string;\n    status: "ok" | "warn" | "fail" | "skip";\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Report',
+						signature:
+							'type Report = {\n    schemaVersion: 1;\n    packages: PackageInfo[];\n    checks: Check[];\n    exitCode: 0 | 1;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Options',
+						signature:
+							'type Options = {\n    root?: string;\n    packages?: readonly string[];\n    /** Pass key names only. Values never enter a report. */\n    envKeys?: Iterable<string>;\n};'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'listPackages',
+						signature:
+							'function listPackages(options?: Options): PackageInfo[];'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'diagnose',
+						signature:
+							'function diagnose(options?: Options): Report;'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'RunOptions',
+						signature:
+							'type RunOptions = Options & {\n    metadataOnly?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'runDiagnostics',
+						signature:
+							'function runDiagnostics(options?: RunOptions): Promise<Report>;'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'format',
+						signature: 'format'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'formatList',
+						signature: 'formatList'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'parseDoctorArgs',
+						signature: 'parseDoctorArgs'
+					}
+				]
+			}
+		],
+		category: 'Dev Tools',
+		commands: [
+			{
+				command: 'tsc -p tsconfig.build.json',
+				name: 'build'
+			},
+			{
+				command:
+					'bun run typecheck && bun run build && bun run test && absolute-changelog check',
+				name: 'check:package'
+			},
+			{
+				command: 'prettier --write src tests README.md',
+				name: 'format'
+			},
+			{
+				command: 'bun test tests',
+				name: 'test'
+			},
+			{
+				command: 'tsc --noEmit',
+				name: 'typecheck'
+			}
+		],
+		description:
+			'Local project diagnostics for Bun and AbsoluteJS using installed package manifests.',
+		directory: 'doctor',
+		kind: 'package',
+		name: 'Doctor',
+		packageName: '@absolutejs/doctor',
+		private: false,
+		publicExports: ['@absolutejs/doctor'],
+		readmeDigest:
+			'b4457619f5f83f3d12de283012d79ccd1ea16ebd1b66708a5edff2d1a91a02ec',
+		readmeSamples: [
+			{
+				code: 'bun add -d @absolutejs/doctor\nbun run absolute-doctor\nbun run absolute-doctor --list\nbun run absolute-doctor --queue --json\nbun run absolute-doctor --package @vendor/jobs',
+				description: '# @absolutejs/doctor',
+				heading: '@absolutejs/doctor quick start',
+				language: 'sh'
+			},
+			{
+				code: 'import type { DiagnosticsProvider } from "@absolutejs/doctor";\n\nexport default {\n  contract: 1,\n  check({ root, scope, signal }) {\n    if (signal.aborted) return [];\n    return [\n      {\n        id: "settings",\n        status: "ok",\n        label: "Settings",\n        detail: "Local settings checked in " + scope + " mode.",\n      },\n    ];\n  },\n} satisfies DiagnosticsProvider;',
+				description:
+					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
+				heading: 'Package providers',
+				language: 'typescript'
+			},
+			{
+				code: 'import { diagnose, listPackages } from "@absolutejs/doctor";\n\nconst root = process.cwd();\nconst packages = listPackages({ root });\nconst report = diagnose({ root, envKeys: Object.keys(process.env) });\nconsole.log(\n  packages.length,\n  report.checks.filter((c) => c.status === "fail"),\n);\nprocess.exitCode = report.exitCode;',
+				description: 'Working example for Library.',
+				heading: 'Library',
+				language: 'typescript'
+			}
+		],
+		readmeTopics: [
+			{
+				description:
+					"Inspect a Bun project's installed direct dependencies using published AbsoluteJS manifests. Works without the framework, Elysia, Rust or a running application.",
+				details: [
+					"Run in the directory containing the project's package.json. The Queue example requires an installed @absolutejs/queue. Use the exact npm name after --package for any supported dependency. Only official @absolutejs/ names have short selectors. Repeated selections are combined. An unknown selection fails with exit code 2."
+				],
+				title: 'Overview'
+			},
+			{
+				description:
+					'Reads installed dependencies, dev dependencies and optional dependencies',
+				details: [
+					'from this project, including hoisted installs and linked workspaces. Only packages declaring absolutejs.manifestContract participate.',
+					'Checks the exported ./manifest.json against the AbsoluteJS manifest schema',
+					'and confirms package identity and contract. Supports contract 1 and 2. Unsupported contracts produce a warning. Broken exports fail validation.',
+					'Resolves peers from the package directory. The npm peer range takes',
+					'precedence over a manifest range for the same package. Missing or incompatible required peers fail. Missing optional peers are skipped and incompatible optional peers warn. Non-semver requirements need manual review.',
+					'Checks environment key presence in the current process. Empty values count as',
+					'present. Missing required keys warn because deployment settings may differ. Conditional keys and service connectivity stay unverified.'
+				],
+				title: 'Manifest checks'
+			},
+			{
+				description:
+					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
+				details: [
+					'Declare "absolutejs": { "doctorContract": 1 } in package.json and export "./diagnostics": "./dist/checks.js". A package can also publish its manifest. The default export must conform to the provider contract.',
+					'The host assigns package names and prefixes IDs. Return at most 100 findings and 64 KiB of JSON. IDs start with a lowercase letter and use lowercase letters, digits, dots, dashes and underscores. Keep labels within 128 characters and details within 1024. Optional proposal: { id, summary } is advisory. Never return secrets or terminal controls. Validated text is shown to users.',
+					'Checks run sequentially. The default scope is quick with a three-second deadline per package. A selector requests focused and --all requests detailed local checks across packages. Both have ten seconds per package. Only the local capability is granted. Providers should read local evidence, skip inapplicable checks, honor cancellation and avoid writes, installs, network access and launching services. Use the supplied project root. The child runs in a temporary directory with a reduced environment and its own output streams discarded. This contains crashes. It is not an OS sandbox. A timeout or malformed response fails that package and remaining checks run.',
+					'Exit code 0 means no failures, 1 means failed checks and 2 means invalid input or an unreadable project. --json emits one JSON document. Inspect packages to distinguish a clean report from an empty project. --list validates metadata without checking peers or the environment.'
+				],
+				title: 'Package providers'
+			},
+			{
+				description:
+					'Pass an array of exact names as packages to focus the library. The schemaVersion: 1 check report contains packages, checks and exitCode. Each check carries a stable ID, package name, status, label and detail. Do not pass environment values. The library only needs names.',
+				details: [],
+				title: 'Library'
+			},
+			{
+				description:
+					'Run bun install --frozen-lockfile and bun run check:package. See LICENSE for the Business Source License 1.1 and additional use grant.',
+				details: [],
+				title: 'Development'
+			}
+		],
+		repository: 'https://github.com/absolutejs/doctor',
+		subpackages: [],
+		version: '0.2.0'
 	},
 	{
 		api: [

@@ -111,7 +111,9 @@ const commandRows: DocsTableCell[][] = [
 		'Read or follow logs for a named running server.'
 	],
 	[
-		{ code: 'absolute doctor [--fix] [--json]' },
+		{
+			code: 'absolute doctor [--list] [--metadata-only] [--package <name>] [--json]'
+		},
 		'Diagnose project tools, types, configuration, framework directories, environment, and ports.'
 	],
 	[
