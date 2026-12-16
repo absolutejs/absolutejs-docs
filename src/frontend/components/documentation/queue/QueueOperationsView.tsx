@@ -251,10 +251,12 @@ export const QueueOperationsView = ({
 						settings and stores imported through relative paths and
 						explicit re-exports. Queue 0.10.8 also follows local
 						aliases defined by <code>compilerOptions.paths</code>{' '}
-						and <code>baseUrl</code>. Dynamic configuration can
-						remain unverified. A passing check cannot establish that
-						the worker is running or that the database is reachable.
-						No jobs are claimed or enqueued.
+						and <code>baseUrl</code>. Queue 0.10.9 reads installed
+						JSON presets in <code>extends</code> and warns when an
+						inherited alias needs verification in Bun. Dynamic
+						configuration can remain unverified. A passing check
+						cannot establish that the worker is running or that the
+						database is reachable. No jobs are claimed or enqueued.
 					</p>
 				</section>
 
