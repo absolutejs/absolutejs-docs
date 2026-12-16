@@ -31,7 +31,7 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 import { CompileCliOptions } from './CompileCliOptions';
 import { CompileEmbeddedGrid } from './CompileEmbeddedGrid';
 
-const nativeCommands = `bun add @absolutejs/compute@^0.11.0
+const nativeCommands = `bun add @absolutejs/compute@^0.11.1
 bun run absolute-compute init src/backend/nativeSum
 # Only needed outside absolute dev and production builds
 bun run absolute-compute build src/backend/nativeSum
@@ -446,10 +446,30 @@ export const CompileView = ({
 						. This exits nonzero if migration is needed or
 						unsupported. Omit <code>--check</code> to upgrade.
 						Single files join the workspace and existing Cargo
-						projects keep their manifests. Upgrade preserves the
-						task block, rejects modified bridges and resolves
-						dependencies offline. Rerun it when the installed bridge
-						version changes.
+						projects keep their manifests. By default, upgrade
+						replaces recognized bridges and resolves dependencies
+						offline. Rerun it when the installed bridge version
+						changes.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Compute 0.11.1, run{' '}
+						<code>
+							bun run absolute-compute upgrade
+							src/backend/tasks/total --preserve
+						</code>{' '}
+						to keep a custom bridge or a hand-written binding and
+						its Rust code. Edited generated bindings get a comment
+						marking them as manually maintained. Verify the FFI
+						declarations and test the task after migration. Local
+						bridges keep their own implementation across package
+						updates.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Add <code>--fetch</code> if Cargo needs to download
+						missing dependencies. Upgrade rejects changes to
+						unrelated dependency pins. You can combine{' '}
+						<code>--preserve</code> with either <code>--fetch</code>{' '}
+						or the read-only <code>--check</code>.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						For multiple Rust files or crate dependencies, install
