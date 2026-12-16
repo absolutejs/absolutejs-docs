@@ -247,10 +247,12 @@ export const QueueOperationsView = ({
 					<p style={paragraphSpacedStyle}>
 						Doctor checks the selected factory against the published{' '}
 						<code>queue/job-store</code> contract. It can follow
-						simple local constants. Dynamic or cross-file
-						configuration can remain unverified. A passing check
-						cannot establish that the worker is running or that the
-						database is reachable. No jobs are claimed or enqueued.
+						simple constants. From Queue 0.10.7, this includes
+						settings and stores imported through relative paths and
+						explicit re-exports. Dynamic configuration can remain
+						unverified. A passing check cannot establish that the
+						worker is running or that the database is reachable. No
+						jobs are claimed or enqueued.
 					</p>
 				</section>
 

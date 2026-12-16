@@ -144,7 +144,7 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						With Doctor 0.6, run{' '}
+						With Doctor 0.7, run{' '}
 						<code>absolute doctor --voice --json</code> to check
 						which adapter factories appear in direct Voice calls.
 						For example, a Deepgram speech recognizer in the
@@ -156,11 +156,16 @@ export const DoctorView = ({
 					<p style={paragraphSpacedStyle}>
 						Focused checks and <code>--all</code> use published
 						wiring recipes and local JS or TS source. Doctor follows
-						simple constants in the same file. Dynamic settings,
-						later spreads, wrappers and cross-file options can leave
-						wiring unknown. Doctor never executes the source it
-						scans. Use <code>--metadata-only</code> to skip source
-						analysis and provider execution.
+						simple constants through relative imports and explicit
+						re-exports. For example, if <code>server.ts</code> calls{' '}
+						<code>voice(settings)</code> with settings imported from{' '}
+						<code>./speech</code>, Doctor reports the line in{' '}
+						<code>server.ts</code> and checks each adapter where it
+						was imported. Dynamic settings, path aliases, cycles,
+						later spreads and wrappers can leave wiring unknown.
+						Doctor never executes the source it scans. Use{' '}
+						<code>--metadata-only</code> to skip source analysis and
+						provider execution.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Inspect adapter requirements with{' '}
@@ -187,8 +192,9 @@ export const DoctorView = ({
 						worker mode and the selected store at direct Queue calls
 						in JavaScript and TypeScript. It reads source and
 						adapter manifests without importing your app, starting
-						workers or contacting a store. Runtime settings and
-						cross-file wiring can remain unverified.
+						workers or contacting a store. Queue 0.10.7 also follows
+						relative imports of settings and stores. Runtime
+						settings can remain unverified.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						For example, <code>concurrency: 0</code> fails. If{' '}
