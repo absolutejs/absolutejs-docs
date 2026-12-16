@@ -20772,7 +20772,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'60f4c5345049b32756cabea90741c14e3fead70b9cac763a9adb6738ba14e1f5',
+			'667e81174bf707fcd7a9fa749e49362b4d380511548eabbe8d2804e078f21309',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20815,6 +20815,14 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'To skip one optional prompt without providing a real value, pass none to that flag:'
 				],
 				title: 'Usage'
+			},
+			{
+				description:
+					'From the project directory, run bun run absolute doctor. Preview changes with bun run absolute doctor --fix --dry-run. Apply local repairs with bun run absolute doctor --fix. Doctor creates missing framework directories and adds blank keys to .env.example. Existing values stay intact. A blank example does not configure the environment.',
+				details: [
+					'Starting with beta.516, dependency alignment requires bun run absolute doctor --fix --install. Add --dry-run first to see the workspace root, proposed overrides and affected package paths. This can run bun install --force, download dependencies and execute lifecycle scripts. If installation fails, Doctor tries to restore its own edits, reports any remaining backups and warns about partial installation. Review the lockfile, installed packages and script effects before retrying.'
+				],
+				title: 'Check a new project'
 			},
 			{
 				description: 'Arguments',
@@ -20897,7 +20905,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.27'
+		version: '0.21.28'
 	},
 	{
 		api: [
@@ -29023,10 +29031,34 @@ export const ecosystemProjects: EcosystemProject[] = [
 					},
 					{
 						description: '',
+						kind: 'export',
+						name: 'repairLocal',
+						signature: 'repairLocal'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'formatRepairs',
+						signature: 'formatRepairs'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Operation',
+						signature: 'type Operation'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Repair',
+						signature: 'type Repair'
+					},
+					{
+						description: '',
 						kind: 'type',
 						name: 'Report',
 						signature:
-							'type Report = {\n    schemaVersion: 1;\n    packages: PackageInfo[];\n    checks: Check[];\n    exitCode: 0 | 1;\n};'
+							'type Report = {\n    repairs?: Repair[];\n    schemaVersion: 1;\n    packages: PackageInfo[];\n    checks: Check[];\n    exitCode: 0 | 1;\n};'
 					},
 					{
 						description: '',
@@ -29054,14 +29086,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'type',
 						name: 'RunOptions',
 						signature:
-							'type RunOptions = Options & {\n    metadataOnly?: boolean;\n    build?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
-					},
-					{
-						description: '',
-						kind: 'function',
-						name: 'runDiagnostics',
-						signature:
-							'function runDiagnostics(options?: RunOptions): Promise<Report>;'
+							'type RunOptions = Options & {\n    fix?: boolean;\n    dryRun?: boolean;\n    localOperations?: readonly Operation[];\n    metadataOnly?: boolean;\n    build?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
 					},
 					{
 						description: '',
@@ -29080,6 +29105,13 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'export',
 						name: 'parseDoctorArgs',
 						signature: 'parseDoctorArgs'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'runDiagnostics',
+						signature:
+							'function runDiagnostics(options?: RunOptions): Promise<Report>;'
 					}
 				]
 			}
@@ -29117,7 +29149,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: ['@absolutejs/doctor'],
 		readmeDigest:
-			'4c3599c4b5a031fca529c781d4b26e985ac3ad95fc5e764fc668e721b1ef2126',
+			'671bdfdcec60c486db632b22d57c36188c3522f55d74f07eaee854fc52b51b5f',
 		readmeSamples: [
 			{
 				code: 'bun add -d @absolutejs/doctor\nbun run absolute-doctor\nbun run absolute-doctor --list\nbun run absolute-doctor --queue --json\nbun run absolute-doctor --package @vendor/jobs',
@@ -29126,16 +29158,17 @@ export const ecosystemProjects: EcosystemProject[] = [
 				language: 'sh'
 			},
 			{
+				code: 'const proposal = {\n  id: "cache",\n  summary: "Create the local cache directory",\n  operation: { kind: "mkdir", path: "cache/jobs" },\n} as const;',
+				description:
+					'With Doctor 0.4 or later, use bun run absolute-doctor --fix --dry-run to preview changes and bun run absolute-doctor --fix to apply them. Add a selector such as --queue to restrict both checks and changes. JSON includes a repairs array with planned, applied or skipped actions. Preview leaves failing checks visible and retains their exit code.',
+				heading: 'Local repairs',
+				language: 'typescript'
+			},
+			{
 				code: 'import type { DiagnosticsProvider } from "@absolutejs/doctor";\n\nexport default {\n  contract: 1,\n  check({ root, scope, signal }) {\n    if (signal.aborted) return [];\n    return [\n      {\n        id: "settings",\n        status: "ok",\n        label: "Settings",\n        detail: "Local settings checked in " + scope + " mode.",\n      },\n    ];\n  },\n} satisfies DiagnosticsProvider;',
 				description:
 					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
 				heading: 'Package providers',
-				language: 'typescript'
-			},
-			{
-				code: 'import { diagnose, listPackages } from "@absolutejs/doctor";\n\nconst root = process.cwd();\nconst packages = listPackages({ root });\nconst report = diagnose({ root, envKeys: Object.keys(process.env) });\nconsole.log(\n  packages.length,\n  report.checks.filter((c) => c.status === "fail"),\n);\nprocess.exitCode = report.exitCode;',
-				description: 'Working example for Library.',
-				heading: 'Library',
 				language: 'typescript'
 			}
 		],
@@ -29147,6 +29180,16 @@ export const ecosystemProjects: EcosystemProject[] = [
 					"Run in the directory containing the project's package.json. The Queue example requires an installed @absolutejs/queue. Use the exact npm name after --package for any supported dependency. Only official @absolutejs/ names have short selectors. Repeated selections are combined. An unknown selection fails with exit code 2."
 				],
 				title: 'Overview'
+			},
+			{
+				description:
+					'With Doctor 0.4 or later, use bun run absolute-doctor --fix --dry-run to preview changes and bun run absolute-doctor --fix to apply them. Add a selector such as --queue to restrict both checks and changes. JSON includes a repairs array with planned, applied or skipped actions. Preview leaves failing checks visible and retains their exit code.',
+				details: [
+					'Doctor adds blank required, unconditional keys to .env.example when absent from the environment. It preserves existing entries and never fills in a secret. The environment warning stays until you configure the actual key. The host also supports creating missing project directories. Links and conflicting paths are skipped. After writes, Doctor checks the results and reruns diagnostics. On error it attempts to undo only its own unchanged edits.',
+					'Providers can return a warning or failure with a structured proposal. For compatibility, check context.repairOperations?.includes("mkdir") before adding the optional operation. The other supported form is { kind: "env-example", key: "MY_API_KEY" }.',
+					'The host never executes proposal text. Providers are still trusted code and can have side effects even during preview. The standalone CLI never installs dependencies. Framework dependency alignment requires absolute doctor --fix --install.'
+				],
+				title: 'Local repairs'
 			},
 			{
 				description:
@@ -29188,7 +29231,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/doctor',
 		subpackages: [],
-		version: '0.3.0'
+		version: '0.4.0'
 	},
 	{
 		api: [

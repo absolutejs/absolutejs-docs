@@ -178,8 +178,13 @@ absolute doctor --compute
 # Compile offline only in a trusted project
 absolute doctor --compute --build
 
-# Repair framework issues, including dependency reinstalls where needed
+# Preview and apply local repairs
+absolute doctor --fix --dry-run
 absolute doctor --fix
+
+# Preview dependency alignment before allowing a forced Bun install
+absolute doctor --fix --install --dry-run
+absolute doctor --fix --install
 
 # Machine-readable, exits non-zero on failures (for CI)
 absolute doctor --json`;

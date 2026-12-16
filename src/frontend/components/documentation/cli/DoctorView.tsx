@@ -191,10 +191,37 @@ export const DoctorView = ({
 					<p style={paragraphSpacedStyle}>
 						Use <code>--json</code> for CI. Failed checks return 1
 						and invalid input returns 2. Warnings and skipped checks
-						alone return 0. Provider fixes are suggestions. The
-						existing framework <code>--fix</code> can create
-						folders, add environment placeholders and reinstall
-						dependencies to repair the type graph.
+						alone return 0. The JSON <code>repairs</code> list
+						distinguishes planned, applied and skipped changes.
+						Preview keeps the original check results and exit
+						status.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use <code>--fix --dry-run</code> to preview missing
+						folders and blank keys for <code>.env.example</code>.
+						Apply with <code>--fix</code>. Doctor skips conflicting
+						paths and preserves existing values. You still need to
+						configure the real environment. Focused fixes stay
+						within the selected packages. Standalone Doctor 0.4
+						supports these same local operations. Provider
+						suggestions never become shell commands.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Starting with AbsoluteJS beta.516,{' '}
+						<code>--fix --install</code> is required to edit
+						workspace overrides, replace stale packages and run{' '}
+						<code>bun install --force</code>. Add{' '}
+						<code>--dry-run</code> to inspect paths first. Earlier
+						versions can reinstall dependencies with{' '}
+						<code>--fix</code> alone. Use trusted projects because
+						installation can run lifecycle scripts.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Doctor reruns checks after local changes. If a repair
+						fails, it tries to restore its own unchanged edits. A
+						failed install can leave partial changes. Inspect the
+						reported backup directory, lockfile, installed packages
+						and script effects.
 					</p>
 				</section>
 				<DocsNavigation
