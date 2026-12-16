@@ -11,25 +11,25 @@ export const commercePackageData: PackageDocData = {
 					description:
 						'CustomCat print-on-demand fulfillment adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-customcat',
-					version: '0.6.20-beta.2'
+					version: '0.6.20-beta.8'
 				},
 				{
 					description:
 						'EasyPost shipping adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-easypost',
-					version: '0.16.0-beta.0'
+					version: '0.19.19-beta.5'
 				},
 				{
 					description:
 						'Resend transactional-email adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-resend',
-					version: '0.16.0-beta.0'
+					version: '0.19.19-beta.6'
 				},
 				{
 					description:
 						'Stripe payment + checkout adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-stripe',
-					version: '0.16.0-beta.0'
+					version: '0.25.1-beta.16'
 				}
 			]
 		}
@@ -78,12 +78,22 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Run absolute doctor --commerce with Doctor 0.15 or AbsoluteJS beta.531. Doctor checks direct Stripe, EasyPost and Resend calls and the payment input to createStorefrontCheckout. Stripe accepts webhookSecret or a nonempty webhookSecrets list for rotation. Dynamic values still require runtime verification.',
+			title: 'Check provider wiring',
+			variant: 'info'
+		},
+		{
+			body: 'With the 0.1.1 barcode and printer packages, run absolute doctor --commerce-barcodes. Without a transport, browser and ZPL adapters accept labels for manual printing. The printer field on a print request names a destination. Doctor checks the adapter factory separately.',
+			title: 'Check label printers',
+			variant: 'info'
+		},
+		{
 			body: 'Commerce is still beta. Its catalog, checkout, payments, fulfillment, order, aftercare, evidence, and decoration surfaces are shipping together and may continue to evolve before a stable release.',
 			title: 'Beta surface',
 			variant: 'warning'
 		},
 		{
-			body: 'Follows the same shape as @absolutejs/voice: a BSL-1.1 host package holds the agnostic logic and adapter contracts, while Apache-2.0 provider adapters live in the commerce-adapters monorepo.',
+			body: 'Commerce defines the payment, shipping and email contracts. Install only the adapters your application uses.',
 			title: 'Host + adapters pattern',
 			variant: 'info'
 		}
@@ -109,5 +119,5 @@ const label = await shipping.buyCheapestLabel({ from, to, parcel });
 	status: 'beta',
 	tagline:
 		'Provider-agnostic catalogs, checkout, payments, fulfillment, and aftercare with CustomCat, EasyPost, Resend, and Stripe adapters.',
-	version: '0.22.0-beta.0'
+	version: '0.40.1-beta.66'
 };

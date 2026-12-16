@@ -144,6 +144,16 @@ export const DoctorView = ({
 						the store.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.15 or AbsoluteJS beta.531, use{' '}
+						<code>absolute doctor --commerce</code> to check
+						payment, shipping and email adapters. Doctor checks the
+						payment input to <code>createStorefrontCheckout</code>{' '}
+						separately. Run{' '}
+						<code>absolute doctor --commerce-barcodes</code> for
+						browser and ZPL printer dependencies, transport
+						arguments and resolution. Both checks work offline.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Blob 0.8 and AbsoluteJS beta.530 or Doctor 0.14,
 						run <code>absolute doctor --blob</code> to check local
 						roots, S3 buckets and clients, and SDK versions for the
