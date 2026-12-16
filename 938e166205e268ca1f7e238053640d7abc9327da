@@ -1,0 +1,44 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA9mpy0oSnkZnPBlrcCManbQoICsbCVUKJS5/Mt5JL7oI=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "938e166205e268ca1f7e238053640d7abc9327da",
+    "tree": "098460df1fd81d226a49f009783100a724478ab8",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.4",
+    "scope": "Documentation assets only. No production deployment.",
+    "environment": {
+      "ABSOLUTE_BUILD_WORKERS": 2,
+      "TELEMETRY_OFF": 1,
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH": 0,
+      "LINT_CONCURRENCY": 1,
+      "NODE_OPTIONS": "--max-old-space-size=2200"
+    },
+    "checkReceipt": {
+      "bun": "1.4.4",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail; git archive HEAD | tar -xC \"$BUILD_TEMP\"; cd \"$BUILD_TEMP\"; bun install --frozen-lockfile;for step in typecheck lint check:languages check:examples check:search;do echo RUN \"$step\";bun run \"$step\";done; bun run absolute build;tar czf \"$BUILD_TEMP.tgz\" build"
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-16T07:03:14.722Z",
+      "sourceTree": "098460df1fd81d226a49f009783100a724478ab8",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "c77a7ece5b6cbf4b43be7320a9b9a4753f1319d7ce5ee39c0fe96ab0d8bfde8b",
+        "signature": "lEjlymfREu2jB1ldAZ6SH+ByHArEeV+QjYwDzCusoss2lBm1Vfx/1NhF35sEpnYMYQO8bLISNKboNIp74dRrAA=="
+      }
+    },
+    "logsSha256": "c6580cb8c642f39bf90490786c5afb492dd9cd436f25ae694a7e0b7d50f29828",
+    "artifact": {
+      "name": "site-build.tgz",
+      "sha256": "239bc1bd67d8cf1b9d00b9940f2a89d03528de549b5138fc51b81e847e20dde7",
+      "bytes": 8830768,
+      "signature": "VeOqRDYl1piHrHT2fZ8y9o/2nEI/LN/3deKO/Z68Uv90YCeYQC2m4Qve2iMqn5qDKNFPTXWwqNf/mFpw+XlSAw=="
+    }
+  },
+  "signatureOfCompactJson": "8KIBy5+H20d4dCI9jlOOkTl2QibyHqWs8rGGfYxqvGAMN5R5WdMRTMhCLW7QHKIt+MUe3TjGZMNMjXPZn7IRAg=="
+}
