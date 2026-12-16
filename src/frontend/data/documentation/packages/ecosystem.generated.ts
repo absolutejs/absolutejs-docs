@@ -20772,7 +20772,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'd9302da8d1678593b2505d7cf8307dab949d3e015cd56833793b9983e2c0ee85',
+			'f175f33d80cecab491144b629f00465cc44842c888392c520e21d7959f39c810',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20822,7 +20822,9 @@ export const ecosystemProjects: EcosystemProject[] = [
 				details: [
 					'Starting with beta.516, dependency alignment requires bun run absolute doctor --fix --install. Add --dry-run first to see the workspace root, proposed overrides and affected package paths. From beta.517 Doctor runs bun install --force --ignore-scripts. It can download packages but skips lifecycle hooks in the project, workspaces and trusted dependencies. If a package needs a setup script, review it and run it separately. Doctor still evaluates trusted configuration and diagnostic providers.',
 					'Starting with beta.518, Doctor installs in a temporary project first. If Bun fails, your live manifest, lockfiles and dependency directories stay in place. Doctor checks the staged dependency graph and checks for concurrent edits before swapping the outputs. A successful repair replaces dependency trees, so keep custom files outside node_modules. If a swap fails, Doctor attempts to restore the previous paths and reports the backup location if recovery is incomplete.',
-					'Allow space for a fresh install. The temporary directory must be outside the project on the same filesystem. Doctor stops for unsupported layouts such as linked dependency directories, negated workspace globs or local packages outside the install root. Close other installers before running a repair. The multi-path swap cannot guarantee recovery from a power loss or forced exit.'
+					'From beta.519 Doctor chooses a private staging directory beside the project or in your home directory on the same filesystem. It estimates space from the current installation and copied inputs plus 16 MiB. Actual usage can vary. Close other installers. Linked dependency directories, negated workspace globs and local packages outside the install root are unsupported.',
+					'If a repair stops unexpectedly, run absolute doctor from the project or a workspace. Preview recovery with absolute doctor --fix --dry-run and apply it with absolute doctor --fix. Recovery runs alone, without downloads or providers. Run Doctor again for diagnostics. If the local CLI is unavailable, use a separate installation of the same AbsoluteJS version from the affected project directory.',
+					'Keep the hidden .absolute-doctor- directory until recovery finishes. Doctor checks the journal and file metadata before restoring backups. If paths conflict, preserve both copies and inspect the reported location. The swap spans multiple paths. Storage failure, lost writes or concurrent changes can still require manual recovery.'
 				],
 				title: 'Check a new project'
 			},
@@ -20907,7 +20909,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.21.30'
+		version: '0.21.31'
 	},
 	{
 		api: [

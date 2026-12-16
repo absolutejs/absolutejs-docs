@@ -178,7 +178,7 @@ absolute doctor --compute
 # Compile offline only in a trusted project
 absolute doctor --compute --build
 
-# Preview and apply local repairs
+# Preview and apply local repairs. From beta.519 interrupted installs recover first.
 absolute doctor --fix --dry-run
 absolute doctor --fix
 

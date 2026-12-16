@@ -232,15 +232,31 @@ export const DoctorView = ({
 						directory.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						Allow room for a fresh install. Use a temporary
-						directory outside the project on the same filesystem.
-						Doctor stops for unsupported layouts such as linked
-						dependency directories, negated workspace globs or local
-						packages outside the install root. A successful repair
-						replaces dependency trees. Keep custom files outside{' '}
-						<code>node_modules</code>, stop other installers and
-						avoid interrupting the swap. A forced exit or power loss
-						can interrupt recovery.
+						From beta.519 Doctor stages beside the project or in
+						your home directory on the same filesystem. It estimates
+						space from the current installation and copied inputs
+						plus 16 MiB. Actual usage can vary. Stop other
+						installers and keep custom files outside{' '}
+						<code>node_modules</code>. Linked dependency
+						directories, negated workspace globs and external local
+						packages are unsupported.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						After an interruption, run <code>absolute doctor</code>{' '}
+						from the project or a workspace. Preview recovery with{' '}
+						<code>absolute doctor --fix --dry-run</code> and restore
+						with <code>absolute doctor --fix</code>. Recovery runs
+						alone. Run Doctor again for diagnostics. If the local
+						CLI is missing, run a separate installation of the same
+						version from the affected directory.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Keep the hidden <code>.absolute-doctor-*</code>{' '}
+						directory until recovery finishes. Doctor checks the
+						journal and file metadata before restoring backups. If
+						paths conflict, keep both copies and inspect the
+						reported location. Lost writes, storage failure or
+						concurrent edits can still require manual recovery.
 					</p>
 				</section>
 				<DocsNavigation
