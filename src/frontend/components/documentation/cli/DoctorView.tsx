@@ -154,6 +154,42 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Use <code>absolute doctor --wallet --production</code>{' '}
+						with Wallet 0.11.1 to check store wiring and flag
+						in-memory journals. For Wallet Stripe 0.5.1,{' '}
+						<code>absolute doctor --wallet-stripe</code> checks
+						direct client and signing secret inputs. Commerce Stripe
+						retains its own <code>--commerce-stripe</code> checks.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Doctor 0.22 or AbsoluteJS beta.539, save the JSON
+						from{' '}
+						<code>
+							await probeStripeWalletWebhook(options, adapter)
+						</code>{' '}
+						and run{' '}
+						<code>
+							absolute doctor --wallet-stripe --evidence
+							stripe.json
+						</code>{' '}
+						within one minute. This uses synthetic signed events.
+						Check actual endpoint delivery separately.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To reconcile a funding event, save the result of{' '}
+						<code>await inspectWalletFunding(store, event)</code>{' '}
+						and use <code>--wallet --evidence wallet.json</code>.
+						For Billing 0.20.3, use{' '}
+						<code>inspectCreditReceipt</code> from{' '}
+						<code>@absolutejs/billing/prepaid</code> with the
+						expected account, operation and command, then run{' '}
+						<code>
+							absolute doctor --billing --evidence receipt.json
+						</code>
+						. A matching local record cannot establish provider
+						settlement.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.20 or AbsoluteJS beta.537, save the JSON
 						from <code>worker.diagnostics()</code> in Queue 0.10.10
 						or <code>pool.diagnostics()</code> in Compute 0.12.2.
