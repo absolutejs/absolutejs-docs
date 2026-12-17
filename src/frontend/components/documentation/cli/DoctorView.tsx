@@ -169,7 +169,35 @@ export const DoctorView = ({
 						reports lease risks and lost claims. Compute
 						distinguishes reserved capacity from saturation and
 						shows whether work completed after a worker incident.
-						Each report describes one instance.
+						Each of these reports describes one instance.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Doctor 0.21 or AbsoluteJS beta.538, import the
+						capture helpers from{' '}
+						<code>@absolutejs/doctor/workers</code>. Use{' '}
+						<code>workerMember(slot, worker)</code> in each process
+						with a unique slot starting at 1. Collect the results
+						and pass them to{' '}
+						<code>
+							workerFleet('@absolutejs/queue', expected, members)
+						</code>
+						. Take the expected count from your deployment. Use the
+						same evidence flag with the saved JSON within one
+						minute. Missing, stale or duplicate members fail the
+						check. For Compute, pass the pool and use{' '}
+						<code>@absolutejs/compute</code>.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To verify a retry, save the JSON from{' '}
+						<code>await trackJobRecovery(store, jobId)()</code> and
+						use{' '}
+						<code>
+							absolute doctor --queue --evidence recovery.json
+						</code>
+						. Doctor checks for prior failure and completion of that
+						job. For retries that reset attempts, keep the same
+						reader and capture both before and after the retry. This
+						also works for Compute tasks run through Queue.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Sync 4.2 and Doctor 0.19 or AbsoluteJS beta.536,
