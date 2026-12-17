@@ -406,6 +406,45 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						warns.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Use{' '}
+						<code>
+							absolute doctor --agent-exchange --production
+						</code>{' '}
+						for the Exchange core with Doctor 0.31 or AbsoluteJS
+						beta.550. Select the direct adapters you use, such as{' '}
+						<code>--agent-exchange-oauth</code> and{' '}
+						<code>--agent-exchange-oauth-stores</code>, or use{' '}
+						<code>--all --production</code>. Doctor checks
+						permissions, mandates, credential handling, replay
+						storage and destinations offline.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With{' '}
+						<code>
+							@absolutejs/agent-exchange-provider-conformance
+						</code>{' '}
+						0.4 installed directly, save{' '}
+						<code>inspectOAuthConformance(descriptor)</code> as
+						private JSON. This checks declared capabilities. Unknown
+						features fail the hardened profile. Within one minute
+						run{' '}
+						<code>
+							absolute doctor
+							--agent-exchange-provider-conformance --evidence
+							exchange.json
+						</code>
+						.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For A2A evidence,{' '}
+						<code>await inspectSandboxA2aConformance(target)</code>{' '}
+						executes requests. Use only an isolated sandbox with
+						synthetic data, separate test credentials and{' '}
+						<code>acknowledgeExecution: "sandbox-only"</code>.
+						Review its report with the same command. Doctor never
+						starts the suite automatically.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Use <code>absolute doctor --ai --production</code> with
 						AI 0.11 and Doctor 0.24 or AbsoluteJS beta.541. This
 						checks provider credentials, token callbacks and
