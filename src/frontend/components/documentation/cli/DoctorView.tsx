@@ -154,6 +154,28 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Starting with AbsoluteJS beta.545,{' '}
+						<code>absolute doctor</code> checks configured frontend
+						directories, installed runtimes, compiler versions and
+						page name collisions. In a workspace, set{' '}
+						<code>ABSOLUTE_WORKSPACE_SERVICE_NAME</code> to select
+						the app.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						After <code>absolute build</code>, run{' '}
+						<code>
+							absolute doctor --framework-only --production
+						</code>{' '}
+						from the same project root. Doctor checks the build
+						manifest, server bundles, hydration entries and local
+						browser imports on disk. Pages marked{' '}
+						<code>client: 'none'</code> can omit hydration. Keep the
+						generated Ember server files with the project. If a
+						chunk is missing, rebuild and copy the complete output.
+						Use a browser smoke test to verify hydration and CDN
+						delivery in the deployed app.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Deploy 0.35 and Doctor 0.27 or AbsoluteJS beta.544,
 						run <code>absolute doctor --deploy --production</code>{' '}
 						in a project with a direct Deploy dependency. Doctor
