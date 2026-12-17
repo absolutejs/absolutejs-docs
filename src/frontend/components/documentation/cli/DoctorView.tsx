@@ -264,6 +264,44 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						scenario configuration.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.29 or AbsoluteJS beta.548, run{' '}
+						<code>
+							absolute doctor --observability --production
+						</code>{' '}
+						to compare managed browser and relay project IDs,
+						credential configuration, masking and sampling. Static
+						checks use installed direct dependencies and never send
+						reports. Use <code>--all --production</code> to include
+						Beacon, Replay, Diagnostics, Errors, Metrics and
+						Telemetry where installed.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To test real delivery, use a disposable local app and a
+						dedicated test receiver. Configure Observability 0.8.4
+						or later with error and replay sampling enabled, input
+						masking on and test consent granted. Add{' '}
+						<code>--probe-observability</code> only when you want to
+						send a synthetic error and a recording of the page. A
+						local relay can still forward that recording to a remote
+						service. Keep real user data out of the test.
+					</p>
+					<PrismPlus
+						codeString={`absolute doctor --browser http://127.0.0.1:3000 --probe-observability --json`}
+						language="bash"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						The probe runs on a loopback address after the page or
+						one named scenario succeeds. Chromium fills a temporary
+						input and dispatches a test error. Doctor waits up to 12
+						seconds for both managed relay acknowledgments, matching
+						project and replay IDs and a masked input event.
+						Sampling or a disabled recorder can prevent a match. The
+						check ends at the relay acknowledgment. Verify storage,
+						trace continuity and consent separately.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Deploy 0.35 and Doctor 0.27 or AbsoluteJS beta.544,
 						run <code>absolute doctor --deploy --production</code>{' '}
 						in a project with a direct Deploy dependency. Doctor
