@@ -1,0 +1,45 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvGTJATz5m27CCmBy20PIwKbQe5cVOR3lP0lHEcydWbs=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "4be6c1962a6d49e84d38757d719e13dcd05097dd",
+    "tree": "e0d9711d472d4be079015a126f3d1bc0bdd3f7b9",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.4",
+    "scope": "Local documentation assets only. No deployment.",
+    "environment": {
+      "ABSOLUTE_BUILD_WORKERS": "2",
+      "TELEMETRY_OFF": "1",
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH": "0",
+      "LINT_CONCURRENCY": "1",
+      "NODE_OPTIONS": "--max-old-space-size=2110",
+      "ABSOLUTE_TEST_PUBLISHED_BROWSER": null
+    },
+    "checkReceipt": {
+      "bun": "1.4.4",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail; git archive HEAD | tar -xC \"$BUILD_TEMP\"; cd \"$BUILD_TEMP\"; bun install --frozen-lockfile;for step in typecheck lint check:languages check:examples check:search;do echo RUN \"$step\";bun run \"$step\";done; bun run absolute build;tar czf \"$BUILD_TEMP.tgz\" build"
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-17T10:16:34.386Z",
+      "sourceTree": "e0d9711d472d4be079015a126f3d1bc0bdd3f7b9",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "5c6ba3270beef9d76116f237af3d12b9907b92362a72ebf3df50098ef67065d9",
+        "signature": "GM+GOw5ukqGHDi82iLEx7Esdh+m+Vi5qlB3pozElpMkmoVMK8h7wmLewBsv7RSpNL3uJPbcrJ5k8H/2hGifYAA=="
+      }
+    },
+    "logsSha256": "4988c4e33e27807fa853d7719d5aec3cc3bd3d803af104b54bf1679d21f0757d",
+    "artifact": {
+      "name": "site-build.tgz",
+      "sha256": "ec5b6bd8be6d5a5fd126e34204d142f014ede6f3f2a76c4e35cab225daa3c62e",
+      "bytes": 8850590,
+      "signature": "nnahsht6zcgnTY8vAQ4hdrGEk4q9TgtVdRdoHit/OfwSl1igMSMJd850Ug7ak1SIAR3eExV5M4PvStfV9xzZCA=="
+    }
+  },
+  "signatureOfCompactJson": "Zh7C2u3uGOeIqL/KrPk92ZzLcCm4L32yogovQHGhv780l/0J2JgvlMPYmejRzgY0UZdMdwIU2q5aDrunvyGoBQ=="
+}
