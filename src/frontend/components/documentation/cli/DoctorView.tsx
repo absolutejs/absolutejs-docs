@@ -475,6 +475,31 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						The registry still verifies retained evidence.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Use{' '}
+						<code>absolute doctor --mcp --a2a --production</code>{' '}
+						with Doctor 0.33 or AbsoluteJS beta.552. Select only
+						installed packages. Doctor checks bearer verification,
+						OAuth discovery, task ownership settings and Agent Card
+						interfaces. Use <code>--webmcp</code> for browser tool
+						exposure and passkey approvals,{' '}
+						<code>--agents-mcp</code> for registry endpoints or{' '}
+						<code>--agent</code> for Agent subpaths.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For runtime checks, run the MCP, A2A or WebMCP suites
+						from <code>@absolutejs/agent-conformance</code> in an
+						isolated harness. Save{' '}
+						<code>inspectAgentConformance(reports)</code> privately
+						and use{' '}
+						<code>
+							absolute doctor --agent-conformance --evidence
+							report.json
+						</code>{' '}
+						within a minute. Check which suites are listed. Doctor
+						reads results without contacting a server or executing
+						your tools.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Use <code>absolute doctor --ai --production</code> with
 						AI 0.11 and Doctor 0.24 or AbsoluteJS beta.541. This
 						checks provider credentials, token callbacks and
