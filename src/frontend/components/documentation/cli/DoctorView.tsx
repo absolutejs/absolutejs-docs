@@ -377,6 +377,35 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						private.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Use <code>absolute doctor --agent --production</code>{' '}
+						with Doctor 0.30 or AbsoluteJS beta.549 to review stack
+						components and Agent subpaths. For standalone
+						dependencies, select <code>--agent-runtime</code>,{' '}
+						<code>--agent-memory</code>,{' '}
+						<code>--agent-sandbox</code>, <code>--agent-inbox</code>
+						, <code>--agent-control</code>, <code>--mcp</code> or{' '}
+						<code>--a2a</code>. Use <code>--all --production</code>{' '}
+						for mixed imports.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Check run budgets separately from per-claim limits.
+						Doctor can flag memory stores, unconditional grant
+						approvals, shared task keys and incomplete tool
+						registrations. It never invokes tools. Test tenant
+						isolation and restarts separately.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						In trusted code with Agent 0.39, save the JSON from{' '}
+						<code>await inspectAgentReadiness(stack)</code>{' '}
+						privately. Hooks can contact live services. Run{' '}
+						<code>
+							absolute doctor --agent --evidence agent.json
+						</code>{' '}
+						within one minute. Missing or failed capabilities fail
+						the check. A declared capability without a passing hook
+						warns.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Use <code>absolute doctor --ai --production</code> with
 						AI 0.11 and Doctor 0.24 or AbsoluteJS beta.541. This
 						checks provider credentials, token callbacks and
