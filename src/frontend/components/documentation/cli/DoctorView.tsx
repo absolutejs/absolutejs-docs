@@ -154,6 +154,27 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Run <code>absolute doctor --dispatch --production</code>{' '}
+						with Dispatch 0.9.6 and Doctor 0.26 or AbsoluteJS
+						beta.543. Check channel adapters, callback URLs,
+						failover storage and push retries without sending
+						messages. Use <code>--dispatch-twilio</code> to focus on
+						one adapter.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For runtime checks, pass existing provider readiness
+						reports and push fanout results to{' '}
+						<code>inspectDispatchReadiness</code>. Use the oldest
+						observation time in milliseconds. Save the summary
+						privately and run{' '}
+						<code>
+							absolute doctor --dispatch --evidence dispatch.json
+						</code>{' '}
+						within one minute. Provider acceptance does not confirm
+						device delivery. Reconcile uncertain outcomes before
+						retrying.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Use <code>absolute doctor --voice --production</code>{' '}
 						with Voice beta.691 and Doctor 0.25 or AbsoluteJS
 						beta.542. Doctor checks the WebSocket path, turn and
