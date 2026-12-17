@@ -154,6 +154,24 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.20 or AbsoluteJS beta.537, save the JSON
+						from <code>worker.diagnostics()</code> in Queue 0.10.10
+						or <code>pool.diagnostics()</code> in Compute 0.12.2.
+						Within one minute run{' '}
+						<code>
+							absolute doctor --queue --evidence queue.json
+						</code>{' '}
+						or{' '}
+						<code>
+							absolute doctor --compute --evidence compute.json
+						</code>
+						. Capture the report in the running process. Queue
+						reports lease risks and lost claims. Compute
+						distinguishes reserved capacity from saturation and
+						shows whether work completed after a worker incident.
+						Each report describes one instance.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Sync 4.2 and Doctor 0.19 or AbsoluteJS beta.536,
 						save the JSON returned by <code>probeSyncDelivery</code>{' '}
 						and run{' '}
