@@ -154,6 +154,38 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Use <code>absolute doctor --voice --production</code>{' '}
+						with Voice beta.691 and Doctor 0.25 or AbsoluteJS
+						beta.542. Doctor checks the WebSocket path, turn and
+						completion callbacks, session storage and the choice of
+						speech recognition or realtime input. It flags in-memory
+						production stores and checks adapter roles, credentials
+						and supported streaming formats offline.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Select one installed adapter with a command such as{' '}
+						<code>absolute doctor --voice-deepgram</code>. For
+						example, Flux turn thresholds and Nova diarization
+						belong to different model families. OpenAI Realtime
+						expects raw mono PCM at 24 kHz. Gemini Live also accepts
+						16 kHz.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Save the JSON from{' '}
+						<code>inspectVoiceReadiness(report)</code> using your
+						existing{' '}
+						<code>buildVoiceProductionReadinessReport</code> result.
+						Run{' '}
+						<code>
+							absolute doctor --voice --evidence voice.json
+						</code>{' '}
+						within one minute. The summary preserves the check time
+						and covers provider activity, fallback recovery and
+						session failures. Include media quality and routing
+						proofs for those checks. Keep the full report and audio
+						private.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Use <code>absolute doctor --ai --production</code> with
 						AI 0.11 and Doctor 0.24 or AbsoluteJS beta.541. This
 						checks provider credentials, token callbacks and
