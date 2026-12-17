@@ -173,7 +173,36 @@ export const DoctorView = ({
 							stripe.json
 						</code>{' '}
 						within one minute. This uses synthetic signed events.
-						Check actual endpoint delivery separately.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Doctor 0.23 or AbsoluteJS beta.540, use Wallet 0.12
+						and Wallet Stripe 0.6 to check a real payment. Call{' '}
+						<code>createStripeWalletReconciler</code> with your
+						endpoint and receipt store, then call{' '}
+						<code>receive(request)</code> on the original signed
+						POST. After funding, call <code>reconcile</code> with
+						the event ID, trusted order and wallet store. Save only
+						the redacted result and run{' '}
+						<code>
+							absolute doctor --wallet-stripe --production
+							--evidence settlement.json
+						</code>{' '}
+						within one minute. Production requires live mode. An
+						available balance and matching journal do not establish
+						payout. Include <code>payoutId</code> to check
+						membership in a paid automatic payout.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Wallet 0.12 rejects funding on custom stores without
+						atomic policy support. Save{' '}
+						<code>inspectWalletFundingPolicy(store)</code> as JSON
+						and run{' '}
+						<code>
+							absolute doctor --wallet --evidence policy.json
+						</code>{' '}
+						to check the configured capability. For custom SQL
+						stores, bind all writes to the same transaction using{' '}
+						<code>postgresFundingTransaction</code>.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						To reconcile a funding event, save the result of{' '}
