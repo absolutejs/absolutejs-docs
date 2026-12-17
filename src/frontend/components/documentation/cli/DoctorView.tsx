@@ -445,6 +445,36 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						starts the suite automatically.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Use{' '}
+						<code>
+							absolute doctor --agency --execution --production
+						</code>{' '}
+						with Doctor 0.32 or AbsoluteJS beta.551 to review
+						policies, evidence verifiers, credential access and
+						worker leases. Add <code>--agent-trust</code> and{' '}
+						<code>--agent-discovery</code> for direct dependencies.
+						Select <code>--agent</code> for Agent subpaths. Doctor
+						reads source without running the application.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Execution 0.16 checks existing active adapters too.
+						Before upgrading, rerun the five complete adapter
+						suites, issue signed certificates and check registry
+						inventory. Agent 0.40 uses the new Execution peer. Save
+						the result of{' '}
+						<code>
+							inspectAgentConformance(reports,
+							'execution-adapter')
+						</code>{' '}
+						privately and run{' '}
+						<code>
+							absolute doctor --agent-conformance --evidence
+							report.json
+						</code>{' '}
+						within one minute. This checks reported results only.
+						The registry still verifies retained evidence.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Use <code>absolute doctor --ai --production</code> with
 						AI 0.11 and Doctor 0.24 or AbsoluteJS beta.541. This
 						checks provider credentials, token callbacks and
