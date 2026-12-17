@@ -1,0 +1,45 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAYqvSv1tZ/6UwEpBXmNf3odqzFvTLiGE93nyVKHcHmtE=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "23acbb950ae113ab995427aab65238fdeb549cfb",
+    "tree": "54381dc073139e7efa05e71b4511fdab79be9ade",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.4",
+    "scope": "Local documentation assets only. No deployment.",
+    "environment": {
+      "ABSOLUTE_BUILD_WORKERS": "2",
+      "TELEMETRY_OFF": "1",
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH": "0",
+      "LINT_CONCURRENCY": "1",
+      "NODE_OPTIONS": "--max-old-space-size=2110",
+      "ABSOLUTE_TEST_PUBLISHED_BROWSER": null
+    },
+    "checkReceipt": {
+      "bun": "1.4.4",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail; git archive HEAD | tar -xC \"$BUILD_TEMP\"; cd \"$BUILD_TEMP\"; bun install --frozen-lockfile;for step in typecheck lint check:languages check:examples check:search;do echo RUN \"$step\";bun run \"$step\";done; bun run absolute build;tar czf \"$BUILD_TEMP.tgz\" build"
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-17T12:45:25.389Z",
+      "sourceTree": "54381dc073139e7efa05e71b4511fdab79be9ade",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "77690ade30239a02085e3e71f1c5067ce9226539b0f88705132f0747e9a611c7",
+        "signature": "RnymEDcxOXn8lh9NQ1m6gUw/ZlUVNoAYhiTGqnvmfTlIp83jw+xgs8kxb4SRfAviuM2pj7hQvmnWW0wcDL2xDQ=="
+      }
+    },
+    "logsSha256": "143516efb5ad14937ef23a64f90900acfabbaa312eadf945c09bdd5eb036186c",
+    "artifact": {
+      "name": "site-build.tgz",
+      "sha256": "040c888692c170454710b234a70dc481ac6e133792bbf9b18abb81fdd6b5d3e6",
+      "bytes": 8850200,
+      "signature": "SZzP2KiZhT5AjAgollnkJP3PZvNCSqvzUpuR2ej0dlDxiz+wwRXEthvLW3WdCpaDoXJYEwJjQGFsffJRnfyUDw=="
+    }
+  },
+  "signatureOfCompactJson": "TT5oX/qeVDhEQoC1u7GS3L+/S1qMuogvNUYQKwefyiQPcHW/UC1XS2kP1t6tTU5EGPNTGmoID2oVF9QxOYKZAw=="
+}
