@@ -1,0 +1,45 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAYMeYZjLs547Hv9bAYKEOZTFw2vi2GFMveulIv2xlre4=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "a89059dc9f8985caa68c609654570e3565e75138",
+    "tree": "31dbc076bfa21eb6839018288f8ceb90de3171eb",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.4",
+    "scope": "Local documentation assets only. No deployment.",
+    "environment": {
+      "ABSOLUTE_BUILD_WORKERS": "2",
+      "TELEMETRY_OFF": "1",
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH": "0",
+      "LINT_CONCURRENCY": "1",
+      "NODE_OPTIONS": "--max-old-space-size=2110",
+      "ABSOLUTE_TEST_PUBLISHED_BROWSER": null
+    },
+    "checkReceipt": {
+      "bun": "1.4.4",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail; git archive HEAD | tar -xC \"$BUILD_TEMP\"; cd \"$BUILD_TEMP\"; bun install --frozen-lockfile;for step in typecheck lint check:languages check:examples check:search;do echo RUN \"$step\";bun run \"$step\";done; bun run absolute build;tar czf \"$BUILD_TEMP.tgz\" build"
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-17T22:59:44.879Z",
+      "sourceTree": "31dbc076bfa21eb6839018288f8ceb90de3171eb",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "542f279faedecd0c99ff4af76bb97ff0786b9e924e4c37234005573d1de27f54",
+        "signature": "kux9YQcIDWCd78EkW3cOhuIxtlSoci1uP1gtt2jybj50zBL5wyp+oMOQVAiYENGz9Ag6f3M44j4VM1BYgZVQBg=="
+      }
+    },
+    "logsSha256": "43dfda9f4cd96a66d975827c77ced86079294af4e55438d9dade2b38a25bc05a",
+    "artifact": {
+      "name": "site-build.tgz",
+      "sha256": "acde18f414d64a94912ad3e2305cc0bbaeb80018f5110971f22705a8fc82e859",
+      "bytes": 8856282,
+      "signature": "j1g2hyqz+pBhI13hr5tWyb18GdxZJM3yCeSgWcxf0aIryVaMfHPpQlB9W7053qjCCtgOr2PkuFHYkmHUJJm3Dw=="
+    }
+  },
+  "signatureOfCompactJson": "og4NPr2WoEGPdJ09XhqErNYHDXTBp5m2/mhFadDJk5HkcgkyPcqke57H0jNBCxeiqBxCIWRVeQITnD7qWDPzAg=="
+}
