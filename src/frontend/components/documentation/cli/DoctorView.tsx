@@ -154,6 +154,28 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Deploy 0.35 and Doctor 0.27 or AbsoluteJS beta.544,
+						run <code>absolute doctor --deploy --production</code>{' '}
+						in a project with a direct Deploy dependency. Doctor
+						reviews deployment targets, health probes, file
+						exclusions and artifact limits without connecting to a
+						server.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use <code>inspectDeploymentReadiness</code> in a trusted
+						release job with the pinned public key, expected target
+						and build configuration, signed receipt, artifact and
+						private diagnostics. Supply the migration state and
+						completed rollback record. Save only the summary
+						privately and run{' '}
+						<code>
+							absolute doctor --deploy --evidence deploy.json
+						</code>{' '}
+						within one minute. The summary is advisory. Keep
+						signature verification and migration checks in the
+						deployment job.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Run <code>absolute doctor --dispatch --production</code>{' '}
 						with Dispatch 0.9.6 and Doctor 0.26 or AbsoluteJS
 						beta.543. Check channel adapters, callback URLs,
