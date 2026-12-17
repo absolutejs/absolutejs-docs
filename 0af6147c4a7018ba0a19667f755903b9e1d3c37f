@@ -1,0 +1,44 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA9pK6x2DGc5NUYRUzmTqOmMfO8VhQgJ/4xw4HXB4uEmA=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "0af6147c4a7018ba0a19667f755903b9e1d3c37f",
+    "tree": "9f523a70858d588c77c2677064ccbbf0e4151e10",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.4",
+    "scope": "Local documentation assets only. No deployment.",
+    "environment": {
+      "ABSOLUTE_BUILD_WORKERS": 2,
+      "TELEMETRY_OFF": 1,
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH": 0,
+      "LINT_CONCURRENCY": 1,
+      "NODE_OPTIONS": "--max-old-space-size=2200"
+    },
+    "checkReceipt": {
+      "bun": "1.4.4",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail; git archive HEAD | tar -xC \"$BUILD_TEMP\"; cd \"$BUILD_TEMP\"; bun install --frozen-lockfile;for step in typecheck lint check:languages check:examples check:search;do echo RUN \"$step\";bun run \"$step\";done; bun run absolute build;tar czf \"$BUILD_TEMP.tgz\" build"
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-17T02:07:48.433Z",
+      "sourceTree": "9f523a70858d588c77c2677064ccbbf0e4151e10",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "73f9f39eec22b6c17e3481d2eba7562f2ea5ef678d775c15fba7aa962fe85fab",
+        "signature": "lB+JGkh1nXWp3AT2hJqzIW+hMi0SlhfG3tb2W1qmhHq/Pt9n8zqYVoXj7qHQu25ya6Y7HRRZbo/29K/O/U2yCw=="
+      }
+    },
+    "logsSha256": "caf82b4dea1795fd4cb90ee68c948180524334d36b4ae0819fab04cba3bd04cc",
+    "artifact": {
+      "name": "site-build.tgz",
+      "sha256": "178dd073efdeef0ad62b6bc8bc32598acc9b648f68ec0168e32452a7f2a5694b",
+      "bytes": 8841878,
+      "signature": "fdN+L7YdF3pIeDknAt/NtmyLyYTXBaYrm9rCLtAK0PUxrhMoqghRwclF00q02Nsdmt4YpKVQuEXljXcFbGggDg=="
+    }
+  },
+  "signatureOfCompactJson": "qb1DTPxulzcabBhIygDYhIVsomapqB/xRoq2Lu/ojFG6AewZfUj6jyu/+qwx/7ocO8+ZXEzi/3xK0IWpBHSSBg=="
+}
