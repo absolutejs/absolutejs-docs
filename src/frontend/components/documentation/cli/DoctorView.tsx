@@ -172,8 +172,42 @@ export const DoctorView = ({
 						<code>client: 'none'</code> can omit hydration. Keep the
 						generated Ember server files with the project. If a
 						chunk is missing, rebuild and copy the complete output.
-						Use a browser smoke test to verify hydration and CDN
-						delivery in the deployed app.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With AbsoluteJS beta.546, run{' '}
+						<code>
+							absolute doctor --browser http://localhost:3000
+						</code>{' '}
+						against a running app. Install the optional driver once
+						with <code>bun add -d playwright</code> and{' '}
+						<code>bunx playwright install chromium</code>. Doctor
+						opens a fresh headless Chromium session and reports
+						hydration errors, failed islands, uncaught exceptions,
+						console errors and failed asset requests. The report
+						omits raw browser messages and request URLs.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For a client route, try{' '}
+						<code>
+							absolute doctor --browser http://localhost:3000
+							--ready '#home[data-hydrated=true]' --navigate
+							/products --arrived '#products[data-hydrated=true]'
+							--json
+						</code>
+						. Use visible markers your app sets after client
+						startup. Doctor clicks a visible same-tab link to that
+						exact route and fails on a full reload. Choose a safe
+						destination on a trusted app. A click can trigger
+						application actions. Omit <code>--navigate</code> on
+						pages that intentionally reload.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Browser mode defaults to framework checks. Add{' '}
+						<code>--production</code> for local build checks or{' '}
+						<code>--all</code> to include package providers. Without
+						readiness markers, Doctor only reports errors observed
+						during the short visit. A clean report cannot prove that
+						every component became interactive.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Deploy 0.35 and Doctor 0.27 or AbsoluteJS beta.544,
