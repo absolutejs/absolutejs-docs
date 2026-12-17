@@ -154,6 +154,34 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						Use <code>absolute doctor --ai --production</code> with
+						AI 0.11 and Doctor 0.24 or AbsoluteJS beta.541. This
+						checks provider credentials, token callbacks and
+						endpoint URLs offline. Dynamic configuration needs
+						runtime verification.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To check tool schemas and input and output budgets, save
+						the JSON from{' '}
+						<code>
+							await inspectAIReadiness(provider, params, &#123;
+							recovery &#125;)
+						</code>
+						. Use approved synthetic input because token counting
+						may send data to each configured fallback. A partial
+						count excludes hosted content.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For a running request,{' '}
+						<code>observeAIStream(options, record)</code> wraps the
+						usual fallback stream. It reports duration, attempts and
+						completion without generating a second response. Save
+						either report privately and run{' '}
+						<code>absolute doctor --ai --evidence ai.json</code>{' '}
+						within one minute. A successful fallback warns about
+						earlier failed attempts.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Use <code>absolute doctor --wallet --production</code>{' '}
 						with Wallet 0.11.1 to check store wiring and flag
 						in-memory journals. For Wallet Stripe 0.5.1,{' '}
