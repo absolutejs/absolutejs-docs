@@ -210,6 +210,60 @@ export const DoctorView = ({
 						every component became interactive.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With AbsoluteJS beta.547, save repeatable journeys in{' '}
+						<code>absolute.config.ts</code>. Use root-relative paths
+						including any app prefix. Each step follows a visible
+						link in the same document. Choose markers the client
+						sets after hydration.
+					</p>
+					<PrismPlus
+						codeString={`import { defineConfig } from '@absolutejs/absolute'
+
+export default defineConfig({
+  doctor: {
+    browser: {
+      catalog: {
+        path: '/',
+        ready: '#home[data-hydrated=true]',
+        steps: [
+          { navigate: '/products', arrived: '#products[data-hydrated=true]' },
+          { navigate: '/', arrived: '#home[data-hydrated=true]' }
+        ]
+      },
+      about: { path: '/about', ready: 'main' }
+    }
+  }
+})`}
+						language="typescript"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						List names offline, then point Doctor at a running app.
+						Repeat <code>--scenario</code> to select several
+						journeys in order. Use <code>--scenario all</code> on
+						its own to select every journey.
+					</p>
+					<PrismPlus
+						codeString={`absolute doctor --list-scenarios
+absolute doctor --browser http://localhost:3000 --scenario catalog
+absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
+						language="bash"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						In CI, set <code>APP_ORIGIN</code> to the scheme, host
+						and optional port. Doctor validates the configuration
+						before opening Chromium and runs one isolated session at
+						a time. Each journey has a 60-second limit. A failed
+						check stops that journey and the next one still runs.
+						JSON checks include the scenario name and a one-based
+						step number for link checks. Exit code 1 indicates
+						failed checks and 2 indicates invalid arguments or
+						scenario configuration.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Deploy 0.35 and Doctor 0.27 or AbsoluteJS beta.544,
 						run <code>absolute doctor --deploy --production</code>{' '}
 						in a project with a direct Deploy dependency. Doctor
