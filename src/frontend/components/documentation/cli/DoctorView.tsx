@@ -528,12 +528,32 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						Use <code>absolute doctor --wallet --production</code>{' '}
-						with Wallet 0.11.1 to check store wiring and flag
-						in-memory journals. For Wallet Stripe 0.5.1,{' '}
-						<code>absolute doctor --wallet-stripe</code> checks
-						direct client and signing secret inputs. Commerce Stripe
-						retains its own <code>--commerce-stripe</code> checks.
+						With Doctor 0.34 or AbsoluteJS beta.553, run{' '}
+						<code>absolute doctor --wallet --production</code> or
+						use <code>--agent</code> for the Wallet export in Agent
+						0.41. Wallet 0.12 requires atomic funding. Custom stores
+						can implement <code>withFundingTransaction</code> to
+						commit policy checks and journal writes together.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Run{' '}
+						<code>
+							absolute doctor --billing --commerce
+							--commerce-stripe --production
+						</code>{' '}
+						to check credit commands, handoff returns, retry keys
+						and webhook handling. Select{' '}
+						<code>--commerce-square</code> for terminal signing
+						inputs or <code>--wallet-stripe</code> for receipt and
+						reconciliation settings. Verify signatures against the
+						original request body.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For delayed Stripe payments, use Commerce 0.40.1-beta.67
+						and Commerce Stripe 0.25.1-beta.17 or later. Subscribe
+						to asynchronous success and failure events. Check older
+						orders against Stripe before shipping because an unpaid
+						session can report checkout completion.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Doctor 0.22 or AbsoluteJS beta.539, save the JSON
