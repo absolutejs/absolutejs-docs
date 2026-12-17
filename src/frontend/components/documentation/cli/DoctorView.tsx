@@ -154,6 +154,18 @@ export const DoctorView = ({
 						review provider inputs without spending credits.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Sync 4.2 and Doctor 0.19 or AbsoluteJS beta.536,
+						save the JSON returned by <code>probeSyncDelivery</code>{' '}
+						and run{' '}
+						<code>
+							absolute doctor --sync --evidence delivery.json
+						</code>{' '}
+						within one minute. The operator task writes and removes
+						a dedicated test row. Doctor checks the saved result for
+						commit visibility, delivery to every subscribed client
+						and cleanup.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						To check a live Sync 4.1 bus, save the result of{' '}
 						<code>engine.probeCluster</code> and run{' '}
 						<code>

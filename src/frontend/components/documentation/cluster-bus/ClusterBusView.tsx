@@ -352,6 +352,29 @@ export const ClusterBusView = ({
 						unsigned and cannot count silent replicas outside your
 						inventory.
 					</p>
+					<p style={paragraphSpacedStyle}>
+						To verify a real write, use{' '}
+						<code>probeSyncDelivery</code> from{' '}
+						<code>@absolutejs/sync/engine</code> in Sync 4.2.
+						Reserve an access-controlled collection for expiring
+						test rows. Supply trusted WebSocket targets, an insert
+						mutation, an independent database reader and an
+						idempotent delete. The probe subscribes fresh clients
+						before inserting one unique ID. It checks that every
+						client received that ID, removes the row and confirms
+						its absence.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Save the report and run{' '}
+						<code>
+							absolute doctor --sync --evidence delivery.json
+						</code>{' '}
+						within one minute. This works without replica
+						responders. Use distinct routes to cover different
+						backends. Two connections through a load balancer can
+						land on the same replica. Investigate any unverified
+						cleanup before repeating the probe.
+					</p>
 					<StepFlow
 						steps={[
 							{
