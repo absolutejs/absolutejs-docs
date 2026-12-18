@@ -528,6 +528,35 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.35 or AbsoluteJS beta.554, use{' '}
+						<code>
+							absolute doctor --commerce --commerce-nmi
+							--production
+						</code>{' '}
+						to review checkout recovery and merchant settings.
+						Commerce 0.40.1-beta.68 works with the settlement
+						readers in Commerce NMI 0.1.0-beta.3 and Commerce Stripe
+						0.25.1-beta.18. Use a live server-side reader for the
+						stored installation. NMI requires an exact transaction
+						match. Supply a trusted order mapping for older merchant
+						IDs.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use <code>createStorefrontPaymentReconciliation</code>{' '}
+						from <code>@absolutejs/commerce/drizzle</code>. Save
+						only <code>page.evidence</code> from each audit page and
+						run{' '}
+						<code>
+							absolute doctor --commerce --evidence
+							reconciliation.json
+						</code>{' '}
+						within one minute. Keep findings private and follow the
+						cursor to the end. Verify prior fulfillment before
+						authorizing recovery of a missing order in the
+						application. Doctor never charges a card or queues
+						fulfillment.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.34 or AbsoluteJS beta.553, run{' '}
 						<code>absolute doctor --wallet --production</code> or
 						use <code>--agent</code> for the Wallet export in Agent
