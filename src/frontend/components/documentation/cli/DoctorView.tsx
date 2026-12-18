@@ -528,6 +528,24 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.37 or AbsoluteJS beta.557, run{' '}
+						<code>absolute doctor --commerce --production</code> to
+						check counted stock. Commerce 0.40.1-beta.70 requires
+						the reservation table and durable checkout for{' '}
+						<code>deny</code> variants. Drain old checkouts and
+						migrate every worker together. Set{' '}
+						<code>inventoryHoldMs</code> to match your payment
+						window. The default is 30 minutes.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						A paid order in <code>inventory_review</code> has no
+						fulfillment job. Review the private checkout findings.
+						After restocking, an authorized operator can call{' '}
+						<code>recover</code> with the payment reference and{' '}
+						<code>expectedInventoryOrderId</code>. Alternatively,
+						request cancellation and run the refund worker.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.36 or AbsoluteJS beta.555, run{' '}
 						<code>absolute doctor --commerce --production</code> and
 						select the adapters you use with{' '}

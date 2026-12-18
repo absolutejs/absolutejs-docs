@@ -11,13 +11,13 @@ export const commercePackageData: PackageDocData = {
 					description:
 						'CustomCat print-on-demand fulfillment adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-customcat',
-					version: '0.6.20-beta.8'
+					version: '0.6.20-beta.9'
 				},
 				{
 					description:
 						'EasyPost shipping adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-easypost',
-					version: '0.19.19-beta.5'
+					version: '0.19.19-beta.6'
 				},
 				{
 					description:
@@ -29,7 +29,7 @@ export const commercePackageData: PackageDocData = {
 					description:
 						'Stripe payment + checkout adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-stripe',
-					version: '0.25.1-beta.16'
+					version: '0.25.1-beta.18'
 				}
 			]
 		}
@@ -78,6 +78,11 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Before beta.70, drain old checkout sessions and migrate commerceInventoryReservations with both indexes. Use createStorefrontPaymentService().checkout for deny variants. The default hold lasts 30 minutes. A paid order without enough stock waits in inventory_review until an operator verifies payment and retries after restocking or issues a refund. Run absolute doctor --commerce --production with Doctor 0.37 to check configuration.',
+			title: 'Migrate counted inventory',
+			variant: 'info'
+		},
+		{
 			body: 'Run absolute doctor --commerce with Doctor 0.15 or AbsoluteJS beta.531. Doctor checks direct Stripe, EasyPost and Resend calls and the payment input to createStorefrontCheckout. Stripe accepts webhookSecret or a nonempty webhookSecrets list for rotation. Dynamic values still require runtime verification.',
 			title: 'Check provider wiring',
 			variant: 'info'
@@ -119,5 +124,5 @@ const label = await shipping.buyCheapestLabel({ from, to, parcel });
 	status: 'beta',
 	tagline:
 		'Provider-agnostic catalogs, checkout, payments, fulfillment, and aftercare with CustomCat, EasyPost, Resend, and Stripe adapters.',
-	version: '0.40.1-beta.66'
+	version: '0.40.1-beta.70'
 };
