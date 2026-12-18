@@ -528,6 +528,35 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.36 or AbsoluteJS beta.555, run{' '}
+						<code>absolute doctor --commerce --production</code> and
+						select the adapters you use with{' '}
+						<code>--commerce-customcat</code>,{' '}
+						<code>--commerce-dubow</code>,{' '}
+						<code>--commerce-easypost</code> or{' '}
+						<code>--commerce-operations-procurement</code>.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Commerce 0.40.1-beta.69 blocks repeat submission after
+						an ambiguous fulfillment request. Use the fulfillment
+						service’s <code>audit</code> method and save only{' '}
+						<code>page.evidence</code>. Run{' '}
+						<code>
+							absolute doctor --commerce --evidence
+							fulfillment.json
+						</code>{' '}
+						within one minute. Review the private supplier order and
+						both IDs before authorizing <code>recover</code>. Use{' '}
+						<code>retry</code> only for failures before submission.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Keep the original shipment and rate IDs. EasyPost
+						0.19.19-beta.6 rejects an unavailable rate. Read an
+						existing label with <code>inspectLabel</code>. For
+						procurement, check the partner receipt against the exact
+						original document before considering a resend.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.35 or AbsoluteJS beta.554, use{' '}
 						<code>
 							absolute doctor --commerce --commerce-nmi
