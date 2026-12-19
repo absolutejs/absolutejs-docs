@@ -546,6 +546,18 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						Doctor cannot verify live collector coverage.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Logs 0.3 installed, run{' '}
+						<code>absolute doctor --logs</code> or{' '}
+						<code>absolute-doctor --logs</code>. Doctor checks log
+						levels, sink wiring, callback types, file rotation
+						settings and buffer limits. The logger and its children
+						share a default limit of 1,024 pending events. When
+						full, they drop the newest event. Monitor{' '}
+						<code>metrics().dropped</code> and handle{' '}
+						<code>LogDrainError</code> when awaiting flush or close.
+						Test redaction and file permissions in your runtime.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Incidents 0.2 installed, run{' '}
 						<code>absolute doctor --incidents</code> or{' '}
 						<code>absolute-doctor --incidents</code>. Doctor checks
