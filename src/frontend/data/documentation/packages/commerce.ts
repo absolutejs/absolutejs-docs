@@ -78,6 +78,11 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Beta.76 adds a nullable dispute JSON column to storefront cases. Pause workers and reconcile historical outcomes before resuming. Open disputes pause refunds, cancellations, exchanges and new fulfillment. Configure readDispute on the original installation and use reviewDispute to confirm net losses or late wins. Stripe adapter beta.19 supports live lookups. Check auditDisputes and evidence deadlines. A confirmed loss allows inspected refunds within remaining funds and keeps fulfillment and exchanges paused.',
+			title: 'Review chargebacks and late wins',
+			variant: 'info'
+		},
+		{
 			body: 'Beta.75 requires original line indexes and quantities for returns and exchanges. Pause workers, migrate case columns and indexes, and assign legacy claims before reopening. Record receipt and a restock decision for every line with inspectReturn. A refund can cover at most the discounted claim value. Use approveExchange with a trusted storefront, then completeExchange with a unique fulfillment reference. Verify upgrades through readExchangePayment and deliver downgrade gift cards privately.',
 			title: 'Inspect returns and settle exchanges',
 			variant: 'info'

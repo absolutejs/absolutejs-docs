@@ -528,6 +528,20 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.42 or AbsoluteJS beta.562, run{' '}
+						<code>
+							absolute doctor --commerce --commerce-stripe
+							--production
+						</code>{' '}
+						to check dispute review and evidence wiring. Save only
+						the evidence from <code>auditDisputes</code> and run{' '}
+						<code>
+							absolute doctor --commerce --evidence disputes.json
+						</code>{' '}
+						within one minute. Check open disputes and deadlines
+						privately. A confirmed loss can still block fulfillment.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.41 or AbsoluteJS beta.561, use{' '}
 						<code>absolute doctor --commerce --production</code> to
 						check return quantities, inspection decisions and
