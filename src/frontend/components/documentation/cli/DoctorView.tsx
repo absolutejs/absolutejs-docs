@@ -528,6 +528,16 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Health 0.7 installed, run{' '}
+						<code>absolute doctor --health</code> or{' '}
+						<code>absolute-doctor --health</code> to find duplicate
+						initial probe names, invalid timeouts, conflicting
+						endpoint paths and reversed thresholds. Doctor reads
+						source without contacting dependencies. Health checks
+						dynamic settings at runtime. Run your readiness endpoint
+						separately to verify the service.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.44 or AbsoluteJS beta.564, use{' '}
 						<code>auditRenewalWorker(db, ownerKey)</code> from
 						Commerce beta.81 to monitor each merchant independently
