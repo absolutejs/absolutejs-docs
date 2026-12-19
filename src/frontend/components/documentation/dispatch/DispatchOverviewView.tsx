@@ -302,17 +302,17 @@ const webhookLifecycleSteps: StepFlowStep[] = [
 	},
 	{
 		description:
-			'Write the raw payload and stable provider event id to a durable WebhookInboxStore before performing application effects.',
+			'Persist the JSON payload under a stable provider, stream and event ID. A changed payload under the same identity is rejected.',
 		title: 'Persist'
 	},
 	{
 		description:
-			'Return 202 as soon as durable intake succeeds so slow consent, lifecycle, and application work cannot trigger provider retry storms.',
+			'For queued intake, acknowledge after enqueue succeeds. Direct Telnyx and Vonage handlers record execution before applying consent or calling the application.',
 		title: 'Acknowledge'
 	},
 	{
 		description:
-			'Claim with a fencing token, normalize into delivery/inbound/consent events, apply idempotent effects in a worker, then complete or release.',
+			'Workers claim pending events for their provider. After execution starts, an error or expired lease requires review. Only unstarted work can be automatically reclaimed.',
 		title: 'Drain'
 	}
 ];
@@ -672,8 +672,29 @@ export const DispatchOverviewView = ({
 						event model, but durability is deliberately split from
 						HTTP intake. Use the PostgreSQL inbox and transaction
 						runner from <code>@absolutejs/reliability</code> in
-						production; the memory store is for tests and local
+						production. The memory store is for tests and local
 						development.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For Dispatch 0.10 adapters using Reliability 0.2, stop
+						all 0.1 workers before changing the shared inbox. Back
+						up the database and run{' '}
+						<code>WEBHOOK_INBOX_POSTGRES_MIGRATION_0_2</code> once
+						inside a transaction. Use{' '}
+						<code>WEBHOOK_INBOX_POSTGRES_SCHEMA</code> for new
+						databases. The migration preserves completed deliveries
+						and sends every unfinished legacy delivery to review.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Call <code>inbox.listIndeterminate</code> with the
+						provider and stream. Check provider, consent and
+						application records for each effect. An authorized
+						operator can call <code>inbox.resolve</code> with the
+						event, review ID, actor, reason and a decision of{' '}
+						<code>confirm</code> or <code>replay</code>. Confirm
+						verified success. Before replay, stop any running
+						handler and reconcile partial effects. Use the same
+						consent configuration for direct and replay workers.
 					</p>
 					<StepFlow
 						steps={webhookLifecycleSteps}

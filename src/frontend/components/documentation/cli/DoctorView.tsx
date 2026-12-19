@@ -325,7 +325,7 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Run <code>absolute doctor --dispatch --production</code>{' '}
-						with Dispatch 0.9.6 and Doctor 0.26 or AbsoluteJS
+						with Dispatch 0.10 and Doctor 0.26 or AbsoluteJS
 						beta.543. Check channel adapters, callback URLs,
 						failover storage and push retries without sending
 						messages. Use <code>--dispatch-twilio</code> to focus on
@@ -526,6 +526,15 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						<code>absolute doctor --ai --evidence ai.json</code>{' '}
 						within one minute. A successful fallback warns about
 						earlier failed attempts.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Reliability 0.2 installed, run{' '}
+						<code>absolute doctor --reliability</code> or{' '}
+						<code>absolute-doctor --reliability</code>. Doctor
+						checks supported calls for missing scope, invalid
+						leases, query-only pools and bare event IDs. It never
+						opens the database. Verify migration and inspect
+						indeterminate deliveries separately.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Health 0.7 installed, run{' '}

@@ -334,7 +334,7 @@ const webhook = createSinchWebhookHandler({
 });
 app.post('/webhooks/sinch/:accountKey', ({ request }) => webhook(request));
 
-// Run from a worker. Intake returns 202 before these retryable effects run.
+// Run from a worker. Intake returns 202 before these effects run. Review uncertain outcomes before replay.
 await drainSinchWebhookInbox({
   consentLedger,
   handler: event => lifecycle.record(event),
