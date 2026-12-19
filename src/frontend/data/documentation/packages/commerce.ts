@@ -78,7 +78,17 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
-			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.21 and Billing 0.22. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
+			body: 'Commerce beta.79 and Stripe beta.22 use one membership per subscription. Configure membershipItems on the server with the membership item ID and every add-on name, item ID, price ID and quantity. Use distinct fixed prices on the same billing cycle. Preserve the complete quote including itemKey. Refresh old previews and review in-flight schedules before switching workers.',
+			title: 'Map the plan and its add-ons',
+			variant: 'info'
+		},
+		{
+			body: 'An upgrade needs an exact verified invoice. Stripe can include discounts directly in prorations. A fully discounted upgrade changes access without granting new credits. At downgrade renewal, compare the whole invoice including tax and add-ons with the approved ceiling. Lower totals qualify. Higher totals need review, even if Stripe already collected payment. Paid add-ons alone never earn membership credits.',
+			title: 'Review tax and discount changes',
+			variant: 'info'
+		},
+		{
+			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.22 and Billing 0.22 with beta.79. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
 			title: 'Confirm a plan change',
 			variant: 'info'
 		},
