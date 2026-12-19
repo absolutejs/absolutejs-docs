@@ -1,0 +1,42 @@
+{
+  "algorithm": "Ed25519",
+  "trust": "Temporary local signing key. No CI trust granted.",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjWY/659e5F4LXIDNLCsMQr2oaRqunvOKQjefGdUNikQ=\n-----END PUBLIC KEY-----\n",
+  "signed": {
+    "commit": "bc5b35c755ae3b80cd82312c6fdaf823aed3c1cd",
+    "tree": "32c71db3bc53e73b08f44402e21299d0b51bdf6c",
+    "repository": "https://github.com/absolutejs/absolutejs-docs.git",
+    "platform": "linux",
+    "architecture": "x64",
+    "bun": "1.4.4",
+    "scope": "Local documentation assets only. No deployment.",
+    "environment": {
+      "ABSOLUTE_BUILD_WORKERS": "2",
+      "TELEMETRY_OFF": "1",
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH": "0",
+      "ABSOLUTE_TEST_PUBLISHED_BROWSER": null,
+      "LINT_CONCURRENCY": "1",
+      "NODE_OPTIONS": "--max-old-space-size=2020"
+    },
+    "artifact": "site-build.tgz",
+    "artifactSha256": "f54a6bfcc203dee4910697653484c8a1b968be242f3a7b612b5b12b002604d91",
+    "logSha256": "beddb7410c48484c48333a2f3169543aa10f8a5f3d5adc7eec7c3675af9e1f7b",
+    "proof": {
+      "bun": "1.4.4",
+      "command": [
+        "bash",
+        "-c",
+        "set -eo pipefail; git archive HEAD | tar -xC \"$BUILD_TEMP\"; cd \"$BUILD_TEMP\"; bun install --frozen-lockfile;for step in typecheck lint check:languages check:examples check:search;do echo RUN \"$step\";bun run \"$step\";done; bun run absolute build;tar czf \"$BUILD_TEMP.tgz\" build"
+      ],
+      "contractVersion": 1,
+      "createdAt": "2026-12-19T09:05:10.026Z",
+      "sourceTree": "32c71db3bc53e73b08f44402e21299d0b51bdf6c",
+      "attestation": {
+        "algorithm": "ed25519",
+        "keyId": "63b8f14f380e62bf78bb66fd732d52796d6f564ccef6ddd51f87299d54e12d10",
+        "signature": "M8+4UjXFjgyeZeyZR9fR/tf8KIYjvvCkDMfvmfdYZghZnr2Q0WdZDiKdsqi3z5E749cJTff5iTWvycteQ+CaAw=="
+      }
+    }
+  },
+  "signatureOfCompactJson": "p1q61GX3NZPKBIhT3oBHZthNQvQm4N0RyI8yabtTtTPqUGhj4J+S6foBtJTYyMY8tmJV7wiEGGFTFuaOQElPCA=="
+}
