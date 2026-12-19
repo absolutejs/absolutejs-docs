@@ -528,6 +528,22 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.43 or AbsoluteJS beta.563, run{' '}
+						<code>
+							absolute doctor --commerce --commerce-stripe
+							--production
+						</code>{' '}
+						to check membership scope and subscription references.
+						Run <code>auditMemberships</code> on the server. Save
+						only its evidence object and run{' '}
+						<code>
+							absolute doctor --commerce --evidence
+							memberships.json
+						</code>{' '}
+						within one minute. Review provider differences and
+						pending credit delivery privately.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.42 or AbsoluteJS beta.562, run{' '}
 						<code>
 							absolute doctor --commerce --commerce-stripe

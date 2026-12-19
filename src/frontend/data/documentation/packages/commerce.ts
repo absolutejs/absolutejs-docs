@@ -78,6 +78,11 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Beta.77 replaces email status writes with bindMembership and reconcileMembership. Install the account and invoice tables with unique indexes. Explicitly assign archived records to a verified customer, merchant, installation and plan. Verify current provider customer and price before granting access. Trials and fully discounted invoices grant time only. Failed renewals retain access through the paid period plus optional grace. Billing 0.21 grants expire at paid-through or immediate cancellation. Block period spending while creditPending and retry syncMembershipCredit.',
+			title: 'Migrate memberships before enabling renewals',
+			variant: 'info'
+		},
+		{
 			body: 'Beta.76 adds a nullable dispute JSON column to storefront cases. Pause workers and reconcile historical outcomes before resuming. Open disputes pause refunds, cancellations, exchanges and new fulfillment. Configure readDispute on the original installation and use reviewDispute to confirm net losses or late wins. Stripe adapter beta.19 supports live lookups. Check auditDisputes and evidence deadlines. A confirmed loss allows inspected refunds within remaining funds and keeps fulfillment and exchanges paused.',
 			title: 'Review chargebacks and late wins',
 			variant: 'info'
