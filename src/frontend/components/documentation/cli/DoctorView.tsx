@@ -546,6 +546,19 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						Doctor cannot verify live collector coverage.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Audit 0.3 installed, run{' '}
+						<code>absolute doctor --audit</code> or{' '}
+						<code>absolute-doctor --audit</code>. Doctor checks sink
+						construction, callbacks, pending limits and outbox
+						worker settings. Await each append and handle partial
+						delivery by sink index. Use <code>bestEffort</code> only
+						for optional mirrors. For durable delivery, stage one
+						outbox row per tenant, event and destination in the
+						business transaction. Reconcile uncertain writes before
+						authorizing a replay. Test rollback, storage permissions
+						and shutdown in your runtime.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Logs 0.3 installed, run{' '}
 						<code>absolute doctor --logs</code> or{' '}
 						<code>absolute-doctor --logs</code>. Doctor checks log
