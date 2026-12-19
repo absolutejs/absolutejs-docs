@@ -78,6 +78,16 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.21 and Billing 0.22. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
+			title: 'Confirm a plan change',
+			variant: 'info'
+		},
+		{
+			body: 'An upgrade needs a matching paid proration. Going from 100 to 151 halfway through adds 25 credits and preserves reservations. A downgrade starts at verified paid renewal. Failed payment keeps the prior plan through configured grace without fresh credits. After a timeout use reviewMembershipChange with the original change ID and live Stripe reader. Check auditMemberships evidence with absolute doctor --commerce and review conflicts privately.',
+			title: 'Keep the same ledger through plan changes',
+			variant: 'info'
+		},
+		{
 			body: 'Beta.77 replaces email status writes with bindMembership and reconcileMembership. Install the account and invoice tables with unique indexes. Explicitly assign archived records to a verified customer, merchant, installation and plan. Verify current provider customer and price before granting access. Trials and fully discounted invoices grant time only. Failed renewals retain access through the paid period plus optional grace. Billing 0.21 grants expire at paid-through or immediate cancellation. Block period spending while creditPending and retry syncMembershipCredit.',
 			title: 'Migrate memberships before enabling renewals',
 			variant: 'info'
