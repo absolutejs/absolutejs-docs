@@ -78,17 +78,32 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
-			body: 'Commerce beta.79 and Stripe beta.22 use one membership per subscription. Configure membershipItems on the server with the membership item ID and every add-on name, item ID, price ID and quantity. Use distinct fixed prices on the same billing cycle. Preserve the complete quote including itemKey. Refresh old previews and review in-flight schedules before switching workers.',
+			body: 'For Commerce beta.80 and Commerce Stripe beta.23, stop old writers, add renewal_guard to membership accounts and operator to changes (both nullable JSONB), then create commerce_membership_collections with both unique indexes. Resolve pending changes and unpaid invoices and discard old quotes. Record explicit recurring approval in minor units and lowercase currency separately from the upfront charge. Pass renewal to bindMembership and every plan target. Call enrollMembershipRenewals for each existing membership and verify the Stripe draft hold.',
+			title: 'Migrate before accepting renewals',
+			variant: 'info'
+		},
+		{
+			body: 'Run runMembershipRenewals every minute for each merchant through all pages. It checks the whole invoice before and after finalization and releases only approved invoices for collection. For an exception, pass the exact reviewed snapshot, operator ID, reason and server authorization to processMembershipRenewal. Keep earlier invoices and initial checkout under separate controls.',
+			title: 'Check every renewal before collection',
+			variant: 'info'
+		},
+		{
+			body: 'An immediate upgrade requires at least 24 hours before renewal. Pass an authorized operator with a reason as the fifth argument to confirmMembershipChange. The adapter lifts the hold for one quote and restores it immediately. The worker recovers expired windows after a crash. Alert on stalled workers and manually restore the hold if recovery is unavailable.',
+			title: 'Monitor upgrade windows',
+			variant: 'info'
+		},
+		{
+			body: 'Commerce beta.80 and Stripe beta.23 use one membership per subscription. Configure membershipItems on the server with the membership item ID and every add-on name, item ID, price ID and quantity. Use distinct fixed prices on the same billing cycle. Preserve the complete quote including itemKey. Refresh old previews and review in-flight schedules before switching workers.',
 			title: 'Map the plan and its add-ons',
 			variant: 'info'
 		},
 		{
-			body: 'An upgrade needs an exact verified invoice. Stripe can include discounts directly in prorations. A fully discounted upgrade changes access without granting new credits. At downgrade renewal, compare the whole invoice including tax and add-ons with the approved ceiling. Lower totals qualify. Higher totals need review, even if Stripe already collected payment. Paid add-ons alone never earn membership credits.',
+			body: 'An upgrade needs an exact verified invoice. Stripe can include discounts directly in prorations. A fully discounted upgrade changes access without granting new credits. At downgrade renewal, compare the whole invoice including tax and add-ons with the approved ceiling. Lower totals qualify. Higher totals require an authorized exception before release. Paid add-ons alone never earn membership credits.',
 			title: 'Review tax and discount changes',
 			variant: 'info'
 		},
 		{
-			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.22 and Billing 0.22 with beta.79. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
+			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.23 and Billing 0.22 with beta.80. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
 			title: 'Confirm a plan change',
 			variant: 'info'
 		},
