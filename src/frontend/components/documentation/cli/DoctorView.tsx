@@ -528,6 +528,18 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.40 or AbsoluteJS beta.560, run{' '}
+						<code>absolute doctor --commerce --production</code> to
+						check loyalty helpers and referral wiring. Save only{' '}
+						<code>auditLoyalty</code> evidence and run{' '}
+						<code>
+							absolute doctor --commerce --evidence loyalty.json
+						</code>{' '}
+						within one minute. Investigate journal differences and
+						use <code>reviewLoyalty</code> to find refund
+						shortfalls.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.39 or AbsoluteJS beta.559, use{' '}
 						<code>absolute doctor --commerce --production</code> to
 						check gift cards and store credit. Commerce beta.72
@@ -537,25 +549,28 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 					<p style={paragraphSpacedStyle}>
 						Save only the evidence from <code>auditGiftCards</code>{' '}
 						and run{' '}
-						<code>absolute doctor --commerce --evidence balances.json</code>{' '}
-						within one minute. Review conflicts before spending.
-						A paid order in <code>gift_card_review</code> requires
-						a separate payment and balance check before recovery.
+						<code>
+							absolute doctor --commerce --evidence balances.json
+						</code>{' '}
+						within one minute. Review conflicts before spending. A
+						paid order in <code>gift_card_review</code> requires a
+						separate payment and balance check before recovery.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Doctor 0.38 or AbsoluteJS beta.558, run{' '}
 						<code>absolute doctor --commerce --production</code> to
 						check discounts. Commerce beta.71 accepts one{' '}
 						<code>discountCode</code> per durable checkout. Migrate
-						the redemption table and assign an owner and currency
-						to existing codes.
+						the redemption table and assign an owner and currency to
+						existing codes.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						A paid order in <code>discount_review</code> waits for
 						merchant review. Check the original offer and capacity
-						before recovery with <code>expectedDiscountOrderId</code>.
-						Alternatively, request cancellation and a refund.
-						Refunds preserve consumed uses.
+						before recovery with{' '}
+						<code>expectedDiscountOrderId</code>. Alternatively,
+						request cancellation and a refund. Refunds preserve
+						consumed uses.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						With Doctor 0.37 or AbsoluteJS beta.557, run{' '}
