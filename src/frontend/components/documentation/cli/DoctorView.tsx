@@ -546,6 +546,19 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						Doctor cannot verify live collector coverage.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Incidents 0.2 installed, run{' '}
+						<code>absolute doctor --incidents</code> or{' '}
+						<code>absolute-doctor --incidents</code>. Doctor checks
+						escalation delays, tenant and provider IDs, timing,
+						store contract 2 and required callbacks. Dynamic inputs
+						need runtime verification. Confirm that the provider
+						permanently deduplicates retries with the same key. Test
+						that expired workers cannot complete a newer lease,
+						acknowledgement suppresses queued pages and recovery
+						reaches only recipients with a confirmed page for that
+						episode.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Reliability 0.2 installed, run{' '}
 						<code>absolute doctor --reliability</code> or{' '}
 						<code>absolute-doctor --reliability</code>. Doctor
