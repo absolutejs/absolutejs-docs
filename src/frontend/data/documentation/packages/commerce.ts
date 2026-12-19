@@ -78,6 +78,11 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Apply the beta.71 discount migration and assign existing codes to a merchant and currency. Pass one discountCode to createStorefrontPaymentService().checkout. The checkout hold ends at code expiry or the inventory hold deadline, whichever comes first. Check discount_review orders before fulfillment. A refund keeps a redeemed use counted.',
+			title: 'Reserve a discount',
+			variant: 'info'
+		},
+		{
 			body: 'Before beta.70, drain old checkout sessions and migrate commerceInventoryReservations with both indexes. Use createStorefrontPaymentService().checkout for deny variants. The default hold lasts 30 minutes. A paid order without enough stock waits in inventory_review until an operator verifies payment and retries after restocking or issues a refund. Run absolute doctor --commerce --production with Doctor 0.37 to check configuration.',
 			title: 'Migrate counted inventory',
 			variant: 'info'
@@ -124,5 +129,5 @@ const label = await shipping.buyCheapestLabel({ from, to, parcel });
 	status: 'beta',
 	tagline:
 		'Provider-agnostic catalogs, checkout, payments, fulfillment, and aftercare with CustomCat, EasyPost, Resend, and Stripe adapters.',
-	version: '0.40.1-beta.70'
+	version: '0.40.1-beta.71'
 };

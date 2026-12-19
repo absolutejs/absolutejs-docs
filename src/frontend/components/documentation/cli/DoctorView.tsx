@@ -528,6 +528,21 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.38 or AbsoluteJS beta.558, run{' '}
+						<code>absolute doctor --commerce --production</code> to
+						check discounts. Commerce beta.71 accepts one{' '}
+						<code>discountCode</code> per durable checkout. Migrate
+						the redemption table and assign an owner and currency
+						to existing codes.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						A paid order in <code>discount_review</code> waits for
+						merchant review. Check the original offer and capacity
+						before recovery with <code>expectedDiscountOrderId</code>.
+						Alternatively, request cancellation and a refund.
+						Refunds preserve consumed uses.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.37 or AbsoluteJS beta.557, run{' '}
 						<code>absolute doctor --commerce --production</code> to
 						check counted stock. Commerce 0.40.1-beta.70 requires
