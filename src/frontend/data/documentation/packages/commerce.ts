@@ -29,7 +29,7 @@ export const commercePackageData: PackageDocData = {
 					description:
 						'Stripe payment + checkout adapter for @absolutejs/commerce',
 					name: '@absolutejs/commerce-stripe',
-					version: '0.25.1-beta.18'
+					version: '0.25.1-beta.26'
 				}
 			]
 		}
@@ -78,7 +78,22 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
-			body: 'For Commerce beta.81 and Commerce Stripe beta.25, stop old writers, create commerce_renewal_workers, add renewal_guard to membership accounts and operator to changes (both nullable JSONB), then create commerce_membership_collections with both unique indexes. Resolve pending changes and unpaid invoices and discard old quotes. Record explicit recurring approval in minor units and lowercase currency separately from the upfront charge. Pass renewal to bindMembership and every plan target. Call enrollMembershipRenewals for each existing membership and verify the Stripe draft hold.',
+			body: 'Create commerce_membership_actions with its account index from commerceDrizzleSchema. Stop older membership workers before enabling self-service. Resolve the verified customer, merchant, installation and current plan from the server session on every request. Authorize writes, protect against CSRF, and resolve allowed prices and credits through a trusted catalog.',
+			title: 'Set up authenticated self-service',
+			variant: 'info'
+		},
+		{
+			body: 'Show the exact previewPlan result and recurring maximum separately. Pass the approved quote to approvePlan. For an upgrade, an operator reviews getMembershipUpgradeApproval and calls authorizeMembershipUpgrade within the original five minutes. Customers can withdrawUpgrade before submission. Downgrades take effect after verified renewal. Use approveRenewal with the summary version, maximum and currency for unprocessed periods only.',
+			title: 'Collect and verify customer approval',
+			variant: 'info'
+		},
+		{
+			body: 'Check summary().cancellationReview. Explain unresolved payments and pending plan changes and route conflicts to support. With no conflict, call cancellation with the current version and mode period_end or resume. For mode now, explain the immediate loss of access and require confirmNoRefund. Use retryPending with the original action ID after an interrupted write.',
+			title: 'Handle cancellations and retries',
+			variant: 'info'
+		},
+		{
+			body: 'For Commerce beta.82 and Commerce Stripe beta.26, stop old writers, create commerce_renewal_workers, add renewal_guard to membership accounts and operator to changes (both nullable JSONB), then create commerce_membership_collections with both unique indexes. Resolve pending changes and unpaid invoices and discard old quotes. Record explicit recurring approval in minor units and lowercase currency separately from the upfront charge. Pass renewal to bindMembership and every plan target. Call enrollMembershipRenewals for each existing membership and verify the Stripe draft hold.',
 			title: 'Migrate before accepting renewals',
 			variant: 'info'
 		},
@@ -93,7 +108,7 @@ export const commercePackageData: PackageDocData = {
 			variant: 'info'
 		},
 		{
-			body: 'Commerce beta.81 and Stripe beta.25 use one membership per subscription. Configure membershipItems on the server with the membership item ID and every add-on name, item ID, price ID and quantity. Use distinct fixed prices on the same billing cycle. Preserve the complete quote including itemKey. Refresh old previews and review in-flight schedules before switching workers.',
+			body: 'Commerce beta.82 and Stripe beta.26 use one membership per subscription. Configure membershipItems on the server with the membership item ID and every add-on name, item ID, price ID and quantity. Use distinct fixed prices on the same billing cycle. Preserve the complete quote including itemKey. Refresh old previews and review in-flight schedules before switching workers.',
 			title: 'Map the plan and its add-ons',
 			variant: 'info'
 		},
@@ -103,7 +118,7 @@ export const commercePackageData: PackageDocData = {
 			variant: 'info'
 		},
 		{
-			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.25 and Billing 0.22 with beta.81. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
+			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.26 and Billing 0.22 with beta.82. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
 			title: 'Confirm a plan change',
 			variant: 'info'
 		},
@@ -171,6 +186,39 @@ export const commercePackageData: PackageDocData = {
 	npmName: '@absolutejs/commerce',
 	samples: [
 		{
+			code: `import { createMembershipSelfService } from '@absolutejs/commerce/drizzle';
+
+const membership = createMembershipSelfService(db, {
+  identify: () => verifiedMembershipScope(session),
+  resolve: resolveInstallationServices,
+  catalog: resolveAllowedTarget
+});
+const summary = await membership.summary();`,
+			description:
+				'Create the service on the server using your authenticated session, installation services and catalog. Expose only customer operations through authenticated routes.',
+			heading: 'Membership self-service',
+			language: 'typescript'
+		},
+		{
+			code: `import { mountMembershipCard, takeMembershipCardReturn }
+  from '@absolutejs/commerce-stripe/element';
+
+const returned = takeMembershipCardReturn();
+if (returned) await api.finishCard(returned);
+
+// Run after the customer consents to future subscription charges.
+const setup = await api.beginCard({ version: summary.version, consent: true });
+const card = mountMembershipCard({
+  stripe, container, setup, returnUrl: '/account/billing',
+  finish: actionId => api.finishCard(actionId)
+});
+// Await card.submit() on submit and call card.destroy() on unmount.`,
+			description:
+				'Use Stripe.js with the matching installation and a same-origin HTTPS return page. Call your authenticated API and reject unsuccessful responses. Strip return parameters before analytics. Keep secrets out of storage, logs and caches. Only this subscription changes. Stripe handles retries.',
+			heading: 'Embed the Stripe Payment Element',
+			language: 'typescript'
+		},
+		{
 			code: `import type { ShippingProvider } from '@absolutejs/commerce';
 import { createEasyPostProvider } from '@absolutejs/commerce-easypost';
 
@@ -189,5 +237,5 @@ const label = await shipping.buyCheapestLabel({ from, to, parcel });
 	status: 'beta',
 	tagline:
 		'Provider-agnostic catalogs, checkout, payments, fulfillment, and aftercare with CustomCat, EasyPost, Resend, and Stripe adapters.',
-	version: '0.40.1-beta.72'
+	version: '0.40.1-beta.82'
 };
