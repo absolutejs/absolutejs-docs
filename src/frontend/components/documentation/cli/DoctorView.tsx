@@ -528,6 +528,18 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.44 or AbsoluteJS beta.564, use{' '}
+						<code>auditRenewalWorker(db, ownerKey)</code> from
+						Commerce beta.81 to monitor each merchant independently
+						of the scheduler. Save its aggregate report and run{' '}
+						<code>
+							absolute doctor --commerce --evidence worker.json
+						</code>{' '}
+						within one minute. Restore expired upgrade holds
+						immediately. Investigate missing progress, incomplete
+						sweeps, overdue periods and pending reviews privately.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.43 or AbsoluteJS beta.563, run{' '}
 						<code>
 							absolute doctor --commerce --commerce-stripe
