@@ -528,6 +528,21 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.39 or AbsoluteJS beta.559, use{' '}
+						<code>absolute doctor --commerce --production</code> to
+						check gift cards and store credit. Commerce beta.72
+						requires an assigned owner, currency and verified
+						opening balance. Keep card codes private.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Save only the evidence from <code>auditGiftCards</code>{' '}
+						and run{' '}
+						<code>absolute doctor --commerce --evidence balances.json</code>{' '}
+						within one minute. Review conflicts before spending.
+						A paid order in <code>gift_card_review</code> requires
+						a separate payment and balance check before recovery.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.38 or AbsoluteJS beta.558, run{' '}
 						<code>absolute doctor --commerce --production</code> to
 						check discounts. Commerce beta.71 accepts one{' '}

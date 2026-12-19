@@ -78,6 +78,11 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Beta.72 changes the gift card APIs. Migrate the ledger, holds and refund actions before upgrading workers. Assign existing balances to an owner and currency with assignGiftCard. Checkout applies one gift card after discounts. Partial refunds return provider funds first and restore the remainder to the original card.',
+			title: 'Migrate gift cards and store credit',
+			variant: 'info'
+		},
+		{
 			body: 'Apply the beta.71 discount migration and assign existing codes to a merchant and currency. Pass one discountCode to createStorefrontPaymentService().checkout. The checkout hold ends at code expiry or the inventory hold deadline, whichever comes first. Check discount_review orders before fulfillment. A refund keeps a redeemed use counted.',
 			title: 'Reserve a discount',
 			variant: 'info'
@@ -129,5 +134,5 @@ const label = await shipping.buyCheapestLabel({ from, to, parcel });
 	status: 'beta',
 	tagline:
 		'Provider-agnostic catalogs, checkout, payments, fulfillment, and aftercare with CustomCat, EasyPost, Resend, and Stripe adapters.',
-	version: '0.40.1-beta.71'
+	version: '0.40.1-beta.72'
 };
