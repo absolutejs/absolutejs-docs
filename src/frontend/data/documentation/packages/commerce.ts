@@ -78,6 +78,11 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
+			body: 'Beta.75 requires original line indexes and quantities for returns and exchanges. Pause workers, migrate case columns and indexes, and assign legacy claims before reopening. Record receipt and a restock decision for every line with inspectReturn. A refund can cover at most the discounted claim value. Use approveExchange with a trusted storefront, then completeExchange with a unique fulfillment reference. Verify upgrades through readExchangePayment and deliver downgrade gift cards privately.',
+			title: 'Inspect returns and settle exchanges',
+			variant: 'info'
+		},
+		{
 			body: 'Beta.73 replaces email-based loyalty helpers. Stop old writers, migrate the account and journal tables and checkout snapshot, then use assignLoyalty with verified customer IDs, merchants and currencies. Pass server-controlled rates separately to checkout. Discounted spend includes captured gift card credit. The first positive settled purchase can reward one referrer. Redeem points with redeemLoyalty. Confirmed refunds reverse points and pause redemption for manual review if a balance falls short.',
 			title: 'Migrate loyalty and referral rewards',
 			variant: 'info'

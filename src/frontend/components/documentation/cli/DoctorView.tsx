@@ -528,6 +528,18 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With Doctor 0.41 or AbsoluteJS beta.561, use{' '}
+						<code>absolute doctor --commerce --production</code> to
+						check return quantities, inspection decisions and
+						exchange payment wiring. Save only the evidence from{' '}
+						<code>auditReturns</code> and run{' '}
+						<code>
+							absolute doctor --commerce --evidence returns.json
+						</code>{' '}
+						within one minute. Review unassigned cases and stale
+						reservations privately.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Doctor 0.40 or AbsoluteJS beta.560, run{' '}
 						<code>absolute doctor --commerce --production</code> to
 						check loyalty helpers and referral wiring. Save only{' '}
