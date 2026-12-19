@@ -78,7 +78,7 @@ export const commercePackageData: PackageDocData = {
 	name: 'Commerce',
 	notes: [
 		{
-			body: 'For Commerce beta.80 and Commerce Stripe beta.23, stop old writers, add renewal_guard to membership accounts and operator to changes (both nullable JSONB), then create commerce_membership_collections with both unique indexes. Resolve pending changes and unpaid invoices and discard old quotes. Record explicit recurring approval in minor units and lowercase currency separately from the upfront charge. Pass renewal to bindMembership and every plan target. Call enrollMembershipRenewals for each existing membership and verify the Stripe draft hold.',
+			body: 'For Commerce beta.80 and Commerce Stripe beta.24, stop old writers, add renewal_guard to membership accounts and operator to changes (both nullable JSONB), then create commerce_membership_collections with both unique indexes. Resolve pending changes and unpaid invoices and discard old quotes. Record explicit recurring approval in minor units and lowercase currency separately from the upfront charge. Pass renewal to bindMembership and every plan target. Call enrollMembershipRenewals for each existing membership and verify the Stripe draft hold.',
 			title: 'Migrate before accepting renewals',
 			variant: 'info'
 		},
@@ -93,7 +93,7 @@ export const commercePackageData: PackageDocData = {
 			variant: 'info'
 		},
 		{
-			body: 'Commerce beta.80 and Stripe beta.23 use one membership per subscription. Configure membershipItems on the server with the membership item ID and every add-on name, item ID, price ID and quantity. Use distinct fixed prices on the same billing cycle. Preserve the complete quote including itemKey. Refresh old previews and review in-flight schedules before switching workers.',
+			body: 'Commerce beta.80 and Stripe beta.24 use one membership per subscription. Configure membershipItems on the server with the membership item ID and every add-on name, item ID, price ID and quantity. Use distinct fixed prices on the same billing cycle. Preserve the complete quote including itemKey. Refresh old previews and review in-flight schedules before switching workers.',
 			title: 'Map the plan and its add-ons',
 			variant: 'info'
 		},
@@ -103,7 +103,7 @@ export const commercePackageData: PackageDocData = {
 			variant: 'info'
 		},
 		{
-			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.23 and Billing 0.22 with beta.80. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
+			body: 'Before running beta.78, migrate commerce_membership_changes and its unique index. Use Commerce Stripe beta.24 and Billing 0.22 with beta.80. Resolve the plan and allowance from a trusted catalog. Show the amount, currency, effective time and expiry from previewMembershipChange. Use confirmMembershipChange with the approved quote within five minutes. A submission reference alone never grants access. Reconcile signed events and use the returned planId for later reads.',
 			title: 'Confirm a plan change',
 			variant: 'info'
 		},
