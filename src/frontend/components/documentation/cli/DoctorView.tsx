@@ -528,6 +528,24 @@ absolute doctor --browser "$APP_ORIGIN" --scenario all --json`}
 						earlier failed attempts.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						With <code>@absolutejs/slo</code> 0.2, run{' '}
+						<code>absolute doctor --slo</code> or{' '}
+						<code>absolute-doctor --slo</code> to check window
+						lengths, sample counts and release policies. Set{' '}
+						<code>maxAgeMs</code> and choose{' '}
+						<code>burn: false</code> for a budget-only decision or
+						pass every configured pair. Use one SLO ID, objective
+						and end time across the pairs.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Mark a measurement complete only when the collector
+						covered the full window. Missing or stale evidence
+						blocks release and holds the incident state. With
+						verified evidence, spending exactly 100% of the error
+						budget blocks release and opens a closed incident.
+						Doctor cannot verify live collector coverage.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						With Reliability 0.2 installed, run{' '}
 						<code>absolute doctor --reliability</code> or{' '}
 						<code>absolute-doctor --reliability</code>. Doctor
