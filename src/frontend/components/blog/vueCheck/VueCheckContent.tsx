@@ -54,6 +54,9 @@ const [smallest] = [...projects].sort(
 	(first, second) => first.phases.vueFiles - second.phases.vueFiles
 );
 
+const listNames = (names: string[]) =>
+	new Intl.ListFormat('en-US', { type: 'conjunction' }).format(names);
+
 const formatPostDate = (value: string) =>
 	new Intl.DateTimeFormat('en-US', {
 		day: 'numeric',
@@ -233,6 +236,11 @@ const UseIt = () => (
 					macOS and Windows, installed with the package. There is
 					nothing to compile.
 				</li>
+				<li>
+					It writes the generated TypeScript to{' '}
+					<code>.vue-check/</code>, so add that folder to{' '}
+					<code>.gitignore</code>.
+				</li>
 				<li>It’s MIT licensed.</li>
 			</ul>
 		</div>
@@ -272,9 +280,12 @@ const HowItWorks = () => (
 			</p>
 			<p>
 				The one place vue-check touches that code is two patterns that
-				aren’t valid TypeScript. It rewrites each to valid code of
-				exactly the same length, so every source-map offset stays where
-				it was. One of them changes a result, which is listed under{' '}
+				releases before <code>vue-tsc</code> 3.4 can write and that
+				aren’t valid TypeScript: a URL in a component’s props, and an
+				empty event handler such as <code>{'@click=""'}</code>. It
+				rewrites each to valid code of exactly the same length, so every
+				source-map offset stays where it was. The first changes a
+				result, which is listed under{' '}
 				<a href="#differences">Known differences</a>.
 			</p>
 		</div>
@@ -416,7 +427,8 @@ const NativeCodegen = () => (
 				<dd>
 					A version that hasn’t been ported falls back the same way,
 					until its codegen changes are ported and pass the same
-					comparison.
+					comparison. That’s how <code>vue-tsc</code> 3.4 runs today:
+					on the JavaScript codegen, with the native checker.
 				</dd>
 			</div>
 		</dl>
@@ -657,7 +669,7 @@ const WhereTimeGoes = () => (
 		<div className="post-col">
 			<p>
 				Two things stand out.{' '}
-				{javascriptProjects.map((project) => project.name).join(', ')}{' '}
+				{listNames(javascriptProjects.map((project) => project.name))}{' '}
 				run versions that aren’t ported, so their codegen is still
 				JavaScript and is their slowest step. And the floor is the fixed
 				cost
@@ -670,6 +682,25 @@ const WhereTimeGoes = () => (
 				, nearly all of it starting up.
 			</p>
 		</div>
+
+		<h3 className="vc-sub">When nothing has changed</h3>
+		<div className="post-col">
+			<p>
+				vue-check remembers its last result along with everything that
+				run read: the program’s files, every file in the folders the
+				tsconfig includes, the configs, the lockfiles and the installed
+				packages’ folders. If the next run is the same command and none
+				of that has changed, it prints the same errors with the same
+				exit code and skips all three steps.
+			</p>
+			<p>
+				Files are compared by size and modification time. Any change to
+				them, including a new file that could join the program, means a
+				full run, and a run that couldn’t finish its check is never
+				remembered. <code>--no-cache</code> always runs everything.
+				Every figure in this post is from a full run.
+			</p>
+		</div>
 	</section>
 );
 
@@ -678,9 +709,9 @@ const Differences = () => (
 		<h2>Known differences</h2>
 		<div className="post-col">
 			<p>
-				Identical doesn’t mean there’s nothing to know. These are all of
-				the places where vue-check’s output can differ from your current{' '}
-				<code>vue-tsc</code> run:
+				Identical doesn’t mean there’s nothing to know. These are the
+				known places where vue-check’s output can differ from your
+				current <code>vue-tsc</code> run:
 			</p>
 		</div>
 		<dl className="vc-points">
@@ -699,9 +730,11 @@ const Differences = () => (
 					In <code>vue-tsc</code> 3.3.14, a URL prop can hide a type
 					error in the next prop. For example,{' '}
 					<code>{`<Child href="https://example.com" :count="'text'" />`}</code>{' '}
-					passes even when <code>count</code> requires a number.
+					passes even when <code>count</code> requires a number. It
+					can also change an error later in the same template.
 					vue-check reports the error in either prop order, as does{' '}
-					<code>vue-tsc</code> 3.4.0, which includes the fix for{' '}
+					<code>vue-tsc</code> 3.4.0 and later, which include the fix
+					for{' '}
 					<a href="https://github.com/vuejs/language-tools/issues/6360">
 						vuejs/language-tools#6360
 					</a>
@@ -709,16 +742,25 @@ const Differences = () => (
 				</dd>
 			</div>
 			<div>
-				<dt>An empty event handler</dt>
+				<dt>A script that ends on its closing tag’s line</dt>
 				<dd>
-					For <code>{'@click=""'}</code>, with or without a modifier,
-					Vue’s codegen writes code that doesn’t parse. vue-check
-					rewrites it to valid code of the same length so the check
-					can run. No error is added or removed. Reported upstream as{' '}
-					<a href="https://github.com/vuejs/language-tools/issues/6361">
-						vuejs/language-tools#6361
-					</a>
-					.
+					In <code>vue-tsc</code> 3.3.12 to 3.3.14, code on the same
+					line as <code>{'</script>'}</code> in a{' '}
+					<code>{'<script setup>'}</code> can generate TypeScript that
+					doesn’t parse. vue-check names the file and exits with code
+					3. Put the closing tag on its own line, or use{' '}
+					<code>vue-tsc</code> 3.4.0 or later.
+				</dd>
+			</div>
+			<div>
+				<dt>Type-checked JavaScript on vue-tsc 3.2</dt>
+				<dd>
+					With <code>checkJs</code> or <code>{'// @ts-check'}</code>,
+					a JavaScript <code>{'<script setup>'}</code> on{' '}
+					<code>vue-tsc</code> 3.2 can’t be checked the way{' '}
+					<code>vue-tsc</code> checks it, so vue-check says so and
+					exits with code 3. <code>vue-tsc</code> 3.3 and later aren’t
+					affected.
 				</dd>
 			</div>
 			<div>
@@ -752,7 +794,10 @@ const Close = () => (
 export const VueCheckContent = (props: ArticleContentProps) => (
 	<>
 		<Hero {...props} />
-		<SectionRail sections={sections} wideFigures=".post-figure" />
+		<SectionRail
+			sections={sections}
+			wideFigures=".post-figure, .post-table-wrap, .post-code"
+		/>
 		<article className="post-article">
 			<WhatVueTscDoes />
 			<UseIt />
