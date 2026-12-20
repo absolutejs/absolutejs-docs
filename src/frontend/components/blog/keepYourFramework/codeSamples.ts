@@ -107,8 +107,8 @@ export const reactRoute = `.get('/signup', (): Promise<Response> =>
     props: { signupState: actions.getActionState('/actions/signup') ?? null }
   })
 )`;
-export const reactServerComponent = `.get('/report', () =>
-  handleReactServerPageRequest({ page: asset(manifest, 'ReportRSC'), props: { month } })
+export const reactServerOnlyPage = `.get('/report', () =>
+  handleReactPageRequest({ client: 'none', Page: Report, props: { month } })
 )`;
 export const reactSlot = `<SuspenseSlot fallback={<p>Loading…</p>} id="activity" resolve={loadActivity} />`;
 export const sveltePage = `<script lang="ts">

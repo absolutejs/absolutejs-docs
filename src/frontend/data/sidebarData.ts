@@ -258,9 +258,8 @@ import { WebVitalsView } from '../components/documentation/core/WebVitalsView';
 import { FormActionsView } from '../components/documentation/core/FormActionsView';
 import { FileRoutesView } from '../components/documentation/core/FileRoutesView';
 import { CrossFrameworkNavigationView } from '../components/documentation/core/CrossFrameworkNavigationView';
-import { PartialPrerenderingView } from '../components/documentation/core/PartialPrerenderingView';
+import { guideViews } from './documentation/guides/guideViews';
 import { I18nView } from '../components/documentation/core/I18nView';
-import { ReactServerComponentsView } from '../components/documentation/react/ReactServerComponentsView';
 import { SvelteRouterView } from '../components/documentation/svelte/SvelteRouterView';
 import { SvelteAwaitStreamingView } from '../components/documentation/svelte/SvelteAwaitStreamingView';
 import { VueServerDataView } from '../components/documentation/vue/VueServerDataView';
@@ -454,7 +453,6 @@ const primaryDocsViews = definePortalViews({
 	'package-exports': PackageExportsView,
 	packages: PackagesCatalogView,
 	'page-handlers': PageHandlersView,
-	'partial-prerendering': PartialPrerenderingView,
 	partnership: PartnershipPackageView,
 	'platform-overview': PlatformOverviewView,
 	'playbook-commerce-growth': createOutcomePlaybookView(
@@ -494,7 +492,6 @@ const primaryDocsViews = definePortalViews({
 	'react-hooks': ReactHooksView,
 	'react-islands': ReactIslandsView,
 	'react-overview': ReactOverviewView,
-	'react-server-components': ReactServerComponentsView,
 	'react-spa': ReactSpaView,
 	renown: RenownPackageView,
 	'replay-overview': ReplayPackageView,
@@ -571,6 +568,7 @@ const primaryDocsViews = definePortalViews({
 	'vue-server-data': VueServerDataView,
 	'vue-spa': VueSpaView,
 	'web-vitals': WebVitalsView,
+	...guideViews,
 	...packageReferenceViews
 });
 
@@ -586,16 +584,25 @@ const legacyPackageRouteAliases = Object.fromEntries(
 	})
 );
 
+// The address of a page that was replaced, kept for links to it.
+const movedViews = definePortalViews({
+	'react-server-components': primaryDocsViews['islands-vs-server-components']
+});
+
 export const docsViews = definePortalViews({
 	...primaryDocsViews,
+	...movedViews,
 	...legacyPackageRouteAliases
 });
 
-const legacyPackageViews = new Set(Object.keys(legacyPackageRouteAliases));
+const legacyViews = new Set([
+	...Object.keys(legacyPackageRouteAliases),
+	...Object.keys(movedViews)
+]);
 export const documentationSitemapRoutes = [
 	'/documentation',
 	...Object.keys(docsViews)
-		.filter((view) => view !== 'overview' && !legacyPackageViews.has(view))
+		.filter((view) => view !== 'overview' && !legacyViews.has(view))
 		.map((view) => `/documentation/${view}`)
 ];
 
@@ -646,7 +653,11 @@ const baseSidebarCategories: SidebarCategory[] = [
 				pages: [
 					{ id: 'installation', label: 'Installation' },
 					{ id: 'bvm', label: 'Bun versions (bvm)' },
-					{ id: 'quickstart', label: 'Quickstart' }
+					{ id: 'quickstart', label: 'Quickstart' },
+					{
+						id: 'nextjs-migration',
+						label: 'Migrate from Next.js'
+					}
 				]
 			},
 			{
@@ -660,13 +671,8 @@ const baseSidebarCategories: SidebarCategory[] = [
 						label: 'Routing & Handlers'
 					},
 					{ id: 'type-safety', label: 'Type Safety' },
-					{ id: 'islands', label: 'Islands' },
 					{ id: 'error-boundaries', label: 'Error Boundaries' },
 					{ id: 'loading-states', label: 'Loading States' },
-					{
-						id: 'out-of-order-streaming',
-						label: 'Out-of-Order Streaming'
-					},
 					{ id: 'form-actions', label: 'Form Actions' },
 					{ id: 'file-routes', label: 'File Routes' },
 					{
@@ -674,17 +680,47 @@ const baseSidebarCategories: SidebarCategory[] = [
 						label: 'Page Navigation'
 					},
 					{
-						id: 'partial-prerendering',
-						label: 'Partial Prerendering'
-					},
-					{
 						id: 'static-page-conventions',
 						label: 'Error & Not-Found Pages'
 					},
 					{ id: 'security-headers', label: 'Security Headers' },
 					{ id: 'fonts', label: 'Fonts' },
+					{ id: 'typed-links', label: 'Typed Links' },
+					{ id: 'asset-imports', label: 'Images, Fonts & SVGs' },
+					{ id: 'mdx', label: 'MDX' },
+					{
+						id: 'third-party-scripts',
+						label: 'Third-Party Scripts'
+					},
+					{ id: 'page-budgets', label: 'JavaScript Budgets' },
 					{ id: 'web-vitals', label: 'Web Vitals' },
 					{ id: 'i18n', label: 'Internationalization' }
+				]
+			},
+			{
+				label: 'Islands & Rendering',
+				pages: [
+					{
+						id: 'islands-vs-server-components',
+						label: 'vs Server Components'
+					},
+					{ id: 'islands', label: 'Islands' },
+					{ id: 'island-slots', label: 'Island Slots' },
+					{ id: 'deferred-islands', label: 'Deferred Islands' },
+					{
+						id: 'server-only-content',
+						label: 'Pages Without JavaScript'
+					},
+					{
+						id: 'out-of-order-streaming',
+						label: 'Out-of-Order Streaming'
+					},
+					{
+						id: 'partial-prerendering',
+						label: 'Partial Prerendering'
+					},
+					{ id: 'caching', label: 'Caching & Revalidation' },
+					{ id: 'live-pages', label: 'Live Pages' }
 				]
 			},
 			{
@@ -722,10 +758,6 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'react-overview', label: 'Overview' },
 					{ id: 'react-components', label: 'Components' },
 					{ id: 'react-hooks', label: 'Hooks' },
-					{
-						id: 'react-server-components',
-						label: 'Server Components'
-					},
 					{ id: 'react-spa', label: 'SPA' },
 					{ id: 'react-islands', label: 'Islands' },
 					{ id: 'react-ai', label: 'AI' }

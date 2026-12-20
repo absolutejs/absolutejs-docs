@@ -53,10 +53,8 @@ export const VueIslandsView = ({
 						Vue Islands
 					</h1>
 					<p style={paragraphLargeStyle}>
-						Vue hosts can use the loose <code>Island</code> export
-						or a typed wrapper from{' '}
-						<code>createTypedIsland(registry)</code> when they want
-						exact registry-driven inference.
+						Place an <code>Island</code> in any Vue page. It can
+						render a Vue, React, Svelte or Angular component.
 					</p>
 				</animated.div>
 
@@ -70,9 +68,10 @@ export const VueIslandsView = ({
 						Authoring
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
-						Typed Vue islands infer the full prop object from the
-						target component. The built-in <code>Island</code>{' '}
-						remains available when you want a looser API.
+						Import <code>Island</code> from{' '}
+						<code>@absolutejs/absolute/vue</code>. Its framework,
+						component and props are checked against your island
+						registry.
 					</p>
 					<PrismPlus
 						codeString={vueIslandsTyped}

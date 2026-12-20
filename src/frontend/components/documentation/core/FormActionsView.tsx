@@ -1,6 +1,8 @@
 import { animated } from '@react-spring/web';
 import { DocsViewProps } from '../../../../types/springTypes';
 import { DocsNavigation } from '../DocsNavigation';
+import { GuideSections } from '../GuideView';
+import { formActionFrameworkSections } from '../../../data/documentation/guides/pageSections';
 import {
 	formActionsClient,
 	formActionsContext,
@@ -86,6 +88,10 @@ const tocItems: TocItem[] = [
 	{ href: '#react', label: 'React' },
 	{ href: '#without-javascript', label: 'Without JavaScript' },
 	{ href: '#redirects', label: 'Redirects' },
+	{ href: '#svelte', label: 'Svelte' },
+	{ href: '#vue', label: 'Vue' },
+	{ href: '#angular', label: 'Angular' },
+	{ href: '#after-an-action', label: 'After an Action' },
 	{ href: '#html', label: 'HTML Pages' },
 	{ href: '#htmx', label: 'HTMX Pages' },
 	{ href: '#eden-json', label: 'Eden and JSON' },
@@ -145,8 +151,9 @@ export const FormActionsView = ({
 						in the way that caller expects.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						Form actions work on React, HTML and HTMX pages. React
-						uses the <code>useFormAction</code> hook. HTML pages use{' '}
+						Form actions work on every page. React, Vue and Angular
+						use <code>useFormAction</code>, and Svelte uses{' '}
+						<code>formAction</code>. HTML pages use{' '}
 						<code>enhanceForms</code>. HTMX forms use{' '}
 						<code>hx-post</code> and the action&apos;s{' '}
 						<code>htmx</code> renderer.
@@ -354,6 +361,11 @@ export const FormActionsView = ({
 					/>
 				</section>
 
+				<GuideSections
+					sections={formActionFrameworkSections}
+					themeSprings={themeSprings}
+				/>
+
 				<section style={sectionStyle}>
 					<AnchorHeading
 						id="html"
@@ -520,9 +532,9 @@ export const FormActionsView = ({
 						</code>
 						. Route options such as <code>beforeHandle</code> stay
 						on the route, where they run after validation and before
-						the handler. A form route declares its{' '}
-						<code>422</code>, so declare any other status its hooks
-						return in <code>response</code>, and Eden types it too.
+						the handler. A form route declares its <code>422</code>,
+						so declare any other status its hooks return in{' '}
+						<code>response</code>, and Eden types it too.
 					</p>
 					<PrismPlus
 						codeString={formActionsOptions}

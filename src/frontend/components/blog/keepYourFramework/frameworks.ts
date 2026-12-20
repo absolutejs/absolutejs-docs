@@ -31,7 +31,7 @@ export const chapterFrameworks: ChapterFramework[] = [
 		createFlag: '--react',
 		docs: { href: '/documentation/react-overview', label: 'React docs' },
 		file: 'Page.tsx',
-		gain: 'Typed props from an ordinary route, streaming by default, opt-in Server Components, and forms that work without JavaScript.',
+		gain: 'Typed props from an ordinary route, streaming by default, pages that can ship no JavaScript, and forms that work without JavaScript.',
 		handler: 'handleReactPageRequest',
 		home: 'Next.js 16',
 		key: 'react',

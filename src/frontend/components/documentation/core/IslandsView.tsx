@@ -1,16 +1,17 @@
 import { animated } from '@react-spring/web';
 import { DocsViewProps } from '../../../../types/springTypes';
 import { DocsNavigation } from '../DocsNavigation';
+import { GuideSections } from '../GuideView';
+import {
+	islandHydrationSections,
+	islandMoreSections,
+	islandRegistrySections
+} from '../../../data/documentation/guides/islandSections';
 import {
 	islandsHtml,
-	islandsHydrationModes,
-	islandsLoose,
-	islandsRegistry,
 	islandsSharedStateNote,
 	islandsStore,
-	islandsStoreUsage,
-	islandsTypeSafety,
-	islandsTyped
+	islandsStoreUsage
 } from '../../../data/documentation/islandsDocsCode';
 import {
 	h1Style,
@@ -24,8 +25,6 @@ import {
 	heroGradientStyle
 } from '../../../styles/gradientStyles';
 import { AnchorHeading } from '../../utils/AnchorHeading';
-import { IslandsHydrationModesList } from './IslandsHydrationModesList';
-import { IslandsLooseVsTypedList } from './IslandsLooseVsTypedList';
 import { IslandsOverviewList } from './IslandsOverviewList';
 import { PrismPlus } from '../../utils/PrismPlus';
 import { MobileTableOfContents } from '../../utils/MobileTableOfContents';
@@ -34,10 +33,12 @@ import { TableOfContents, TocItem } from '../../utils/TableOfContents';
 const tocItems: TocItem[] = [
 	{ href: '#overview', label: 'Overview' },
 	{ href: '#registry', label: 'Registry' },
-	{ href: '#loose-vs-typed', label: 'Loose vs Typed' },
+	{ href: '#typed-islands', label: 'Typed Islands' },
 	{ href: '#island-stores', label: 'Island Stores' },
 	{ href: '#hydration', label: 'Hydration Modes' },
-	{ href: '#html-htmx', label: 'HTML & HTMX' }
+	{ href: '#state', label: 'Keeping State' },
+	{ href: '#html-htmx', label: 'HTML & HTMX' },
+	{ href: '#more', label: 'More About Islands' }
 ];
 
 export const IslandsView = ({
@@ -95,74 +96,10 @@ export const IslandsView = ({
 					<IslandsOverviewList themeSprings={themeSprings} />
 				</section>
 
-				<section style={sectionStyle}>
-					<AnchorHeading
-						id="registry"
-						level="h2"
-						style={gradientHeadingStyle(themeSprings)}
-						themeSprings={themeSprings}
-					>
-						Registry
-					</AnchorHeading>
-					<p style={paragraphSpacedStyle}>
-						Define a registry once with direct component imports.
-						This is the source of truth for SSR lookup and for the
-						optional typed wrappers created with{' '}
-						<code>createTypedIsland(registry)</code>.
-					</p>
-					<PrismPlus
-						codeString={islandsRegistry}
-						language="typescript"
-						showLineNumbers={true}
-						themeSprings={themeSprings}
-					/>
-					<p style={paragraphSpacedStyle}>
-						The registry accepts real component values directly. No
-						source strings, prop builders, or generated binding
-						files are required in app code.
-					</p>
-				</section>
-
-				<section style={sectionStyle}>
-					<AnchorHeading
-						id="loose-vs-typed"
-						level="h2"
-						style={gradientHeadingStyle(themeSprings)}
-						themeSprings={themeSprings}
-					>
-						Loose vs Typed
-					</AnchorHeading>
-					<p style={paragraphSpacedStyle}>
-						Each framework exports a built-in <code>Island</code>{' '}
-						for loose authoring and a{' '}
-						<code>createTypedIsland(registry)</code> helper for
-						registry-driven typing. The loose primitive is useful
-						when you want dynamic or ad hoc rendering. The typed
-						wrapper is the strongest option when you want
-						compile-time enforcement of the full{' '}
-						<code>framework</code> → <code>component</code> →{' '}
-						<code>props</code> chain.
-					</p>
-					<PrismPlus
-						codeString={islandsLoose}
-						language="tsx"
-						showLineNumbers={true}
-						themeSprings={themeSprings}
-					/>
-					<PrismPlus
-						codeString={islandsTyped}
-						language="tsx"
-						showLineNumbers={true}
-						themeSprings={themeSprings}
-					/>
-					<PrismPlus
-						codeString={islandsTypeSafety}
-						language="tsx"
-						showLineNumbers={true}
-						themeSprings={themeSprings}
-					/>
-					<IslandsLooseVsTypedList themeSprings={themeSprings} />
-				</section>
+				<GuideSections
+					sections={islandRegistrySections}
+					themeSprings={themeSprings}
+				/>
 
 				<section style={sectionStyle}>
 					<AnchorHeading
@@ -201,26 +138,10 @@ export const IslandsView = ({
 					/>
 				</section>
 
-				<section style={sectionStyle}>
-					<AnchorHeading
-						id="hydration"
-						level="h2"
-						style={gradientHeadingStyle(themeSprings)}
-						themeSprings={themeSprings}
-					>
-						Hydration Modes
-					</AnchorHeading>
-					<p style={paragraphSpacedStyle}>
-						Hydration is per island, not page-wide.
-					</p>
-					<PrismPlus
-						codeString={islandsHydrationModes}
-						language="tsx"
-						showLineNumbers={true}
-						themeSprings={themeSprings}
-					/>
-					<IslandsHydrationModesList themeSprings={themeSprings} />
-				</section>
+				<GuideSections
+					sections={islandHydrationSections}
+					themeSprings={themeSprings}
+				/>
 
 				<section style={sectionStyle}>
 					<AnchorHeading
@@ -251,6 +172,11 @@ export const IslandsView = ({
 						runtime, SSR, hydration modes, and island stores.
 					</p>
 				</section>
+
+				<GuideSections
+					sections={islandMoreSections}
+					themeSprings={themeSprings}
+				/>
 
 				<DocsNavigation
 					currentPageId={currentPageId}

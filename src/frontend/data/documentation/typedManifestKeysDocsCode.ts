@@ -9,9 +9,9 @@ import { assetUnchecked } from '@absolutejs/absolute';
 export const typedManifestCheck = `\
 import { asset } from '@absolutejs/absolute';
 
-asset(manifest, 'DashboardRSC'); // OK
-asset(manifest, 'DashbordRSC');
-// Argument of type '"DashbordRSC"' is not assignable to parameter
+asset(manifest, 'DashboardIndex'); // OK
+asset(manifest, 'DashbordIndex');
+// Argument of type '"DashbordIndex"' is not assignable to parameter
 // of type 'keyof AbsoluteManifestKeys'.`;
 
 export const typedManifestGenerated = `\
@@ -21,7 +21,7 @@ export {};
 declare module '@absolutejs/absolute' {
   interface AbsoluteManifestKeys {
     "AboutIndex": true;
-    "DashboardRSC": true;
+    "DashboardIndex": true;
     "PricingIndex": true;
     // ...one entry per key the build writes
   }

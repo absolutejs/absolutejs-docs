@@ -150,12 +150,12 @@ const coreFeatureMetadata: [string, string, string][] = [
 	],
 	[
 		'cross-framework-navigation',
-		'Turn links between React and Svelte pages into soft navigations with enableNavigation(), keeping island stores and skipping full page loads.',
+		'Move between React, Svelte, Vue, Angular, HTML and HTMX pages without a full page load, keeping island stores and persistent islands.',
 		'Cross-Framework Navigation'
 	],
 	[
 		'file-routes',
-		'Opt in to file routes for React and Svelte pages, with a typed load function beside each route and explicit Elysia routes taking precedence.',
+		'Opt in to file routes in any framework, with nested layouts, guards and a typed load function beside each route.',
 		'File Routes with Typed Load Functions'
 	],
 	[
@@ -165,7 +165,7 @@ const coreFeatureMetadata: [string, string, string][] = [
 	],
 	[
 		'form-actions',
-		'Turn any Elysia POST route into a form action with a form schema, and use it from React, HTML and HTMX, with typed errors and values kept with JavaScript on or off.',
+		'Turn any Elysia POST route into a form action with a form schema, and use it from any framework, with typed errors and values kept with JavaScript on or off.',
 		'Form Actions'
 	],
 	[
@@ -180,13 +180,73 @@ const coreFeatureMetadata: [string, string, string][] = [
 	],
 	[
 		'partial-prerendering',
-		'Serve a cached static shell instantly and stream only the dynamic slots per request, for React and Svelte pages listed in static.routes.',
+		'Serve a cached page instantly and stream only the parts that change per visitor, in React, Svelte, Vue, Angular, HTML and HTMX.',
 		'Partial Prerendering'
 	],
 	[
+		'asset-imports',
+		'Import images, fonts and SVGs in React, Svelte, Vue and Angular: hashed URLs for files, and SVGs as real components with ?component.',
+		'Images, Fonts and SVG Imports'
+	],
+	[
+		'caching',
+		'Cache data with cached(), tag what you read with cacheTag(), and update data, pre-rendered pages and open pages with one revalidateTag() call.',
+		'Caching and Revalidation'
+	],
+	[
+		'deferred-islands',
+		'Send the page first and one slow or per-visitor island after it, with a fallback in its place, on React, Svelte, Vue, Angular and HTML pages.',
+		'Deferred Islands'
+	],
+	[
+		'island-slots',
+		"Wrap server-rendered content in an interactive island, such as tabs around an article, without sending the content's code to the browser.",
+		'Island Slots'
+	],
+	[
+		'islands-vs-server-components',
+		'How AbsoluteJS replaces React Server Components: islands, pages without JavaScript, form actions and live refresh, in every framework.',
+		'Islands Instead of Server Components'
+	],
+	[
+		'live-pages',
+		'Refresh every open page that shows changed data, in place, with one config option and the cache tags you already have.',
+		'Live Pages'
+	],
+	[
+		'mdx',
+		'Use .mdx files as pages and components in React, Svelte, Vue and Angular, with your own components for Markdown elements.',
+		'MDX Pages and Components'
+	],
+	[
+		'nextjs-migration',
+		'Convert a Next.js app to AbsoluteJS with one command: Pages Router, App Router, server components and server actions.',
+		'Migrate from Next.js'
+	],
+	[
+		'page-budgets',
+		'See the JavaScript each page sends, gzipped, and fail the build when a page goes over its budget.',
+		'JavaScript Budgets per Page'
+	],
+	[
 		'react-server-components',
-		'Opt in to React Server Components per page: async pages that read data directly, client components that hydrate, and streaming from an Elysia route.',
-		'React Server Components'
+		'How AbsoluteJS replaces React Server Components: islands, pages without JavaScript, form actions and live refresh, in every framework.',
+		'Islands Instead of Server Components'
+	],
+	[
+		'server-only-content',
+		"Render a whole page with no JavaScript using client: 'none', or keep part of an interactive page on the server with Hydrate never.",
+		'Pages Without JavaScript'
+	],
+	[
+		'third-party-scripts',
+		'Load analytics, chat widgets and consent tools with a strategy, callbacks and a guarantee that each runs once per visit.',
+		'Third-Party Scripts'
+	],
+	[
+		'typed-links',
+		'Make a link to a missing page, a missing param or a wrong search param a type error in React, Svelte, Vue and Angular.',
+		'Typed Links'
 	],
 	[
 		'security-headers',

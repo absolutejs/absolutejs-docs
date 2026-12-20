@@ -19,7 +19,7 @@ import {
 	reactClient,
 	reactForm,
 	reactRoute,
-	reactServerComponent,
+	reactServerOnlyPage,
 	reactSlot,
 	sveltePage,
 	svelteRoute,
@@ -177,7 +177,7 @@ export const KeepYourFrameworkContent = ({
 				here={[
 					'A React page is a component you return from an Elysia route.',
 					'Props are typed at the route, and streaming is on by default.',
-					'Server Components are opt-in, page by page.',
+					'A page that is only content can ship no JavaScript.',
 					'The same server is your API.'
 				]}
 				home={{
@@ -206,10 +206,7 @@ export const KeepYourFrameworkContent = ({
 				<CodeSample code={reactForm} file="Signup.tsx" language="tsx" />
 				<SideNote label="Tested">
 					On beta.173 the shell arrived at 14 ms and the slot at 2,015
-					ms, with no option set. In the Server Components test, a
-					marker string from server-only code appeared only in the
-					server bundle, which the production server doesn&apos;t
-					serve. The client bundle had zero matches.
+					ms, with no option set.
 				</SideNote>
 				<p>
 					The action is an ordinary route in the app&apos;s chain, so{' '}
@@ -234,13 +231,12 @@ export const KeepYourFrameworkContent = ({
 					language="tsx"
 				/>
 				<p>
-					When a page should be a Server Component, put it in the{' '}
-					<code>pages</code> folder of your{' '}
-					<code>reactServerComponentsDirectory</code> and serve it the
-					same way:
+					When a page is only content, keep it on the server. One
+					option sends it with no JavaScript of its own, and islands
+					on it still work:
 				</p>
 				<CodeSample
-					code={reactServerComponent}
+					code={reactServerOnlyPage}
 					file="src/backend/server.ts"
 					language="ts"
 				/>
@@ -250,10 +246,7 @@ export const KeepYourFrameworkContent = ({
 				>
 					Next.js 16.4, nextjs.org/docs.
 				</SideNote>
-				<p>
-					The page can be <code>async</code> and read your database
-					directly. That code stays on the server.
-				</p>
+				<p>The page&apos;s code and props stay on the server.</p>
 				<p>
 					React also gets file routes if you want them. Turn on{' '}
 					<code>fileRoutes</code>, add{' '}
