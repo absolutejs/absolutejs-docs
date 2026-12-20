@@ -11,7 +11,7 @@
 	"bugs": {
 		"url": "https://github.com/absolutejs/absolutejs-docs/issues"
 	},
-	"license": "BSL-1.1",
+	"license": "BUSL-1.1",
 	"author": "Alex Kahn",
 	"scripts": {
 		"catalog:generate": "bun scripts/generateEcosystemCatalog.ts",
@@ -32,9 +32,9 @@
 		"db:push": "drizzle-kit push"
 	},
 	"dependencies": {
-		"@absolutejs/absolute": "0.20.0-beta.168",
+		"@absolutejs/absolute": "^0.20.0-beta.493",
 		"@absolutejs/auth": "0.101.0",
-		"@absolutejs/blog": "0.2.0",
+		"@absolutejs/blog": "^0.2.2",
 		"@elysia/eden": "2.0.0-rc.0",
 		"@elysia/static": "2.0.0-rc.0",
 		"@neondatabase/serverless": "1.0.2",
@@ -65,8 +65,7 @@
 		"eslint-plugin-absolute": "^0.11.3",
 		"eslint-plugin-jsx-a11y": "6.10.2",
 		"eslint-plugin-promise": "7.2.1",
-		"eslint-plugin-react-compiler": "19.1.0-rc.2",
-		"eslint-plugin-react-hooks": "7.0.0",
+		"eslint-plugin-react-hooks": "7.1.1",
 		"eslint-plugin-security": "4.0.0",
 		"globals": "^17.9.0",
 		"prettier": "3.5.3",

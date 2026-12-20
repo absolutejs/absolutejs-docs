@@ -73,7 +73,7 @@ export const VueCheckScale = () => {
 	);
 
 	return (
-		<figure className="cpr-figure">
+		<figure className="post-figure">
 			<div className="cpr-scale">
 				{bars.map((bar) => (
 					<div
@@ -95,7 +95,7 @@ export const VueCheckScale = () => {
 					))}
 				</div>
 			</div>
-			<figcaption className="cpr-figcaption">
+			<figcaption className="post-figcaption">
 				Type-checking {largest.name} ({largest.phases.vueFiles} Vue
 				files), wall clock and peak memory of the whole process tree,
 				medians of {largest.runs} runs. Same errors from both.

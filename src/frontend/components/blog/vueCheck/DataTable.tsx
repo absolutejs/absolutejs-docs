@@ -6,7 +6,7 @@ type DataTableProps = {
 };
 
 export const DataTable = ({ columns, rows }: DataTableProps) => (
-	<div className="cpr-table-wrap">
+	<div className="post-table-wrap">
 		<table>
 			<thead>
 				<tr>

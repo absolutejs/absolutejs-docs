@@ -1,7 +1,7 @@
 import type { ArticleContentProps } from '../postRegistry';
-import { CodeSample } from '../choosePerRoute/CodeSample';
-import { SectionRail } from '../choosePerRoute/SectionRail';
-import { SideNote } from '../choosePerRoute/SideNote';
+import { CodeSample } from '../shared/CodeSample';
+import { SectionRail } from '../shared/SectionRail';
+import { SideNote } from '../shared/SideNote';
 import { CommandBlock } from './CommandBlock';
 import { DataTable } from './DataTable';
 import { Pipeline } from './Pipeline';
@@ -104,7 +104,7 @@ const Byline = ({ name, url }: { name: string; url?: string }) => (
 );
 
 const Hero = ({ post, readingTime }: ArticleContentProps) => (
-	<section aria-labelledby="page-title" className="cpr-hero">
+	<section aria-labelledby="page-title" className="post-hero">
 		<div className="article-meta">
 			<Byline name={post.author.name} url={post.author.url} />
 			<div className="article-meta-actions">
@@ -126,11 +126,11 @@ const Hero = ({ post, readingTime }: ArticleContentProps) => (
 				</a>
 			</div>
 		</div>
-		<div className="cpr-hero-inner">
+		<div className="post-hero-inner">
 			<h1 id="page-title">
 				vue-check: vue-tsc’s Errors, From Bun’s Native Type Checker
 			</h1>
-			<p className="cpr-hero-summary">
+			<p className="post-hero-summary">
 				vue-check type-checks a Vue project and reports what vue-tsc
 				reports. Vue’s codegen runs as a native port, the checking is
 				Bun’s native TypeScript 7 checker, and every result is proven
@@ -183,9 +183,9 @@ const Hero = ({ post, readingTime }: ArticleContentProps) => (
 );
 
 const WhatVueTscDoes = () => (
-	<section className="cpr-section" id="vue-tsc">
+	<section className="post-section" id="vue-tsc">
 		<h2>What vue-tsc does</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				<code>vue-tsc</code> doesn’t type-check Vue itself. Vue’s
 				codegen, <code>@vue/language-core</code>, turns each{' '}
@@ -209,9 +209,9 @@ const WhatVueTscDoes = () => (
 );
 
 const UseIt = () => (
-	<section className="cpr-section" id="use">
+	<section className="post-section" id="use">
 		<h2>Use it</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Run it where you run <code>vue-tsc --noEmit</code>. It takes the
 				same flags and prints errors in the same format, so editors and
@@ -221,7 +221,7 @@ const UseIt = () => (
 			<p>Or make it the project’s type-check script:</p>
 		</div>
 		<CodeSample code={scriptCode} file="package.json" language="json" />
-		<div className="cpr-col">
+		<div className="post-col">
 			<ul>
 				<li>
 					It needs Bun 1.4.4 or newer and a project that has{' '}
@@ -240,9 +240,9 @@ const UseIt = () => (
 );
 
 const HowItWorks = () => (
-	<section className="cpr-section" id="how">
+	<section className="post-section" id="how">
 		<h2>How it works</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				vue-check runs three steps. Each starts after the one before it
 				has exited, so peak memory is the largest step and not their
@@ -251,7 +251,7 @@ const HowItWorks = () => (
 			</p>
 		</div>
 		<Pipeline />
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Being fast is the easy part. The work is in three things that
 				each have to match <code>vue-tsc</code> exactly: the code that
@@ -261,7 +261,7 @@ const HowItWorks = () => (
 		</div>
 
 		<h3 className="vc-sub">The same code</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				The generated TypeScript is what the project’s own{' '}
 				<code>@vue/language-core</code> writes, set up the way{' '}
@@ -280,7 +280,7 @@ const HowItWorks = () => (
 		</div>
 
 		<h3 className="vc-sub">The same program</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				The generated files live in <code>.vue-check/</code>, each at
 				its source’s absolute path. A generated tsconfig extends the
@@ -293,7 +293,7 @@ const HowItWorks = () => (
 			file=".vue-check/tsconfig.json"
 			language="json"
 		/>
-		<div className="cpr-col">
+		<div className="post-col">
 			<SideNote label="Why order matters">
 				TypeScript prints types in the order it created them, and it
 				creates them in the order files enter the program. The same
@@ -336,7 +336,7 @@ const HowItWorks = () => (
 		</dl>
 
 		<h3 className="vc-sub">The same errors</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Vue’s source maps carry, per segment, which errors{' '}
 				<code>vue-tsc</code> reports there: never inside Vue’s
@@ -354,7 +354,7 @@ const HowItWorks = () => (
 		</div>
 
 		<h3 className="vc-sub">Never a false clean</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				A type checker that prints nothing has to mean the project is
 				clean. vue-check exits with code 3, naming the cause, whenever
@@ -374,9 +374,9 @@ const HowItWorks = () => (
 );
 
 const NativeCodegen = () => (
-	<section className="cpr-section" id="native">
+	<section className="post-section" id="native">
 		<h2>Vue’s codegen, in Rust</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				With the check native, Vue’s codegen became most of the run. So
 				the first step is now a Rust port of{' '}
@@ -420,7 +420,7 @@ const NativeCodegen = () => (
 				</dd>
 			</div>
 		</dl>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				On the {codegen.length} of {projects.length} benchmark projects
 				whose versions are ported, the whole codegen step is{' '}
@@ -429,7 +429,7 @@ const NativeCodegen = () => (
 			</p>
 		</div>
 		<CodegenTable />
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				The step includes starting up, reading the project and following
 				imports, which is why a project with four Vue files still takes
@@ -440,9 +440,9 @@ const NativeCodegen = () => (
 );
 
 const Proof = () => (
-	<section className="cpr-section" id="proof">
+	<section className="post-section" id="proof">
 		<h2>How it’s proven</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				The same way Bun proved <code>bun check</code> against
 				TypeScript: a differential. Reference tools are the oracles, no
@@ -452,7 +452,7 @@ const Proof = () => (
 		</div>
 
 		<h3 className="vc-sub">The errors: four runs per project</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				The checker is the one thing vue-check lets you swap, so every
 				project is checked four ways, and each pair isolates one part:
@@ -499,7 +499,7 @@ const Proof = () => (
 				}
 			]}
 		/>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				TypeScript 7’s changes are measured, not chosen: they’re
 				whatever the same generated program gives on the project’s
@@ -544,7 +544,7 @@ const Proof = () => (
 		</dl>
 
 		<h3 className="vc-sub">The native codegen: output for output</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				The port is compared with the project’s own packages at every
 				layer, value for value, before its output is ever checked:
@@ -580,7 +580,7 @@ const Proof = () => (
 		</div>
 
 		<h3 className="vc-sub">The measurements</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Every run is isolated in a container with no network and a{' '}
 				{environment.containerMemoryLimit} memory cap. Memory is the
@@ -594,9 +594,9 @@ const Proof = () => (
 );
 
 const Results = () => (
-	<section className="cpr-section" id="results">
+	<section className="post-section" id="results">
 		<h2>Results</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Medians of {projects[0]?.runs ?? 0} runs on {environment.cpu} (
 				{environment.totalMemoryGB} GB), Bun {environment.bun}, Node{' '}
@@ -605,7 +605,7 @@ const Results = () => (
 		</div>
 
 		<h3 className="vc-sub">Memory</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Memory is why vue-check exists. <code>vue-tsc</code> holds Vue’s
 				codegen, TypeScript and the whole program in one Node process,
@@ -618,7 +618,7 @@ const Results = () => (
 		<VueCheckChart metric="memory" />
 
 		<h3 className="vc-sub">Time</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				It’s {range(largeSpeedups)} faster on the {largeProjects.length}{' '}
 				projects where <code>vue-tsc</code> takes {LARGE_SECONDS}{' '}
@@ -630,7 +630,7 @@ const Results = () => (
 		<VueCheckChart metric="time" />
 
 		<h3 className="vc-sub">The same errors</h3>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Identical on {identicalProjects} of {projects.length}: the Vue
 				handling equals <code>vue-tsc</code> exactly,{' '}
@@ -644,9 +644,9 @@ const Results = () => (
 );
 
 const WhereTimeGoes = () => (
-	<section className="cpr-section" id="time">
+	<section className="post-section" id="time">
 		<h2>Where the time goes</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Each step is timed and measured on its own. With codegen and the
 				check both native, no step dominates any more: where codegen
@@ -654,7 +654,7 @@ const WhereTimeGoes = () => (
 			</p>
 		</div>
 		<PhaseTable />
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Two things stand out.{' '}
 				{javascriptProjects.map((project) => project.name).join(', ')}{' '}
@@ -674,9 +674,9 @@ const WhereTimeGoes = () => (
 );
 
 const Differences = () => (
-	<section className="cpr-section" id="differences">
+	<section className="post-section" id="differences">
 		<h2>Known differences</h2>
-		<div className="cpr-col">
+		<div className="post-col">
 			<p>
 				Identical doesn’t mean there’s nothing to know. These are all of
 				the places where vue-check’s output can differ from your current{' '}
@@ -698,8 +698,8 @@ const Differences = () => (
 				<dd>
 					In <code>vue-tsc</code> 3.3.14, a URL prop can hide a type
 					error in the next prop. For example,{' '}
-					<code>{`<Child href="https://example.com" :count="'text'" />`}</code>
-					{' '}passes even when <code>count</code> requires a number.
+					<code>{`<Child href="https://example.com" :count="'text'" />`}</code>{' '}
+					passes even when <code>count</code> requires a number.
 					vue-check reports the error in either prop order, as does{' '}
 					<code>vue-tsc</code> 3.4.0, which includes the fix for{' '}
 					<a href="https://github.com/vuejs/language-tools/issues/6360">
@@ -734,16 +734,16 @@ const Differences = () => (
 );
 
 const Close = () => (
-	<section aria-labelledby="close-title" className="cpr-close">
-		<div className="cpr-close-inner">
+	<section aria-labelledby="close-title" className="post-close">
+		<div className="post-close-inner">
 			<h2 id="close-title">The same errors. A fraction of the wait.</h2>
-			<div className="cpr-close-row">
+			<div className="post-close-row">
 				<p>
 					Run it next to <code>vue-tsc</code> on your own project and
 					compare the output. If the two ever disagree, that’s a bug
 					we want to hear about.
 				</p>
-				<CommandBlock className="cpr-command" command={RUN_COMMAND} />
+				<CommandBlock className="post-command" command={RUN_COMMAND} />
 			</div>
 		</div>
 	</section>
@@ -752,8 +752,8 @@ const Close = () => (
 export const VueCheckContent = (props: ArticleContentProps) => (
 	<>
 		<Hero {...props} />
-		<SectionRail sections={sections} />
-		<article className="cpr-article">
+		<SectionRail sections={sections} wideFigures=".post-figure" />
+		<article className="post-article">
 			<WhatVueTscDoes />
 			<UseIt />
 			<HowItWorks />

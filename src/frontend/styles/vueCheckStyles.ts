@@ -1,5 +1,5 @@
-// The vue-check post's own pieces, on top of the shared article styles
-// (choosePerRouteStyles). Everything here is prefixed `.vc-`.
+// The vue-check post's own pieces, on top of choosePerRouteStyles: the
+// shared article styles (`.post-`) and its bar scale (`.cpr-`). Everything here is prefixed `.vc-`.
 export const vueCheckStyles = `
 /* a command with a copy button, on the page's own background */
 .vc-command {
@@ -17,7 +17,7 @@ export const vueCheckStyles = `
 	font: 500 1rem var(--mono);
 }
 
-.cpr-col .vc-command {
+.post-col .vc-command {
 	margin: 30px auto 34px;
 }
 

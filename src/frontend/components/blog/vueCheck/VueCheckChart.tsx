@@ -80,7 +80,7 @@ export const VueCheckChart = ({ metric }: { metric: Metric }) => {
 	const { caption } = measures[metric];
 
 	return (
-		<figure className="cpr-figure">
+		<figure className="post-figure">
 			<div className="vc-chart">
 				<p className="vc-chart-key">
 					<span>vue-tsc</span>
@@ -94,7 +94,7 @@ export const VueCheckChart = ({ metric }: { metric: Metric }) => {
 					/>
 				))}
 			</div>
-			<figcaption className="cpr-figcaption">
+			<figcaption className="post-figcaption">
 				{caption} Medians of {projects[0]?.runs ?? 0} runs, in the same
 				order in both charts. Both tools report the same errors on every
 				project.

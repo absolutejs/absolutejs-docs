@@ -38,7 +38,7 @@ const steps: Step[] = [
 
 // vue-check's three steps, in the order they run.
 export const Pipeline = () => (
-	<figure className="cpr-figure">
+	<figure className="post-figure">
 		<ol className="vc-pipeline">
 			{steps.map((step) => (
 				<li key={step.title}>

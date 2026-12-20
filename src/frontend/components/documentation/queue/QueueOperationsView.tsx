@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import { DocsViewProps, ThemeSprings } from '../../../../types/springTypes';
 import {
 	queueAuditWiring,
+	queueCompute,
 	queueRoutes,
 	queueWorker,
 	queueWorkerSplit
@@ -35,6 +36,7 @@ const noop = () => undefined;
 const tocItems: TocItem[] = [
 	{ href: '#queue-operations', label: 'Overview' },
 	{ href: '#worker', label: 'Worker' },
+	{ href: '#compute', label: 'Shared Compute Pool' },
 	{ href: '#deployment', label: 'Deployment Split' },
 	{ href: '#routes', label: 'Admin Routes' },
 	{ href: '#metrics', label: 'Metrics & Drain' },
@@ -215,6 +217,148 @@ export const QueueOperationsView = ({
 					</p>
 				</section>
 
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="doctor"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Check worker configuration
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						With Queue 0.10.5 or later, run{' '}
+						<code>bun run absolute doctor --queue</code>. In
+						standalone Bun apps, install{' '}
+						<code>@absolutejs/doctor</code> and use{' '}
+						<code>bun run absolute-doctor --queue</code>. Add{' '}
+						<code>--json</code> for CI.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Doctor inspects direct calls to <code>queue</code>,{' '}
+						<code>createQueueWorker</code> and{' '}
+						<code>runQueueWorker</code>. Findings point to the
+						source file and line. Concurrency defaults to 5 and
+						accepts integers from 1 through 1000. When{' '}
+						<code>runWorker</code> is false, verify another worker
+						consumes the same jobs. An in-memory store needs a
+						worker sharing that instance.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Doctor checks the selected factory against the published{' '}
+						<code>queue/job-store</code> contract. It can follow
+						simple constants. From Queue 0.10.7, this includes
+						settings and stores imported through relative paths and
+						explicit re-exports. Queue 0.10.8 also follows local
+						aliases defined by <code>compilerOptions.paths</code>{' '}
+						and <code>baseUrl</code>. Queue 0.10.9 reads installed
+						JSON presets in <code>extends</code> and warns when an
+						inherited alias needs verification in Bun. From
+						AbsoluteJS beta.526, preview local alias settings with{' '}
+						<code>absolute doctor --queue --fix --dry-run</code>.
+						Review the entire table before applying it with{' '}
+						<code>absolute doctor --queue --fix</code>. From
+						beta.527, commit the generated <code>.doctor.json</code>{' '}
+						file alongside the config. After a preset upgrade,
+						repeat the preview to see which aliases can be updated
+						and which local changes need review. Dynamic
+						configuration can remain unverified. A passing check
+						cannot establish that the worker is running or that the
+						database is reachable. No jobs are claimed or enqueued.
+					</p>
+				</section>
+
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="compute"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Shared Compute Pool
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						Run{' '}
+						<code>
+							bun create absolutejs my-app --skip --plugin
+							@absolutejs/compute
+						</code>{' '}
+						with Bun 1.4.2 or newer. The starter exposes{' '}
+						<code>POST /compute/total</code>. Send{' '}
+						<code>[10, 20, 12]</code> as JSON to get a total of 42.
+						To run the same task from Queue, install{' '}
+						<code>@absolutejs/queue</code> and register the bound
+						task in the same process.
+					</p>
+					<PrismPlus
+						codeString={queueCompute}
+						language="typescript"
+						showLineNumbers={true}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Pass the registry to your worker. Replace the log with
+						an awaited, idempotent write keyed by job ID. The
+						starter uses <code>reserveForeground: 'auto'</code> from{' '}
+						<code>@absolutejs/compute</code> 0.3.0. With two worker
+						slots, one stays available to foreground calls. A single
+						slot serves both kinds of work. The bound handler marks
+						work as background. Custom handlers can pass{' '}
+						<code>{'{ background: true, signal }'}</code> to{' '}
+						<code>pool.run</code>. Set Queue concurrency near the
+						available background capacity and drain Queue before
+						stopping the server.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To monitor the shared pool, add{' '}
+						<code>--plugin @absolutejs/metrics</code> to the Compute
+						starter command. Set a private{' '}
+						<code>METRICS_TOKEN</code> on the server. Scrape{' '}
+						<code>GET /metrics</code> with that bearer token over a
+						trusted connection. Without a configured token the
+						endpoint returns 401.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With the token set, open <code>/metrics/compute</code>{' '}
+						on localhost or over HTTPS and enter the token. Select a
+						pool to see utilization, queue depth and estimated p50,
+						p95 and p99 latency. Compare foreground and background
+						work over the last minute or five minutes. The browser
+						collects samples while connected. Keep it on one replica
+						so that counters stay comparable.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						In an existing app, register a Compute collector for
+						each pool with a unique <code>pool</code> label. Enable{' '}
+						<code>metrics: true</code> on the pool for timings and
+						set <code>computeDashboard: true</code> on{' '}
+						<code>metricsPlugin</code> with an{' '}
+						<code>authorize</code> callback. The sign-in page is
+						public. The callback protects both{' '}
+						<code>/metrics/compute/data</code> and{' '}
+						<code>/metrics</code>. Capacity suggestions never change
+						pool settings.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Compare <code>abs_compute_queue_seconds</code> with{' '}
+						<code>abs_compute_execution_seconds</code> by workload.
+						If background waits are long and{' '}
+						<code>abs_compute_reservation_blocked</code> is often 1,
+						a reserved slot is sitting free. Check foreground
+						latency and rejection rates before reducing the
+						reservation. Busy seconds measure time occupying a
+						worker slot and include time spent awaiting I/O.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With PostgreSQL, use{' '}
+						<code>@absolutejs/queue-postgres</code> 0.2.1 or newer.
+						Each claim uses one statement so a disconnected claim
+						needs no client rollback. If the reply is lost after
+						commit, let the lease expire and use fenced completion.
+						Separate application transactions can still hit the
+						postgres.js 3.4.9 rollback failure after a disconnect.
+					</p>
+				</section>
 				<section style={sectionStyle}>
 					<AnchorHeading
 						id="deployment"

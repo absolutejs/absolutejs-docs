@@ -7,6 +7,16 @@ export const healthPackageData: PackageDocData = {
 	features: [
 		{
 			description:
+				'Run absolute doctor --health or absolute-doctor --health with Health 0.7. Doctor checks supported source calls without executing your app. Give initial probes unique names and use checker.register() for an intentional replacement. Health validates dynamic settings at runtime.',
+			title: 'Check settings before deployment'
+		},
+		{
+			description:
+				'Set an integer timeout of 1 to 2147483647 ms. A timeout aborts built-in HTTP requests. Custom probes can forward the optional AbortSignal. Invalid readings fail even during startup grace. For rising values, set warn below fail. Reverse the order for falling values.',
+			title: 'Timeouts and readings'
+		},
+		{
+			description:
 				'/healthz answers "is this process alive?" (fail means restart it); /readyz answers "can it serve traffic right now?" (fail means stop routing, keep it running). A draining instance fails readiness while liveness stays green.',
 			title: 'Liveness vs readiness'
 		},

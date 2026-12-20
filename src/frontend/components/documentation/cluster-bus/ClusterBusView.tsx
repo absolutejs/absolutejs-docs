@@ -314,6 +314,67 @@ export const ClusterBusView = ({
 						cluster bus, two clients hitting different nodes never
 						converge.
 					</p>
+					<p style={paragraphSpacedStyle}>
+						Before adding a second process, run{' '}
+						<code>absolute doctor --sync --production</code> with
+						AbsoluteJS beta.533 or later and Sync 4.0.2 or later. An
+						in-memory bus only reaches engines in the same process.
+						Connect each replica to the same shared transport and
+						give each engine its own stable <code>instanceId</code>.
+						For Redis, use separate publisher and subscriber
+						connections. Verify delivery by writing through one
+						replica and observing the change on another. That test
+						exercises client delivery as well as the bus.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						With Sync 4.1 on a trusted channel, enable{' '}
+						<code>respondToClusterProbes</code> on participating
+						engines. After connecting engine A, run{' '}
+						<code>
+							{
+								'await engine.probeCluster({ expectedPeers: ["B", "C"] })'
+							}
+						</code>{' '}
+						in an operator task. Use stable peer IDs from deployment
+						inventory and exclude A. Save the result as JSON. Run{' '}
+						<code>
+							absolute doctor --sync --evidence sync-report.json
+						</code>{' '}
+						within one minute with AbsoluteJS beta.535 or later.
+						Repeat from B and C to test every direction.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						The probe sends an empty batch and waits for replies
+						without writing rows. Missing replies can mean a
+						disconnected engine, disabled responder or timeout.
+						Duplicate and unexpected IDs fail the check. Shared
+						JavaScript runtimes trigger a warning. The snapshot is
+						unsigned and cannot count silent replicas outside your
+						inventory.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To verify a real write, use{' '}
+						<code>probeSyncDelivery</code> from{' '}
+						<code>@absolutejs/sync/engine</code> in Sync 4.2.
+						Reserve an access-controlled collection for expiring
+						test rows. Supply trusted WebSocket targets, an insert
+						mutation, an independent database reader and an
+						idempotent delete. The probe subscribes fresh clients
+						before inserting one unique ID. It checks that every
+						client received that ID, removes the row and confirms
+						its absence.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Save the report and run{' '}
+						<code>
+							absolute doctor --sync --evidence delivery.json
+						</code>{' '}
+						within one minute. This works without replica
+						responders. Use distinct routes to cover different
+						backends. Two connections through a load balancer can
+						land on the same replica. Investigate any unverified
+						cleanup before repeating the probe.
+					</p>
 					<StepFlow
 						steps={[
 							{

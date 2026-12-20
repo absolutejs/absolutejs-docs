@@ -4,7 +4,7 @@ export const blobPackageData: PackageDocData = {
 	adapterGroups: [
 		{
 			description:
-				'Both adapters implement the same BlobStore interface, so swapping providers is a one-constructor change.',
+				'Four store adapters share BlobStore. Inspection works alongside any of them.',
 			heading: 'Adapters',
 			items: [
 				{
@@ -41,7 +41,7 @@ export const blobPackageData: PackageDocData = {
 	features: [
 		{
 			description:
-				'put, get, getStream, head, delete, list, and presign behave identically across adapters, so provider choice is a deploy-time detail.',
+				'Local disk, custom S3 clients, AWS SDK and UploadThing share one API. Presigning depends on the adapter.',
 			title: 'One BlobStore interface'
 		},
 		{
@@ -56,7 +56,7 @@ export const blobPackageData: PackageDocData = {
 		},
 		{
 			description:
-				'presign builds time-limited URLs for direct browser upload (operation: put) or download (operation: get) without proxying bytes through your server.',
+				'The AWS adapter builds time-limited URLs for direct browser upload (operation: put) or download (operation: get) without proxying bytes through your server.',
 			title: 'Presigned URLs'
 		},
 		{
@@ -95,7 +95,7 @@ export const blobPackageData: PackageDocData = {
 		},
 		{
 			body: 'The local adapter throws BlobError(UNSUPPORTED) for presign. If you need presigned URLs in development, run the S3 adapter against a local MinIO.',
-			title: 'Presign requires an S3 backend',
+			title: 'Presigned uploads require S3',
 			variant: 'info'
 		}
 	],
@@ -119,39 +119,11 @@ await blobs.delete('users/42/avatar.png'); // idempotent`,
 			language: 'typescript'
 		},
 		{
-			code: `import {
-	S3Client,
-	PutObjectCommand,
-	GetObjectCommand,
-	HeadObjectCommand,
-	DeleteObjectCommand,
-	ListObjectsV2Command
-} from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { s3BlobStore } from '@absolutejs/blob/s3';
+			code: `import { S3Client } from '@aws-sdk/client-s3';
+import { awsS3BlobStore } from '@absolutejs/blob/aws-s3';
 
-// Cloudflare R2 — swap the endpoint for B2, MinIO, Wasabi, Tigris
-const aws = new S3Client({
-	credentials: { accessKeyId, secretAccessKey },
-	endpoint: \`https://\${ACCOUNT_ID}.r2.cloudflarestorage.com\`,
-	region: 'auto'
-});
-
-// Wire the narrow S3ClientLike shape onto the real SDK client
-const blobs = s3BlobStore({
-	bucket: 'my-bucket',
-	client: {
-		deleteObject: (input) => aws.send(new DeleteObjectCommand(input)),
-		getObject: (input) => aws.send(new GetObjectCommand(input)),
-		headObject: (input) => aws.send(new HeadObjectCommand(input)),
-		listObjectsV2: (input) => aws.send(new ListObjectsV2Command(input)),
-		presignGetObject: (input, options) =>
-			getSignedUrl(aws, new GetObjectCommand(input), options),
-		presignPutObject: (input, options) =>
-			getSignedUrl(aws, new PutObjectCommand(input), options),
-		putObject: (input) => aws.send(new PutObjectCommand(input))
-	}
-});
+const client = new S3Client({ region: 'us-east-1' });
+const blobs = awsS3BlobStore({ bucket: 'my-bucket', client });
 
 // Time-limited URL for direct browser upload
 const url = await blobs.presign('uploads/file.pdf', {
@@ -159,7 +131,7 @@ const url = await blobs.presign('uploads/file.pdf', {
 	ttlSeconds: 900
 });`,
 			description:
-				'The S3 adapter works with any S3-compatible service. You hand it an S3ClientLike object wired onto the real AWS SDK client, so the SDK is your dependency, not the substrate’s.',
+				'Install @aws-sdk/client-s3, @aws-sdk/lib-storage and @aws-sdk/s3-request-presigner for this factory. For a custom S3ClientLike use s3BlobStore from @absolutejs/blob/s3. Run absolute doctor --blob to check bucket and client arguments and the selected SDK dependencies.',
 			heading: 'S3-Compatible Services',
 			language: 'typescript'
 		},

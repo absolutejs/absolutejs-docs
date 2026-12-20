@@ -2,9 +2,11 @@ import type { BlogPost, ReadingTime } from '@absolutejs/blog';
 import type { ReactNode } from 'react';
 import { choosePerRouteStyles } from '../../styles/choosePerRouteStyles';
 import { citraArticleStyles } from '../../styles/citraArticleStyles';
+import { keepYourFrameworkStyles } from '../../styles/keepYourFrameworkStyles';
 import { vueCheckStyles } from '../../styles/vueCheckStyles';
 import { ChoosePerRouteContent } from './choosePerRoute/ChoosePerRouteContent';
 import { CitraArticleContent } from './CitraArticleContent';
+import { KeepYourFrameworkContent } from './keepYourFramework/KeepYourFrameworkContent';
 import { VueCheckContent } from './vueCheck/VueCheckContent';
 
 export type ArticleContentProps = {
@@ -28,6 +30,15 @@ const articleEntries: Record<string, ArticleEntry> = {
 			title: 'AbsoluteJS · Choose Per Route'
 		},
 		styles: choosePerRouteStyles
+	},
+	'keep-your-framework': {
+		bodyClassName: 'kyf-blog-document',
+		Content: KeepYourFrameworkContent,
+		footer: {
+			detail: 'Keep your framework. Lose the package deal.',
+			title: 'AbsoluteJS · Keep Your Framework'
+		},
+		styles: keepYourFrameworkStyles
 	},
 	'vue-check': {
 		bodyClassName: 'cpr-blog-document',

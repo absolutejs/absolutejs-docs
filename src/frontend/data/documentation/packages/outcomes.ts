@@ -45,6 +45,11 @@ export const outcomesPackageData: PackageDocData = {
 	name: 'Outcomes',
 	notes: [
 		{
+			body: 'Run absolute doctor --outcomes --production with Doctor 0.16. The memory store loses its data on restart. For persistence, pass a PostgreSQL database to createDrizzleOutcomeStore({ db }) and include outcomesDrizzleSchema in your migrations. Both exports come from @absolutejs/outcomes/drizzle.',
+			title: 'Review storage before deploying',
+			variant: 'info'
+		},
+		{
 			body: 'The same machinery serves an outreach copilot (features: subject length, tone; outcomes: replies) and an AI website builder (features: hero copy length, layout; outcomes: conversions from your analytics beacon).',
 			title: 'One loop, many products',
 			variant: 'info'
@@ -113,5 +118,5 @@ if (stats.ready) {
 	status: 'beta',
 	tagline:
 		'Outcome feedback loop for AI agents: typed artifact features, attribution-joined stats, and rendered evidence that makes agent context better per user.',
-	version: '0.1.0'
+	version: '0.4.1'
 };

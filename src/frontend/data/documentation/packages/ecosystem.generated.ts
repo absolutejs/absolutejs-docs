@@ -19881,6 +19881,444 @@ export const ecosystemProjects: EcosystemProject[] = [
 		version: '0.7.0'
 	},
 	{
+		api: [
+			{
+				entryPoint: '@absolutejs/compute/build',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'rustTaskSource',
+						signature: 'rustTaskSource'
+					},
+					{
+						description:
+							'Build without source writes. Reject stale generated bindings before packaging.',
+						kind: 'function',
+						name: 'buildRustTask',
+						signature:
+							'function buildRustTask(input: string, target?: string, cache?: string): {\n    file: string;\n    bytes: NonSharedBuffer;\n};'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/native',
+				symbols: [
+					{
+						description: '',
+						kind: 'function',
+						name: 'hostTarget',
+						signature: 'function hostTarget(): string;'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'filename',
+						signature: 'function filename(target: string): string;'
+					},
+					{
+						description:
+							'Inspect one thin shared library, without loading it.',
+						kind: 'function',
+						name: 'verifyNativeLibrary',
+						signature:
+							'function verifyNativeLibrary(path: string, target?: string): string;'
+					},
+					{
+						description:
+							'Use a constant task name selected by application code.',
+						kind: 'function',
+						name: 'nativeLibrary',
+						signature:
+							'function nativeLibrary(directory: string, name: string, target?: string): string;'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'makeWire',
+						signature: 'makeWire'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'ProcessLimits',
+						signature: 'ProcessLimits'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ComputeError',
+						signature: 'ComputeError'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'capacity',
+						signature: 'capacity'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'defineTask',
+						signature:
+							'function defineTask<I, O>(url: string, execute: (input: I) => O): {\n    readonly url: string;\n    readonly execute: (input: I) => O;\n};'
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'RunOptions',
+						signature:
+							'interface RunOptions extends ScheduleOptions {\n    /** Opt into bounded Uint8Array to Uint8Array process calls. */\n    binaryMiB?: number;\n    /** Optional static label for telemetry. Never pass request data here. */\n    taskName?: string;\n}'
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'TaskTiming',
+						signature:
+							"interface TaskTiming {\n    readonly taskName?: string;\n    readonly outcome: 'completed' | 'failed' | 'aborted' | ComputeError['code'];\n    readonly totalMs: number;\n    readonly background: boolean;\n    /** Time in the scheduler queue, absent for admission failures. */\n    readonly queueMs?: number;\n    /** Handler wall time, absent without a handler reply. */\n    readonly executionMs?: number;\n    /** Only available when the worker replied. Includes transport and startup. */\n    readonly busyMs?: number;\n}"
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'processOnly',
+						signature:
+							'function processOnly<I, O>(handler: (input: I) => O): (input: I) => O;'
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'PoolOptions',
+						signature:
+							"interface PoolOptions extends Budget {\n    /** Ceiling for binaryMiB overrides and default for direct Uint8Array inputs. */\n    binaryMiB?: number;\n    /** Maximum total binary input MiB held by active and queued jobs. Defaults to 64. */\n    bufferedMiB?: number;\n    /** Try anonymous Linux shared memory for bounded byte calls above 1 MiB. */\n    sharedMemory?: boolean;\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Hard limits shared by this pool's children. Requires Linux cgroup v2. */\n    processLimits?: ProcessLimits;\n    /** Collect bounded outcomes, timings and process worker samples. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'createPool',
+						signature:
+							'function createPool(options?: PoolOptions): {\n    run: <I, O>(task: ReturnType<typeof defineTask<I, O>>, input: NoInfer<I>, opts?: RunOptions) => Promise<Awaited<O>>;\n    stream: (task: ReturnType<typeof defineTask<Uint8Array, Uint8Array | Promise<Uint8Array>>>, source: ReadableStream<Uint8Array>, opts?: Omit<RunOptions, "transfer"> & {\n        chunkBytes?: number;\n    }) => ReadableStream<Uint8Array<ArrayBufferLike>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    metrics: () => {\n        processes: {\n            readonly usage: {\n                ageSeconds: number;\n                rssBytes: number;\n                cpuSeconds: number;\n            } | undefined;\n            readonly sharedMemory?: {\n                sentBytes: number;\n                receivedBytes: number;\n            } | undefined;\n            readonly slot: number;\n            readonly starts: number;\n            readonly unexpectedExits: number;\n            readonly restarts: number;\n            readonly state: "stopped" | "retiring" | "starting" | "idle" | "background" | "foreground";\n        }[] | undefined;'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ComputePool',
+						signature:
+							'type ComputePool = ReturnType<typeof createPool>;'
+					},
+					{
+						description:
+							"Bind a task to an existing pool without allocating or owning workers. A Queue handler forwards the claim's signal and awaits result persistence before reporting success. Queue retains responsibility for retries.",
+						kind: 'function',
+						name: 'bindTask',
+						signature:
+							"function bindTask<I, O>(pool: ComputePool, task: ReturnType<typeof defineTask<I, O>>, { taskName, timeoutMs, binaryMiB }?: Pick<RunOptions, 'taskName' | 'timeoutMs' | 'binaryMiB'>): {\n    run: (input: I, options?: RunOptions) => Promise<Awaited<O>>;\n    handler: <C extends {\n        signal: AbortSignal;\n    }>(onResult: (result: Awaited<O>, context: C, input: I) => void | Promise<void>) => (input: I, context: C) => Promise<void>;\n};"
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/elysia',
+				symbols: [
+					{
+						description:
+							'A supplied pool belongs to the caller and can also serve Queue handlers.',
+						kind: 'function',
+						name: 'compute',
+						signature:
+							'function compute(options?: PoolOptions | ComputePool): Elysia<"", "local", {\n    decorator: {\n        compute: {\n            run: <I, O>(task: ReturnType<typeof import("./index.js").defineTask>, input: NoInfer<I>, opts?: import("./index.js").RunOptions) => Promise<Awaited<O>>;\n            stream: (task: ReturnType<typeof import("./index.js").defineTask>, source: ReadableStream<Uint8Array>, opts?: Omit<import("./index.js").RunOptions, "transfer"> & {\n                chunkBytes?: number;\n            }) => ReadableStream<Uint8Array<ArrayBufferLike>>;\n            stats: () => {\n                limit: number;\n                workers: number;\n                active: number;\n                pending: number;\n                closed: boolean;\n            };\n            metrics: () => {\n                processes: {\n                    readonly usage: {\n                        ageSeconds: number;\n                        rssBytes: number;\n                        cpuSeconds: number;\n                    } | undefined;\n                    readonly sharedMemory?: {\n                        sentBytes: number;\n                        receivedBytes: number;\n                    } | undefined;\n          '
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/scheduler',
+				symbols: [
+					{
+						description: '',
+						kind: 'class',
+						name: 'ComputeError',
+						signature:
+							"class ComputeError extends Error {\n    readonly code: 'CLOSED' | 'OVERLOADED' | 'TIMEOUT' | 'NO_CAPACITY' | 'EXIT' | 'STARTUP';\n    constructor(code: 'CLOSED' | 'OVERLOADED' | 'TIMEOUT' | 'NO_CAPACITY' | 'EXIT' | 'STARTUP');\n}"
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'RunOptions',
+						signature:
+							'interface RunOptions {\n    signal?: AbortSignal;\n    timeoutMs?: number;\n    transfer?: ArrayBuffer[];\n    affinity?: number;\n    background?: boolean;\n}'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ScheduleTiming',
+						signature:
+							'type ScheduleTiming = {\n    queueMs?: number;\n};'
+					},
+					{
+						description:
+							"Worker protocol: requests and replies share a numeric id. Entries that initialize asynchronously can send {type:'ready'} before receiving work.",
+						kind: 'function',
+						name: 'createScheduler',
+						signature:
+							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions, timing?: ScheduleTiming) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    capacityStats: () => {\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n        retiring: number;\n        backgroundLimit: number;\n        maxPending: number;\n        backgroundActive: number;\n        backgroundPending: number;\n        reservationBlocked: boolean;\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    processStats: () => {\n        readonly usage: {\n            ageSeconds: number;\n            rssBytes: number;\n            cpuSeconds: number;\n        } | undefined;\n        readonly sharedMemory?: {\n            sentBytes: number;\n            receivedBytes: number;\n        } | undefined;\n        readonly slot: number;\n        readonly starts: number;\n        readonly unexpectedExits: number;\n        readonly restarts: number;\n'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/budget',
+				symbols: [
+					{
+						description: '',
+						kind: 'function',
+						name: 'integer',
+						signature:
+							'function integer(name: string, value: number, min?: number): number;'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'resources',
+						signature:
+							'function resources(readText?: (file: string) => string, fallbackBytes?: number): {\n    cpu: number;\n    bytes: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'interface',
+						name: 'Budget',
+						signature:
+							'interface Budget {\n    /** Maximum across all AbsoluteJS cluster processes. */\n    maxWorkers?: number;\n    /** Estimated total worker budget in MiB, not a hard memory limit. */\n    memoryMiB?: number;\n    workerMiB?: number;\n    processes?: number;\n    reserveMiB?: number;\n}'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'capacity',
+						signature:
+							'function capacity(options: Budget, available?: {\n    cpu: number;\n    bytes: number;\n}): number;'
+					}
+				]
+			}
+		],
+		category: 'Dev Tools',
+		commands: [
+			{
+				command: 'tsc -p tsconfig.build.json',
+				name: 'build'
+			},
+			{
+				command:
+					'bun run typecheck && bun run test && bun run build && bun tests/smoke.mjs',
+				name: 'check'
+			},
+			{
+				command: 'absolute-changelog check',
+				name: 'check:package'
+			},
+			{
+				command: 'bun test --max-concurrency 1',
+				name: 'test'
+			},
+			{
+				command: 'bash tests/deployment/run.sh',
+				name: 'test:deployment'
+			},
+			{
+				command: 'bun run build && bun tests/native.mjs',
+				name: 'test:native'
+			},
+			{
+				command: 'tsc --noEmit',
+				name: 'typecheck'
+			}
+		],
+		description:
+			'Bounded, typed Bun worker pools for Elysia and background jobs',
+		directory: 'compute',
+		kind: 'package',
+		name: 'Compute',
+		packageName: '@absolutejs/compute',
+		private: false,
+		publicExports: [
+			'@absolutejs/compute/diagnostics',
+			'@absolutejs/compute/build',
+			'@absolutejs/compute/native',
+			'@absolutejs/compute',
+			'@absolutejs/compute/elysia',
+			'@absolutejs/compute/scheduler',
+			'@absolutejs/compute/budget'
+		],
+		readmeDigest:
+			'929ab10ccc1fa00b07590c7f2d2f3b12c2359df50d9c2e4e0f9f550091f0ab95',
+		readmeSamples: [
+			{
+				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
+				description:
+					'Use one default export per file. Keep module initialization cheap and free of side effects because the caller and worker both import this file.',
+				heading: 'Define a task',
+				language: 'typescript'
+			},
+			{
+				code: 'bun add @absolutejs/compute\nbun run absolute-compute init src/backend/nativeSum\n# Outside absolute dev, also run\nbun run absolute-compute build src/backend/nativeSum\nbun run absolute-compute check src/backend/nativeSum',
+				description:
+					'Use Compute 0.8.0 or newer and current stable Rust. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
+				heading: 'Isolate a native task',
+				language: 'sh'
+			}
+		],
+		readmeTopics: [
+			{
+				description:
+					'Run trusted, CPU-intensive tasks in a bounded pool of Bun threads or child processes. Prefer a native asynchronous API when one already does the job. Queue owns durability, retries and scheduling. Compute owns execution while a caller waits.',
+				details: [],
+				title: 'Overview'
+			},
+			{
+				description:
+					'Use one default export per file. Keep module initialization cheap and free of side effects because the caller and worker both import this file.',
+				details: [],
+				title: 'Define a task'
+			},
+			{
+				description:
+					'Use Compute 0.8.0 or newer and current stable Rust. In an existing Bun app, scaffold a typed sum over an Int32Array and build it for the current machine.',
+				details: [
+					'This creates nativeSum.ts and nativeSum.rs. The build writes a target-named library in nativeSum.native/. The sum illustrates the binding, not a reason to move small additions across a process boundary. Profile the whole operation.',
+					'With AbsoluteJS 0.20.0-beta.507 and Compute 0.5.3 or later, leave backend HMR enabled and run absolute dev. The first call builds the matching .rs file in a temporary directory. Allow time for compilation in the call timeout. Edit the sum to add one, save, and call again after the reload message. The answer changes from 42 to 43 without restarting Elysia.',
+					'Compute watches the sibling Rust file and its TypeScript binding for each used task. Pools in the same Compute instance share one build, and only one compiler runs at a time. Active calls finish on the old library. Queued calls use the version available when a worker takes them. A failed build leaves the last working library in place. Without one, calls reject until you correct the source. Close pools to release watchers and files.',
+					'Generate the binding from Rust',
+					'In new single-file and Cargo tasks, edit the compute_task! block at the end of the Rust source. The macro emits the native entry point and signature together. Compute reads that signature from the compiled library without loading foreign code in your server or executing a cross build.',
+					'The generated file exports Input, Output and a default task. Use the same pool as above. TypeScript checks argument names and types, the worker checks ranges before FFI, and Eden infers the route result.',
+					'Use one function per task and up to eight arguments. Pass a single',
+					'argument directly, multiple arguments as a named object, or undefined for no arguments. Use ASCII identifiers of up to 64 characters.',
+					'Scalars are bool, i8, u8, i16, u16, i32, u32, i64, u64,',
+					'f32 and f64. Use bigint for 64-bit integers and encode them explicitly for JSON.',
+					'The first parameter may be a borrowed numeric slice. Pass its matching',
+					'typed array with up to one million elements. The worker supplies the pointer and length directly when the remaining inputs and result are scalars.'
+				],
+				title: 'Isolate a native task'
+			},
+			{
+				description:
+					'Eden infers the result as { total: number }. The plugin closes its pool on stop. An existing pool passed as compute(pool) stays caller-owned. Share one pool per process so HTTP requests and Queue jobs use the same budget.',
+				details: [],
+				title: 'Use with Elysia 2 and Eden'
+			},
+			{
+				description:
+					'Use bindTask when the route body and job payload match the task input. The same pool limits all submissions. No additional threads are reserved for a binding. A one-off call can override the timeout or timing label.',
+				details: [
+					"The handler passes Queue's signal to the worker pool and awaits the result callback before completing the job. Its third argument is the original input. Use the job ID for idempotent writes and honor the signal during persistence. The binding timeout covers waiting and execution. Queue's handler deadline covers persistence too. A callback failure reaches Queue's retry policy. The caller owns the pool and closes it after both consumers drain."
+				],
+				title: 'Share a typed task between HTTP and Queue'
+			},
+			{
+				description:
+					"Set reserveForeground: 'auto' on a shared pool to keep one worker slot available to foreground calls when the process has at least two slots. A single-slot pool continues to serve both kinds of work. The default is zero reserved slots. An integer reserves that many slots per process. If it covers the whole pool, background calls reject with NO_CAPACITY.",
+				details: [
+					"bindTask(...).handler(...) marks each Compute submission as background. For custom handlers pass { background: true, signal: ctx.signal } to pool.run or the bound task's run. Regular calls can use every worker. Background tasks wait when their share is busy. Eligible foreground calls can pass them. Both use the same pending limit and timeout. A full backlog can still reject requests when no slot is available. Reservation does not preempt work, reserve CPU cores or change Queue leases. Keep Queue concurrency near the background capacity to avoid holding claims while waiting."
+				],
+				title: 'Reserve capacity for HTTP'
+			},
+			{
+				description:
+					'Stop accepting work and let your queue drain before calling await pool.close(). Closing rejects queued and running jobs and waits for worker exits. Compute never retries automatically. Keep external effects in the caller and account for Queue retries.',
+				details: [],
+				title: 'Adapt a different Queue payload'
+			},
+			{
+				description:
+					'Use one pool per process. By default Queue can fill every worker, so a request can wait or receive OVERLOADED. For independent process lifecycles, give it a separate pool in its own process. Set processes to the total number of processes sharing the budget when launching Queue independently. For example, two processes sharing maxWorkers: 2 each get at most one worker. Check pool.stats().limit at startup. When it is zero, pause Queue consumption to avoid spending retries on NO_CAPACITY.',
+				details: [
+					'See the PostgreSQL recovery and capacity tests for the scenarios and instructions. A crash can repeat an already committed write. Use idempotent persistence even with claim fencing.'
+				],
+				title: 'Clustered Queue deployments'
+			},
+			{
+				description:
+					"For a pool with isolation: 'process' and metrics: true, read pool.metrics().processes or connect the existing Metrics dashboard below. Each slot has a state, starts, unexpected exits and restarts. A restart is the next successful spawn in the same slot after an unexpected exit. A crash can leave a stopped slot until new work arrives. Idle retirement, cancellation, timeout, reload and close do not count as unexpected exits. A handler exception alone does not retire the child.",
+				details: [
+					'When available, usage contains rssBytes, cumulative user and system cpuSeconds for the current child, and ageSeconds since sampling. The parent reads Linux procfs, macOS task information or Windows process counters on demand, even while synchronous native code is running. The macOS and Windows bindings use Bun FFI on x64 and arm64. If access is restricted, a reading can be absent or come from the latest startup or reply sample. Check its age before interpreting it. RSS includes shared pages and is approximate. No process IDs, task arguments or error strings are collected. Thread pools and pools with metrics off omit process readings.'
+				],
+				title: 'Monitor child processes'
+			},
+			{
+				description:
+					'Enable metrics: true when creating a pool to track outcomes and latency from its first call. Read pool.metrics() at any time. It returns a fresh snapshot and never resets the counters. With metrics off the capacity gauges still work and timings is undefined. pool.stats() is unchanged.',
+				details: [
+					'Use the same pool in your routes and Queue handlers. Use the existing registry if your service has one. Metrics 0.5 or later provides the collector, authenticated Elysia endpoint example and PromQL. Compute itself has no monitoring dependency and opens no endpoint.',
+					'backgroundLimit is the effective per-process cap. reservationBlocked means background calls are pending while the cap is reached and a slot is otherwise free. active and pending include both workloads. timings separates foreground and background outcomes and cumulative histograms in seconds. Busy seconds count occupied worker slots, including in-flight work, until settlement. They measure wall time, not CPU cycles. Only fixed buckets and outcome counts are retained. Task names, arguments, results, exceptions and URLs never enter the snapshot.'
+				],
+				title: 'Pool metrics'
+			},
+			{
+				description:
+					'Pass onTiming to the pool or Elysia plugin. Supply a static taskName when you want to group observations by task.',
+				details: [
+					'One event is scheduled for every call, including rejected submissions. queueMs runs from admission after input cloning until dispatch or removal from the queue. Rejected submissions have no queue time. executionMs measures the handler inside the worker, including awaits and thrown errors. It excludes startup, module loading and message transport. Missing replies have no execution time. background identifies Queue handlers and calls explicitly marked as background. totalMs measures the call through settlement. On a worker reply, busyMs measures dispatch through reply, including transport and cold startup. The difference includes admission, cloning and waiting for a slot. A timeout, abort, exit or rejected submission can have no reply, so busyMs can be absent. Outcomes include completed, failed, aborted and the pool error codes. The event excludes task paths, inputs, outputs and exception details. Keep labels free of user data. Observers run on the caller thread. Keep them lightweight. Their errors are isolated, and shutdown does not wait for asynchronous exporters.'
+				],
+				title: 'Task timing'
+			},
+			{
+				description:
+					"Use Compute 0.5.2+ with Bun 1.4.2+ and a delegated cgroup v2 directory. Keep the server in a separate leaf below that directory. Enable the requested controllers in the parent's cgroup.subtree_control. Supply the parent path from trusted deployment configuration.",
+				details: [
+					'Compute creates one private child group per pool, applies and reads back the limits, and passes its descriptor to Bun at each spawn. It verifies membership before sending work. The HTTP process and pending payloads stay outside that group. Cluster replicas each have their own pool. Use at least one positive integer limit.',
+					'memoryMiB caps memory charged to the group and disables swap. An',
+					'out-of-memory kill can reject the active call with EXIT.',
+					'cpuPercent sets CPU bandwidth across the group. 100 allows one core',
+					'on average, 50 allows half, and 200 allows two. Throttling can increase latency.',
+					'maxTasks counts kernel tasks, including runtime threads and descendants.',
+					'Leave room for Bun to start each worker.',
+					"Limits require process isolation on Linux. Missing delegation, inaccessible controls and invalid settings fail setup. A failed worker launch rejects with STARTUP. Compute never retries an interrupted call. These limits constrain trusted work. They do not sandbox code with the server's privileges. Do not leave detached descendants running. They can keep the group alive and prevent close() from removing it.",
+					'With metrics enabled, pool.metrics().processGroup reports charged memory, task count, OOM kills, throttled periods and task creation rejections when available. Metrics 0.6.2+ exports those readings. The delegated service test and workflow show an isolated systemd setup.'
+				],
+				title: 'Enforce process limits on Linux'
+			},
+			{
+				description:
+					'The default cap is 4 workers with a 512 MiB total estimate and 128 MiB per',
+				details: [
+					'worker. At construction, the pool reserves 256 MiB of available memory and checks CPU availability and Linux cgroup v2 limits. It divides the resulting cap by ABSOLUTE_CLUSTER_WORKERS (or explicit processes), rounding down. If fewer than one worker fits per process, runs reject with NO_CAPACITY. A separate Queue process may be preferable on a fully occupied cluster.',
+					'These estimates guide sizing. Use processLimits for hard Linux pool limits.',
+					'Bound input sizes separately. Each pool calculates its own budget.',
+					'The default pending limit is 32 jobs per pool. Handle ComputeError codes',
+					'OVERLOADED and NO_CAPACITY at your HTTP boundary, for example with 503. No fallback runs a task on the request thread.',
+					'timeoutMs defaults to 30000 including queue time. A timeout rejects with',
+					'TIMEOUT. Aborting rejects with the signal reason. Both retire a running worker. A native call can delay exit. A retiring worker still occupies its slot. Idle workers retire after idleMs (default 10000).',
+					'pool.stats() reports limit, workers, active, pending and closed.',
+					'Use structured-cloneable data. For large thread-pool input buffers pass',
+					'{ transfer: [buffer] } to give up ownership immediately. Results are cloned. Only pass task definitions imported from trusted files. Never accept a task URL from a request. Worker threads share process privileges.',
+					'Use a separate task module on disk. Bundlers must preserve its URL and',
+					'package the worker entry. In an AbsoluteJS dev runtime that installs the Compute reload hook, successful server edits retire idle workers immediately. Running work finishes, then queued jobs start on fresh workers. Always close caller-owned pools on shutdown.'
+				],
+				title: 'Capacity and failures'
+			},
+			{
+				description:
+					'See Compute tasks for the server build convention and deployment checks. Use the direct default export shown above. Deploy the entire prepared directory, including hidden files, or use the compiled executable. Keep pools in the server and task modules free of application startup effects.',
+				details: [],
+				title: 'AbsoluteJS server builds'
+			},
+			{
+				description:
+					'Run bun install --frozen-lockfile, then bun run check for type checks, tests, declaration and JS output, and a smoke test of the package exports. bun run bench runs sequential PBKDF2 workloads and measures the intervals between 2 ms timer callbacks. It checks every digest. Compare job throughput alongside the p95 interval. This measures event-loop responsiveness on the local machine, independent of HTTP or database latency.',
+				details: ['See the roadmap for remaining integration work.'],
+				title: 'Development'
+			},
+			{
+				description:
+					"Use createScheduler from @absolutejs/compute/scheduler with a trusted worker entry URL and a fixed limit. Workers receive jobs with a numeric id and reply with the same id. A worker using waitForReady must first send {type: 'ready'}. A STARTUP error means a job was never dispatched. Callers choose the fallback policy. The scheduler handles affinity, idle retirement, cancellation, and timing. The @absolutejs/compute/budget entry exports resource detection and capacity calculation.",
+				details: [],
+				title: 'Build tools'
+			}
+		],
+		repository: 'https://github.com/absolutejs/compute',
+		subpackages: [],
+		version: '0.12.0'
+	},
+	{
 		api: [],
 		category: 'Dev Tools',
 		commands: [],
@@ -20334,7 +20772,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		private: false,
 		publicExports: [],
 		readmeDigest:
-			'ff94814326648365392ac0792301a9d6005c4e4077611c03cb1a4ae2d84e4032',
+			'f175f33d80cecab491144b629f00465cc44842c888392c520e21d7959f39c810',
 		readmeSamples: [
 			{
 				code: 'bun create absolutejs my-app',
@@ -20377,6 +20815,18 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'To skip one optional prompt without providing a real value, pass none to that flag:'
 				],
 				title: 'Usage'
+			},
+			{
+				description:
+					'From the project directory, run bun run absolute doctor. Preview changes with bun run absolute doctor --fix --dry-run. Apply local repairs with bun run absolute doctor --fix. Doctor creates missing framework directories and adds blank keys to .env.example. Existing values stay intact. A blank example does not configure the environment.',
+				details: [
+					'Starting with beta.516, dependency alignment requires bun run absolute doctor --fix --install. Add --dry-run first to see the workspace root, proposed overrides and affected package paths. From beta.517 Doctor runs bun install --force --ignore-scripts. It can download packages but skips lifecycle hooks in the project, workspaces and trusted dependencies. If a package needs a setup script, review it and run it separately. Doctor still evaluates trusted configuration and diagnostic providers.',
+					'Starting with beta.518, Doctor installs in a temporary project first. If Bun fails, your live manifest, lockfiles and dependency directories stay in place. Doctor checks the staged dependency graph and checks for concurrent edits before swapping the outputs. A successful repair replaces dependency trees, so keep custom files outside node_modules. If a swap fails, Doctor attempts to restore the previous paths and reports the backup location if recovery is incomplete.',
+					'From beta.519 Doctor chooses a private staging directory beside the project or in your home directory on the same filesystem. It estimates space from the current installation and copied inputs plus 16 MiB. Actual usage can vary. Close other installers. Linked dependency directories, negated workspace globs and local packages outside the install root are unsupported.',
+					'If a repair stops unexpectedly, run absolute doctor from the project or a workspace. Preview recovery with absolute doctor --fix --dry-run and apply it with absolute doctor --fix. Recovery runs alone, without downloads or providers. Run Doctor again for diagnostics. If the local CLI is unavailable, use a separate installation of the same AbsoluteJS version from the affected project directory.',
+					'Keep the hidden .absolute-doctor- directory until recovery finishes. Doctor checks the journal and file metadata before restoring backups. If paths conflict, preserve both copies and inspect the reported location. The swap spans multiple paths. Storage failure, lost writes or concurrent changes can still require manual recovery.'
+				],
+				title: 'Check a new project'
 			},
 			{
 				description: 'Arguments',
@@ -20432,14 +20882,34 @@ export const ecosystemProjects: EcosystemProject[] = [
 					"SQL database. MongoDB projects pin Prisma 6.19.3, because Prisma 7 does not support MongoDB yet (Prisma's documentation directs MongoDB users to v6.19). They need a replica set, which the generated Docker database provides. The npm latest tag for prisma currently points at an 8.0 release candidate, so Prisma is always pinned, including under --lts.",
 					'All other pins are checked against their latest published release channel.',
 					'Automatic authentication setup currently supplies a complete Google configuration and requires a persistent database. Configure other login providers explicitly using @absolutejs/auth after creation; the CLI rejects unsupported automatic provider configurations instead of silently omitting them. Auth sessions are in-memory by default; configure a shared session store for multi-instance hosting.',
-					'bun run check-versions checks every scaffold pin against that policy. bun run check:package runs typechecking, unit tests, compilation and release metadata validation. bun run test:starters scaffolds representative frontend, plugin, database and agentic combinations into a temporary directory, installs real registry dependencies, and checks TypeScript and ESLint. SQLite cases also exercise generated HTTP validation and persistence using an isolated database. The matrix creates Docker configuration files but does not start containers or connect to paid providers. Use SCAFFOLD_CHECK_CASES=sqlite-auth,all-frontends to select cases. Hosted database credentials and real OAuth acceptance are separate integration checks, not implied by this matrix.'
+					'bun run check-versions checks every scaffold pin against that policy. bun run check:package runs typechecking, unit tests, compilation and release metadata validation. bun run test:starters scaffolds representative frontend, plugin, database and agentic combinations into a temporary directory, installs real registry dependencies, and checks TypeScript and ESLint. SQLite cases also exercise generated HTTP validation and persistence using an isolated database. The matrix creates Docker configuration files but does not start containers or connect to paid providers. Use SCAFFOLD_CHECK_CASES=sqlite-auth,all-frontends to select cases. Hosted database credentials and real OAuth acceptance are separate integration checks, not implied by this matrix.',
+					'Checked array and dictionary access'
 				],
 				title: 'Scaffold compatibility and verification'
+			},
+			{
+				description:
+					'Run bun create absolutejs my-app --skip --plugin @absolutejs/compute with Bun 1.4.2 or newer. The opt-in starter adds a typed POST /compute/total route to the existing API for every frontend. Send [10, 20, 12] as JSON to get {"total":42}. Replace the sum in src/backend/total.ts with your CPU-intensive work. A small sum is just an example.',
+				details: [
+					'src/backend/compute.ts binds the task once. If you install Queue, use sum.handler(saveResult) in the same process to share that pool. The handler marks the work as background. With two slots, the pool reserves one for foreground calls. With only one slot both kinds of work share it. Drain the Queue worker before shutting down the server.',
+					'Add an isolated Rust task',
+					'With the Compute plugin installed and rustc on your path, run these commands from your generated project. The default TypeScript route requires no Rust.',
+					"In src/backend/compute.ts, add isolation: 'process' to the existing pool. Import nativeSum from ./nativeSum, then call pool.run(nativeSum, new Int32Array([40, 2])) to get 42. The generated handler refuses to load its library in the server or a thread pool. With backend HMR enabled, absolute dev builds the library on first use. Edit nativeSum.rs and save to reload it. Active calls finish and failed builds keep the previous library available. Outside dev, run bun run absolute-compute build src/backend/nativeSum. With rustc installed, absolute prepare and absolute compile rebuild the imported Rust task for the build host. See native tasks for the deployment checks and failure behavior.",
+					'Edit the compute_task! block in Rust to change the task signature. New scaffolds support strings, typed arrays, nullable values, lists and named structs defined inside that block. Binary requests and replies each have a 16 MiB default limit. Keep 64-bit integers as bigint until the JSON boundary. Run bun run absolute-compute bind src/backend/nativeSum before typechecking. Commit the generated TypeScript file unchanged and exclude it from formatting. Use bun run absolute-compute bind src/backend/nativeSum --check in CI. A used task regenerates after a successful signature change in dev. Prepare and compile reject a stale binding without changing your source files.',
+					'For tasks taking and returning a single Uint8Array, use a fresh Compute 0.10 scaffold. Set binaryMiB on a process call to allow up to 64 MiB per direction. Use pool.stream(task, source) for independent chunks, with backpressure and cancellation. See the byte transfer guide.',
+					'Share compute_types! declarations using sibling .types.rs files. Enums, tuples and Result<T, E> keep their types through the generated task and Eden. For large whole-buffer calls on Linux, set sharedMemory: true on the process pool to try anonymous tmpfs transfers. Budget extra shared pages per busy worker. See shared Rust types.',
+					'With Compute 0.11 and AbsoluteJS beta.512, use bun run absolute-compute init src/backend/tasks/images --workspace and repeat for src/backend/tasks/analytics. Each #[task] function gets a typed binding and its own library. Commit the shared Cargo.toml, Cargo.lock and shared.rs alongside the tasks. Install JS dependencies before running Cargo because Compute includes the Rust macro crate. Use bun run absolute-compute upgrade src/backend/tasks/total --check to inspect an older generated task and omit --check to migrate it. Single files join the workspace and standalone Cargo projects keep their manifests. Rerun upgrade when the locked macro version changes. With Compute 0.12, run bun run absolute doctor --compute to inspect native tasks for this host. TypeScript-only tasks need no Rust toolchain. Add --build in a trusted project to compile offline in temporary storage and check generated bindings against Rust signatures. Cargo build scripts can run project code. Even --all skips compilation. See the Compute guide for manual signature checks.',
+					'With Compute 0.11.1, add --preserve to adopt custom Rust or a manual binding. Edited generated bindings become manually maintained. Verify the FFI declarations yourself. Use --fetch to download missing locked Cargo dependencies during migration. Keep --check offline.',
+					'For crates and multiple Rust files, scaffold a Cargo task with bun run absolute-compute init src/backend/distinctSum --cargo. Install dependencies with cargo add --manifest-path src/backend/distinctSum.rust/Cargo.toml itertools. Commit the entire project including Cargo.lock alongside distinctSum.ts. The same process pool can call either task. Development watches nested Rust files and production builds use the locked dependencies.',
+					'Monitor a shared pool',
+					"Set a private, random METRICS_TOKEN on the server. Point Prometheus at GET /metrics with the matching bearer credential over a trusted connection. Missing configuration and incorrect credentials both return 401. The Metrics plugin alone creates a registry in src/backend/metrics.ts. Selecting Compute as well registers the pool automatically. Add isolation: 'process' to that pool for worker CPU, resident memory, sample age and unexpected exit and restart counts in the dashboard. Linux, macOS and Windows support sampling during synchronous native work. On Linux you can also set processLimits with a delegated cgroup v2 parent to cap worker memory, CPU bandwidth and OS task count. Limits are opt-in. Compute alone keeps timing collection off and adds no metrics route."
+				],
+				title: 'Typed CPU tasks'
 			}
 		],
 		repository: 'https://github.com/absolutejs/create-absolutejs',
 		subpackages: [],
-		version: '0.20.7'
+		version: '0.21.31'
 	},
 	{
 		api: [
@@ -28508,6 +28978,264 @@ export const ecosystemProjects: EcosystemProject[] = [
 		repository: 'https://github.com/absolutejs/absolutejs-docs',
 		subpackages: [],
 		version: '0.0.1'
+	},
+	{
+		api: [
+			{
+				entryPoint: '@absolutejs/doctor',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'DoctorError',
+						signature: 'DoctorError'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'PackageInfo',
+						signature: 'type PackageInfo'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'defineDiagnostics',
+						signature: 'defineDiagnostics'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DiagnosticsProvider',
+						signature: 'type DiagnosticsProvider'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Finding',
+						signature: 'type Finding'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ProviderContext',
+						signature: 'type ProviderContext'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Proposal',
+						signature: 'type Proposal'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Check',
+						signature:
+							'type Check = {\n    proposal?: Proposal;\n    id: string;\n    package: string;\n    label: string;\n    detail: string;\n    status: "ok" | "warn" | "fail" | "skip";\n};'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'repairLocal',
+						signature: 'repairLocal'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'formatRepairs',
+						signature: 'formatRepairs'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Operation',
+						signature: 'type Operation'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'Repair',
+						signature: 'type Repair'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Report',
+						signature:
+							'type Report = {\n    repairs?: Repair[];\n    schemaVersion: 1;\n    packages: PackageInfo[];\n    checks: Check[];\n    exitCode: 0 | 1;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Options',
+						signature:
+							'type Options = {\n    root?: string;\n    packages?: readonly string[];\n    /** Pass key names only. Values never enter a report. */\n    envKeys?: Iterable<string>;\n};'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'listPackages',
+						signature:
+							'function listPackages(options?: Options): PackageInfo[];'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'diagnose',
+						signature:
+							'function diagnose(options?: Options): Report;'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'RunOptions',
+						signature:
+							'type RunOptions = Options & {\n    fix?: boolean;\n    dryRun?: boolean;\n    localOperations?: readonly Operation[];\n    metadataOnly?: boolean;\n    build?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'format',
+						signature: 'format'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'formatList',
+						signature: 'formatList'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'parseDoctorArgs',
+						signature: 'parseDoctorArgs'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'runDiagnostics',
+						signature:
+							'function runDiagnostics(options?: RunOptions): Promise<Report>;'
+					}
+				]
+			}
+		],
+		category: 'Dev Tools',
+		commands: [
+			{
+				command: 'tsc -p tsconfig.build.json',
+				name: 'build'
+			},
+			{
+				command:
+					'bun run typecheck && bun run build && bun run test && absolute-changelog check',
+				name: 'check:package'
+			},
+			{
+				command: 'prettier --write src tests README.md',
+				name: 'format'
+			},
+			{
+				command: 'bun test tests',
+				name: 'test'
+			},
+			{
+				command: 'tsc --noEmit',
+				name: 'typecheck'
+			}
+		],
+		description:
+			'Local project diagnostics for Bun and AbsoluteJS using installed package manifests.',
+		directory: 'doctor',
+		kind: 'package',
+		name: 'Doctor',
+		packageName: '@absolutejs/doctor',
+		private: false,
+		publicExports: ['@absolutejs/doctor'],
+		readmeDigest:
+			'671bdfdcec60c486db632b22d57c36188c3522f55d74f07eaee854fc52b51b5f',
+		readmeSamples: [
+			{
+				code: 'bun add -d @absolutejs/doctor\nbun run absolute-doctor\nbun run absolute-doctor --list\nbun run absolute-doctor --queue --json\nbun run absolute-doctor --package @vendor/jobs',
+				description: '# @absolutejs/doctor',
+				heading: '@absolutejs/doctor quick start',
+				language: 'sh'
+			},
+			{
+				code: 'const proposal = {\n  id: "cache",\n  summary: "Create the local cache directory",\n  operation: { kind: "mkdir", path: "cache/jobs" },\n} as const;',
+				description:
+					'With Doctor 0.4 or later, use bun run absolute-doctor --fix --dry-run to preview changes and bun run absolute-doctor --fix to apply them. Add a selector such as --queue to restrict both checks and changes. JSON includes a repairs array with planned, applied or skipped actions. Preview leaves failing checks visible and retains their exit code.',
+				heading: 'Local repairs',
+				language: 'typescript'
+			},
+			{
+				code: 'import type { DiagnosticsProvider } from "@absolutejs/doctor";\n\nexport default {\n  contract: 1,\n  check({ root, scope, signal }) {\n    if (signal.aborted) return [];\n    return [\n      {\n        id: "settings",\n        status: "ok",\n        label: "Settings",\n        detail: "Local settings checked in " + scope + " mode.",\n      },\n    ];\n  },\n} satisfies DiagnosticsProvider;',
+				description:
+					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
+				heading: 'Package providers',
+				language: 'typescript'
+			}
+		],
+		readmeTopics: [
+			{
+				description:
+					"Inspect a Bun project's installed direct dependencies using published AbsoluteJS manifests. Works without the framework, Elysia, Rust or a running application.",
+				details: [
+					"Run in the directory containing the project's package.json. The Queue example requires an installed @absolutejs/queue. Use the exact npm name after --package for any supported dependency. Only official @absolutejs/ names have short selectors. Repeated selections are combined. An unknown selection fails with exit code 2."
+				],
+				title: 'Overview'
+			},
+			{
+				description:
+					'With Doctor 0.4 or later, use bun run absolute-doctor --fix --dry-run to preview changes and bun run absolute-doctor --fix to apply them. Add a selector such as --queue to restrict both checks and changes. JSON includes a repairs array with planned, applied or skipped actions. Preview leaves failing checks visible and retains their exit code.',
+				details: [
+					'Doctor adds blank required, unconditional keys to .env.example when absent from the environment. It preserves existing entries and never fills in a secret. The environment warning stays until you configure the actual key. The host also supports creating missing project directories. Links and conflicting paths are skipped. After writes, Doctor checks the results and reruns diagnostics. On error it attempts to undo only its own unchanged edits.',
+					'Providers can return a warning or failure with a structured proposal. For compatibility, check context.repairOperations?.includes("mkdir") before adding the optional operation. The other supported form is { kind: "env-example", key: "MY_API_KEY" }.',
+					'The host never executes proposal text. Providers are still trusted code and can have side effects even during preview. The standalone CLI never installs dependencies. Framework dependency alignment requires absolute doctor --fix --install.'
+				],
+				title: 'Local repairs'
+			},
+			{
+				description:
+					'Reads installed dependencies, dev dependencies and optional dependencies',
+				details: [
+					'from this project, including hoisted installs and linked workspaces. Only packages declaring absolutejs.manifestContract participate.',
+					'Checks the exported ./manifest.json against the AbsoluteJS manifest schema',
+					'and confirms package identity and contract. Supports contract 1 and 2. Unsupported contracts produce a warning. Broken exports fail validation.',
+					'Resolves peers from the package directory. The npm peer range takes',
+					'precedence over a manifest range for the same package. Missing or incompatible required peers fail. Missing optional peers are skipped and incompatible optional peers warn. Non-semver requirements need manual review.',
+					'Checks environment key presence in the current process. Empty values count as',
+					'present. Missing required keys warn because deployment settings may differ. Conditional keys and service connectivity stay unverified.'
+				],
+				title: 'Manifest checks'
+			},
+			{
+				description:
+					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
+				details: [
+					'Declare "absolutejs": { "doctorContract": 1 } in package.json and export "./diagnostics": "./dist/checks.js". A package can also publish its manifest. The default export must conform to the provider contract.',
+					'The host assigns package names and prefixes IDs. Return at most 100 findings and 64 KiB of JSON. IDs start with a lowercase letter and use lowercase letters, digits, dots, dashes and underscores. Keep labels within 128 characters and details within 1024. Optional proposal: { id, summary } is advisory. Never return secrets or terminal controls. Validated text is shown to users.',
+					'Checks run sequentially. The default scope is quick with a three-second deadline per package. A selector requests focused and --all requests detailed local checks across packages. Both have ten seconds per package. The default capability is local. With Doctor 0.3, a provider can also declare "doctorCapabilities": ["build"] next to doctorContract. For example, absolute-doctor --compute --build gives one selected provider the additional build capability, a two-minute deadline and temporary build storage. Use this only with trusted projects because builds may run dependency scripts. --all never grants build permission. Library callers can pass { packages: [\'@absolutejs/compute\'], build: true } to runDiagnostics. Without build permission, providers should read local evidence, skip inapplicable checks, honor cancellation and avoid writes, installs, network access and launching services. Use the supplied project root. The child runs in a temporary directory with a reduced environment and its own output streams discarded. This contains crashes. It is not an OS sandbox. A timeout or malformed response fails that package and remaining checks run.',
+					'Exit code 0 means no failures, 1 means failed checks and 2 means invalid input or an unreadable project. --json emits one JSON document. Inspect packages to distinguish a clean report from an empty project. --list validates metadata without checking peers or the environment.'
+				],
+				title: 'Package providers'
+			},
+			{
+				description:
+					'Pass an array of exact names as packages to focus the library. The schemaVersion: 1 check report contains packages, checks and exitCode. Each check carries a stable ID, package name, status, label and detail. Do not pass environment values. The library only needs names.',
+				details: [],
+				title: 'Library'
+			},
+			{
+				description:
+					'Run bun install --frozen-lockfile and bun run check:package. See LICENSE for the Business Source License 1.1 and additional use grant.',
+				details: [],
+				title: 'Development'
+			}
+		],
+		repository: 'https://github.com/absolutejs/doctor',
+		subpackages: [],
+		version: '0.4.0'
 	},
 	{
 		api: [
@@ -41971,12 +42699,415 @@ export const ecosystemProjects: EcosystemProject[] = [
 		version: '0.8.0'
 	},
 	{
-		api: [],
+		api: [
+			{
+				entryPoint: '@absolutejs/metrics',
+				symbols: [
+					{
+						description:
+							"@absolutejs/metrics — Prometheus / OpenMetrics exposure for the AbsoluteJS substrate. The substrate already wears its instrumentation on its sleeve: every package exposes a metrics() method returning a typed snapshot. What's missing is the last mile — converting those shapes into the Prometheus text format so scrapers can read them. Shape: 1. MetricSample is the small intermediate format: a { name, value, type, help?, labels? } shape that maps cleanly to Prometheus / OpenMetrics output. 2. Metri",
+						kind: 'type',
+						name: 'MetricType',
+						signature:
+							"type MetricType = 'counter' | 'gauge' | 'histogram' | 'untyped';"
+					},
+					{
+						description:
+							'One emission of one metric. Collectors return an array of these; the registry renders them as Prometheus text. Label values are escaped per Prometheus text format. Label keys must match [a-zA-Z_][a-zA-Z0-9_].',
+						kind: 'type',
+						name: 'MetricSample',
+						signature:
+							'type MetricSample = {\n    /** Metric family used for HELP/TYPE metadata when row names carry suffixes. */\n    family?: string;\n    /** Metric name. Prometheus convention: `abs_<source>_<metric>` (lowercase, snake_case). */\n    name: string;\n    /** Numeric value. Counters MUST be monotonically non-decreasing; gauges may go up/down. */\n    value: number;\n    /** Metric type — emitted as `# TYPE` on first appearance. */\n    type: MetricType;\n    /** Human-readable description — emitted as `# HELP` on first appearance. */\n    help?: string;\n    /** Label key→value pairs. Values are escaped. */\n    labels?: Record<string, string>;\n};'
+					},
+					{
+						description:
+							'A collector is just a function that returns samples. Sync or async. Per-source collectors take a () => SourceMetrics callback so the core library never has a hard dep on the source package.',
+						kind: 'type',
+						name: 'MetricCollector',
+						signature:
+							'type MetricCollector = () => Promise<MetricSample[]> | MetricSample[];'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'HistogramSnapshot',
+						signature:
+							'type HistogramSnapshot = {\n    buckets: readonly {\n        count: number;\n        le: number;\n    }[];\n    count: number;\n    sum: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'MetricsRegistry',
+						signature:
+							"type MetricsRegistry = {\n    /**\n     * Add a collector. The `source` name is for debugging only — samples\n     * use their own `name` field for output. Re-adding under the same\n     * source replaces the previous collector.\n     */\n    register: (source: string, collector: MetricCollector) => void;\n    /** Remove a collector by source name. */\n    unregister: (source: string) => void;\n    /** Call every collector and return the flattened sample list. */\n    collect: () => Promise<MetricSample[]>;\n    /** Render every collector's output as Prometheus text. */\n    render: () => Promise<string>;\n    /** Operator visibility: which sources are wired right now. */\n    sources: () => string[];\n};"
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'createMetricsRegistry',
+						signature:
+							'const createMetricsRegistry: () => MetricsRegistry;'
+					},
+					{
+						description:
+							"Render MetricSample[] as Prometheus text format. Groups samples by metric name (so # HELP and # TYPE lines appear once per metric, ahead of all its label-permutations). Output is suitable for the Prometheus scraper's Content-Type: text/plain; version=0.0.4; charset=utf-8.",
+						kind: 'value',
+						name: 'renderPrometheus',
+						signature:
+							'const renderPrometheus: (samples: MetricSample[]) => string;'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'PROMETHEUS_CONTENT_TYPE',
+						signature:
+							'const PROMETHEUS_CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8";'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'MetricsPluginOptions',
+						signature:
+							"type MetricsPluginOptions = {\n    registry: MetricsRegistry;\n    /** Serve a Compute dashboard at <path>/compute. Requires authorize. */\n    computeDashboard?: boolean;\n    /** Default `'/metrics'`. */\n    path?: string;\n    /**\n     * Optional request authorization. Runs before collection; return `false`\n     * to reject the scrape. Omit only on a trusted/internal listener.\n     */\n    authorize?: (request: Request) => boolean | Promise<boolean>;\n    /** Override the default 401 Bearer response for rejected scrapes. */\n    onUnauthorized?: (request: Request) => Response | Promise<Response>;\n    /**\n     * Optional Elysia factory. If omitted we dynamically import `elysia`.\n     * Inject a mock for tests.\n     */\n    makeElysia?: () => ElysiaLike;\n};"
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'metricsPlugin',
+						signature:
+							'function metricsPlugin(options: MetricsPluginOptions): Promise<ElysiaLike>;'
+					},
+					{
+						description:
+							'Build a counter sample. Convenience for collector authors.',
+						kind: 'value',
+						name: 'counter',
+						signature:
+							'const counter: (name: string, value: number, options?: {\n    help?: string;\n    labels?: Record<string, string>;\n}) => MetricSample;'
+					},
+					{
+						description:
+							'Build a gauge sample. Convenience for collector authors.',
+						kind: 'value',
+						name: 'gauge',
+						signature:
+							'const gauge: (name: string, value: number, options?: {\n    help?: string;\n    labels?: Record<string, string>;\n}) => MetricSample;'
+					},
+					{
+						description:
+							'Build a standards-correct cumulative Prometheus histogram family.',
+						kind: 'value',
+						name: 'histogram',
+						signature:
+							'const histogram: (name: string, snapshot: HistogramSnapshot, options?: {\n    help?: string;\n    labels?: Record<string, string>;\n}) => MetricSample[];'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/runtime',
+				symbols: [
+					{
+						description:
+							'Narrow subset of runtime.metrics() we read.',
+						kind: 'type',
+						name: 'RuntimeMetricsShape',
+						signature:
+							'type RuntimeMetricsShape = {\n    startedAt?: number;\n    uptimeMs?: number;\n    /** Current @absolutejs/runtime field. */\n    running?: number;\n    /** Legacy field retained for older runtime implementations. */\n    active?: number;\n    backoff?: number;\n    totalSpawns?: number;\n    totalExits?: Record<string, number>;\n    totalBackoffEntries?: number;\n    lastSpawnMs?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'runtimeCollector',
+						signature:
+							'const runtimeCollector: (source: () => RuntimeMetricsShape | Promise<RuntimeMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/router',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'RouterMetricsShape',
+						signature:
+							'type RouterMetricsShape = {\n    routes?: number;\n    acquires?: number;\n    rejectsByDecision?: Record<string, number>;\n    shardLoadDistribution?: Record<string, number>;\n    lastRouteMs?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'routerCollector',
+						signature:
+							'const routerCollector: (source: () => RouterMetricsShape | Promise<RouterMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/egress',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'EgressMetricsShape',
+						signature:
+							'type EgressMetricsShape = {\n    tenants?: number;\n    requests?: number;\n    denied?: Record<string, number>;\n    bytesEgress?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'egressCollector',
+						signature:
+							'const egressCollector: (source: () => EgressMetricsShape | Promise<EgressMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/queue',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'QueueMetricsShape',
+						signature:
+							'type QueueMetricsShape = {\n    active?: number;\n    capacity?: number;\n    draining?: boolean;\n    runs?: number;\n    completed?: number;\n    failed?: number;\n    retried?: number;\n    deadLettered?: number;\n    polls?: number;\n    reaped?: number;\n    lastTickMs?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'QueueCollectorOptions',
+						signature:
+							"type QueueCollectorOptions = {\n    /** Static labels added to every sample (e.g. `{ worker: 'email' }`). */\n    labels?: Record<string, string>;\n};"
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'WakeSchedulerMetricsShape',
+						signature:
+							'type WakeSchedulerMetricsShape = {\n    draining?: boolean;\n    enabled?: number;\n    entries?: number;\n    errors?: number;\n    firings?: number;\n    lastTickMs?: number;\n    missedSkipped?: number;\n    skippedTicks?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'queueCollector',
+						signature:
+							'const queueCollector: (source: () => QueueMetricsShape | Promise<QueueMetricsShape>, options?: QueueCollectorOptions) => MetricCollector;'
+					},
+					{
+						description:
+							"Collector for @absolutejs/queue's WakeScheduler.metrics() shape.",
+						kind: 'value',
+						name: 'wakeSchedulerCollector',
+						signature:
+							'const wakeSchedulerCollector: (source: () => WakeSchedulerMetricsShape | Promise<WakeSchedulerMetricsShape>, options?: QueueCollectorOptions) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/compute',
+				symbols: [
+					{
+						description:
+							'Structural subset of pool.metrics(), including optional process samples.',
+						kind: 'type',
+						name: 'ComputeMetricsShape',
+						signature:
+							'type ComputeMetricsShape = {\n    limit: number;\n    workers: number;\n    active: number;\n    pending: number;\n    closed: boolean;\n    retiring: number;\n    maxPending: number;\n    backgroundLimit: number;\n    backgroundActive: number;\n    backgroundPending: number;\n    reservationBlocked: boolean;\n    processGroup?: {\n        memoryBytes?: number;\n        tasks?: number;\n        oomKills?: number;\n        throttledPeriods?: number;\n        taskRejections?: number;\n    };\n    processes?: readonly {\n        slot: number;\n        state: (typeof states)[number];\n        starts: number;\n        unexpectedExits: number;\n        restarts: number;\n        usage?: {\n            rssBytes: number;\n            cpuSeconds: number;\n            ageSeconds: number;\n        };\n    }[];\n    timings?: {\n        foreground: Workload;\n        background: Workload;\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n    };\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ComputeCollectorOptions',
+						signature:
+							"type ComputeCollectorOptions = {\n    /** Static labels only, e.g. {pool:'reports'}. */\n    labels?: Record<string, string>;\n};"
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'computeCollector',
+						signature:
+							'function computeCollector(source: () => ComputeMetricsShape | Promise<ComputeMetricsShape>, options?: ComputeCollectorOptions): MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/sync',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'SyncMetricsShape',
+						signature:
+							'type SyncMetricsShape = {\n    at?: number;\n    uptimeMs?: number;\n    version?: number;\n    changeLog?: {\n        entries?: number;\n        capacity?: number;\n        oldestAgeMs?: number | null;\n    };\n    subscriptions?: {\n        total?: number;\n        byCollection?: Record<string, number>;\n        byTenant?: Record<string, number>;\n    };\n    mutations?: {\n        completed?: number;\n        failed?: number;\n        retried?: number;\n        inFlight?: number;\n        queued?: number;\n    };\n    schedules?: {\n        registered?: number;\n    };\n    reactiveCache?: {\n        entries?: number;\n        capacity?: number;\n    };\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'syncCollector',
+						signature:
+							'const syncCollector: (source: () => SyncMetricsShape | Promise<SyncMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/secrets',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'SecretsMetricsShape',
+						signature:
+							'type SecretsMetricsShape = {\n    resolves?: number;\n    resolveHits?: number;\n    resolveMisses?: number;\n    resolveErrors?: number;\n    rotates?: number;\n    rotateErrors?: number;\n    invalidations?: number;\n    redactCalls?: number;\n    /** Current @absolutejs/secrets field. */\n    redactionsApplied?: number;\n    /** Current subset of redactionsApplied that matched base64 values. */\n    redactionsBase64?: number;\n    /** Legacy alias retained for older brokers. */\n    redactsApplied?: number;\n    cacheEntries?: number;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'secretsCollector',
+						signature:
+							'const secretsCollector: (source: () => SecretsMetricsShape | Promise<SecretsMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/rate-limit',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'RateLimitMetricsShape',
+						signature:
+							'type RateLimitMetricsShape = {\n    allow?: number;\n    block?: number;\n    drift?: number;\n    rps?: number;\n    store?: {\n        entries?: number;\n        capacity?: number;\n    };\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'RateLimitCollectorOptions',
+						signature:
+							"type RateLimitCollectorOptions = {\n    /** Static labels (e.g. `{ limiter: 'api' }` when you run >1 in the same process). */\n    labels?: Record<string, string>;\n};"
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'rateLimitCollector',
+						signature:
+							'const rateLimitCollector: (source: () => RateLimitMetricsShape | Promise<RateLimitMetricsShape>, options?: RateLimitCollectorOptions) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/audit',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'AuditMetricsShape',
+						signature:
+							'type AuditMetricsShape = {\n    appended?: number;\n    appendErrors?: number;\n    sinkErrors?: Record<string, number>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'auditCollector',
+						signature:
+							'const auditCollector: (source: () => AuditMetricsShape | Promise<AuditMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/dispatch',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'DispatchMetricsShape',
+						signature:
+							'type DispatchMetricsShape = {\n    sent?: number;\n    failed?: number;\n    byChannel?: Record<string, {\n        sent?: number;\n        failed?: number;\n    }>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'dispatchCollector',
+						signature:
+							'const dispatchCollector: (source: () => DispatchMetricsShape | Promise<DispatchMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/errors',
+				symbols: [
+					{
+						description:
+							'Narrow subset of tracker.metrics() we read.',
+						kind: 'type',
+						name: 'ErrorsMetricsShape',
+						signature:
+							'type ErrorsMetricsShape = {\n    captured?: number;\n    captureErrors?: number;\n    byFingerprint?: Record<string, number>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'errorsCollector',
+						signature:
+							'const errorsCollector: (source: () => ErrorsMetricsShape | Promise<ErrorsMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/handoff',
+				symbols: [
+					{
+						description: '',
+						kind: 'type',
+						name: 'HandoffMetricsShape',
+						signature:
+							"type HandoffMetricsShape = Partial<Pick<HandoffMetrics, 'byOutcome' | 'bySource' | 'contradictions' | 'recorded' | 'sinkErrors'>>;"
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'handoffCollector',
+						signature:
+							'const handoffCollector: (source: () => HandoffMetricsShape | Promise<HandoffMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/logs',
+				symbols: [
+					{
+						description:
+							'Narrow subset of logger.metrics() we read.',
+						kind: 'type',
+						name: 'LogsMetricsShape',
+						signature:
+							'type LogsMetricsShape = {\n    /** Events that passed the level filter, keyed by level (bounded set). */\n    logged?: Record<string, number>;\n    writes?: number;\n    writeErrors?: number;\n    /** Per-sink error counts, keyed by sink name (bounded set). */\n    sinkErrors?: Record<string, number>;\n};'
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'logsCollector',
+						signature:
+							'const logsCollector: (source: () => LogsMetricsShape | Promise<LogsMetricsShape>) => MetricCollector;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/metrics/manifest',
+				symbols: [
+					{
+						description: '',
+						kind: 'value',
+						name: 'manifest',
+						signature:
+							'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<MetricsPluginOptions, MetricsRegistry>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<MetricsRegistry>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<MetricsRegistry>> | undefined;\n}) & {\n    settings: Type.TObject<{\n        path: Type.TOptional<Type.TString>;\n    }>;\n});'
+					}
+				]
+			}
+		],
 		category: 'Observability',
 		commands: [
 			{
 				command:
-					'rm -rf dist && bun build src/index.ts src/collectors/runtime.ts src/collectors/router.ts src/collectors/egress.ts src/collectors/queue.ts src/collectors/sync.ts src/collectors/secrets.ts src/collectors/rateLimit.ts src/collectors/audit.ts src/collectors/dispatch.ts src/collectors/errors.ts src/collectors/handoff.ts src/collectors/logs.ts src/manifest.ts --outdir dist --root src --sourcemap --target=bun --external @absolutejs/handoff --external elysia && tsc --project tsconfig.build.json && absolute-manifest emit',
+					'rm -rf dist && bun build src/index.ts src/collectors/runtime.ts src/collectors/router.ts src/collectors/egress.ts src/collectors/queue.ts src/collectors/compute.ts src/collectors/sync.ts src/collectors/secrets.ts src/collectors/rateLimit.ts src/collectors/audit.ts src/collectors/dispatch.ts src/collectors/errors.ts src/collectors/handoff.ts src/collectors/logs.ts src/manifest.ts --outdir dist --root src --sourcemap --target=bun --external @absolutejs/handoff --external elysia && tsc --project tsconfig.build.json && absolute-manifest emit',
 				name: 'build'
 			},
 			{
@@ -41998,7 +43129,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			}
 		],
 		description:
-			"Prometheus / OpenMetrics exposure for the AbsoluteJS substrate. Standardizes every package's metrics() shape into MetricSample[] + a Prometheus text-format renderer + an Elysia metricsPlugin. Per-source collectors as subpaths: runtime, router, egress, queue, sync, secrets, rate-limit, audit, dispatch, errors, logs.",
+			"Prometheus / OpenMetrics exposure for the AbsoluteJS substrate. Standardizes every package's metrics() shape into MetricSample[] + a Prometheus text-format renderer + an Elysia metricsPlugin. Per-source collectors as subpaths: runtime, router, egress, queue, compute, sync, secrets, rate-limit, audit, dispatch, errors, logs.",
 		directory: 'metrics',
 		kind: 'package',
 		name: 'Metrics',
@@ -42010,6 +43141,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/metrics/router',
 			'@absolutejs/metrics/egress',
 			'@absolutejs/metrics/queue',
+			'@absolutejs/metrics/compute',
 			'@absolutejs/metrics/sync',
 			'@absolutejs/metrics/secrets',
 			'@absolutejs/metrics/rate-limit',
@@ -42022,7 +43154,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/metrics/manifest.json'
 		],
 		readmeDigest:
-			'bec05a90400ca8c68b38e8cc0d5a36b62990087d7faf82393e60ba26219a8941',
+			'85a2303e580867cdc7b821d4e97720af720b2fc705145dd66348461b4a0710e7',
 		readmeSamples: [
 			{
 				code: 'bun add @absolutejs/metrics',
@@ -42047,6 +43179,13 @@ export const ecosystemProjects: EcosystemProject[] = [
 				code: "import { counter, gauge } from '@absolutejs/metrics';\n\nregistry.register('app', () => [\n\tcounter('myapp_requests_total', requestCount, {\n\t\thelp: 'Total HTTP requests',\n\t\tlabels: { route: '/api/users' }\n\t}),\n\tgauge('myapp_workers', activeWorkers, {\n\t\thelp: 'Currently running workers'\n\t})\n]);",
 				description: 'Working example for Custom metrics.',
 				heading: 'Custom metrics',
+				language: 'typescript'
+			},
+			{
+				code: "import { createPool } from '@absolutejs/compute';\nimport { createMetricsRegistry, metricsPlugin } from '@absolutejs/metrics';\nimport { computeCollector } from '@absolutejs/metrics/compute';\nimport { Elysia } from 'elysia';\n\nconst pool = createPool({\n    maxWorkers: 2,\n    reserveForeground: 'auto',\n    metrics: true\n});\nconst registry = createMetricsRegistry();\nregistry.register('reports', computeCollector(pool.metrics, {\n    labels: { pool: 'reports' }\n}));\nconst token = process.env.METRICS_TOKEN?.trim();\nif (!token) throw new Error('Set METRICS_TOKEN before exposing metrics');\nconst app = new Elysia().use(await metricsPlugin({\n    registry,\n    authorize: request => request.headers.get('authorization') === 'Bearer ' + token\n}));",
+				description:
+					'With @absolutejs/compute 0.3 or later, register one collector per pool. Use the same worker pool for your HTTP routes and Queue handlers. A pool with metrics disabled reports gauges only. Add a static pool label when registering multiple pools in one process.',
+				heading: 'Compute pools',
 				language: 'typescript'
 			}
 		],
@@ -42103,11 +43242,30 @@ export const ecosystemProjects: EcosystemProject[] = [
 					"Counters end in _total. Gauges don't. (Per Prometheus naming conventions.)"
 				],
 				title: 'Naming'
+			},
+			{
+				description:
+					'With @absolutejs/compute 0.3 or later, register one collector per pool. Use the same worker pool for your HTTP routes and Queue handlers. A pool with metrics disabled reports gauges only. Add a static pool label when registering multiple pools in one process.',
+				details: [
+					'Scrape GET /metrics with a bearer token over a private or TLS-protected connection. The collector uses fixed workload and outcome labels. Keep request data out of static labels. Register the Queue collector separately for job activity and retries. Compute sees only work submitted to this pool.',
+					'Check your reservation',
+					'Average fraction of available slots occupied over five minutes per pool and scrape target, including worker startup and transport. Exclude pools with zero capacity. This measures wall time in occupied slots.',
+					'Foreground p99 seconds waiting for a worker. Replace queue with execution for handler wall time or total for end-to-end call time. Queue observations include cancelled waits. Handler observations require a reply. Total includes admission failures, so check the counters too.',
+					'This last query shows the fraction of scrapes when background work was waiting despite a free slot. If it stays high and foreground waits are low, try a smaller reservation under representative load. If foreground waits rise with both slots occupied, compare a larger reservation or a separate pool. Check abs_compute_tasks_total for OVERLOADED, TIMEOUT and NO_CAPACITY. A full shared pending queue can reject calls even when a reservation exists. Scrape gauges can miss short bursts. Compare latency histograms and rejection rates before changing concurrency.',
+					'Worker processes',
+					"With Compute 0.5.1+ and Metrics 0.6.1+, set isolation: 'process' and metrics: true on the pool above. The same collector and authenticated dashboard show one row per occupied or previously used slot. process_slot is reserved for these series. Each slot keeps three counters under abs_compute_process_ — starts_total, unexpected_exits_total and restarts_total. Restarts count replacement launches following unexpected exits. Planned retirements, including timeouts, do not inflate them.",
+					'The state gauge encodes stopped (0), starting (1), idle (2), foreground (3), background (4) and retiring (5). resident_memory_bytes, cpu_seconds and sample_age_seconds describe the current child when measurable. The CPU gauge resets with each new child. The dashboard computes utilization only between fresh samples from the same child. 100% corresponds to one core. Compute 0.5.2+ supports live samples during synchronous calls on Linux with procfs, macOS and Windows. Check the sample age when system access is restricted. An unavailable reading can fall back to the last reply.',
+					'With Compute process limits and Metrics 0.6.2+, the panel also shows Linux cgroup memory and task counts. The abs_compute_group_ series include memory_bytes and tasks gauges plus oom_kills_total, throttled_periods_total and task_rejections_total counters. These cover the whole pool and its descendants. A task rejection here means the kernel refused a new process or thread. Check OVERLOADED for Compute queue admission failures. Unavailable controller readings are omitted.',
+					'Live Compute dashboard',
+					"Enable the dashboard on the same Elysia plugin that serves Prometheus. Register computeCollector(pool.metrics, { labels: { pool: 'api' } }) as above, with a different static pool label per pool. Set metrics: true on each pool to include timings.",
+					'Visit /metrics/compute over HTTPS or loopback. Enter the token in the page, never in the URL. The sign-in shell is public. The data endpoint at /metrics/compute/data uses the same authorization as the scrape. A custom scrape path replaces the /metrics prefix. The dashboard is off by default and requires an authorization callback. The built-in client uses bearer authentication. Disconnect or reload to forget the token.'
+				],
+				title: 'Compute pools'
 			}
 		],
 		repository: 'https://github.com/absolutejs/metrics',
 		subpackages: [],
-		version: '0.4.1'
+		version: '0.6.2'
 	},
 	{
 		api: [
@@ -45787,7 +46945,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'value',
 						name: 'manifest',
 						signature:
-							'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<QueuePluginOptions<JobMap>, JobStore<JobMap>>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<JobStore<JobMap>>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<JobStore<JobMap>>> | undefined;\n}) & {\n    settings: import("@sinclair/typebox").TObject<{\n        concurrency: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TInteger>;\n        runWorker: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;\n    }>;\n});'
+							'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<QueuePluginOptions<JobMap>, JobStore<JobMap>>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<JobStore<JobMap>>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<JobStore<JobMap>>> | undefined;\n}) & {\n    settings: Type.TObject<{\n        concurrency: Type.TOptional<Type.TInteger>;\n        runWorker: Type.TOptional<Type.TBoolean>;\n    }>;\n});'
 					}
 				]
 			}
@@ -45796,11 +46954,12 @@ export const ecosystemProjects: EcosystemProject[] = [
 		commands: [
 			{
 				command:
-					'rm -rf dist && bun build src/index.ts src/manifest.ts --outdir dist --sourcemap --target=bun --external elysia && tsc --project tsconfig.build.json && absolute-manifest emit',
+					'rm -rf dist && bun build src/index.ts src/manifest.ts --outdir dist --sourcemap --target=bun --external elysia && bun build src/diagnostics.ts --outdir dist --target=bun --minify --external typebox --external @absolutejs/manifest --metafile=dist/diagnostics.meta.json && bun scripts/notices.ts && tsc --project tsconfig.build.json && absolute-manifest emit',
 				name: 'build'
 			},
 			{
-				command: 'absolute-changelog check',
+				command:
+					'absolute-changelog check && bun test tests/queueSource.test.ts',
 				name: 'check:package'
 			},
 			{
@@ -45810,6 +46969,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 			{
 				command: 'bun test',
 				name: 'test'
+			},
+			{
+				command: 'bun tests/doctor.mjs',
+				name: 'test:doctor'
 			},
 			{
 				command: 'tsc --noEmit',
@@ -45826,16 +46989,24 @@ export const ecosystemProjects: EcosystemProject[] = [
 		publicExports: [
 			'@absolutejs/queue',
 			'@absolutejs/queue/manifest',
-			'@absolutejs/queue/manifest.json'
+			'@absolutejs/queue/manifest.json',
+			'@absolutejs/queue/diagnostics'
 		],
 		readmeDigest:
-			'33471978e7950e64af8da6e20c74f3a3af6ee557e2e0dbe0e3dbbcc2142544a9',
+			'5f89537869b235f97fe6ce16475447c99948b7a15d9bafb98a6ec6cc7be811f2',
 		readmeSamples: [
 			{
 				code: 'bun add @absolutejs/queue elysia',
 				description: 'Working example for Install.',
 				heading: 'Install',
 				language: 'bash'
+			},
+			{
+				code: 'bun run absolute doctor --queue\n# Standalone Bun\nbun add -d @absolutejs/doctor\nbun run absolute-doctor --queue --json',
+				description:
+					'With Queue 0.10.5 or later installed directly in your project, run',
+				heading: 'Diagnose a Queue setup',
+				language: 'sh'
 			},
 			{
 				code: "import { Elysia } from 'elysia';\nimport {\n\tcreateInMemoryJobStore,\n\tcreateJobRegistry,\n\tdefineJobs,\n\tqueue,\n\tt\n} from '@absolutejs/queue';\n\n// Define jobs once: kind -> payload schema. Payload types are inferred from this\n// (no hand-written job map, no generics) and validated at enqueue + dequeue.\n// Build schemas with `t` from this package so they share one TypeBox instance.\nconst jobs = defineJobs({\n\t'email.send': t.Object({ to: t.String(), subject: t.String() }),\n\t'webhook.deliver': t.Object({ url: t.String(), body: t.Unknown() })\n});\n\nconst store = createInMemoryJobStore(jobs);\nconst registry = createJobRegistry(jobs)\n\t.on('email.send', async ({ to, subject }) => {\n\t\t// to: string, subject: string — inferred from the schema\n\t})\n\t.on('webhook.deliver', async ({ url, body }, { attempts }) => {\n\t\t// retried automatically; `attempts` is which try this is\n\t});\n\nconst app = new Elysia()\n\t.use(queue({ registry, store })) // in-process worker auto-starts\n\t.post('/welcome/:email', ({ params, queue }) =>\n\t\tqueue.enqueue('email.send', {\n\t\t\tsubject: 'Welcome',\n\t\t\tto: params.email\n\t\t})\n\t)\n\t.post('/notify', ({ body, queue }) =>\n\t\t// delayed one-shot: deliver the webhook in 1 hour\n\t\tqueue.enqueue(\n\t\t\t'webhook.deliver',\n\t\t\t{ body, url: 'https://example.com/hook' },\n\t\t\t{ runAt: Date.now() + 60 * 60 * 1000 }\n\t\t)\n\t)\n\t.listen(3000);",
@@ -45864,9 +47035,19 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'A durable, typed background-job queue for Elysia and the AbsoluteJS ecosystem. Persists jobs, claims them safely across workers, retries with backoff, dead-letters, and runs delayed one-shots.',
 				details: [
 					'It does not reinvent cron — pair it with @elysiajs/cron for recurring triggers. Cron decides _when_; the queue guarantees the work _happens_ (once, surviving restarts).',
-					'Status: early (0.4.0). In-memory store, schema-defined typed registry, worker, Elysia plugin, admin routes, standalone worker runner, a runHandlerOnce helper for manual triggers / tests, and a control-plane createWakeScheduler for waking idle-killed tenants. Production store: @absolutejs/queue-postgres.'
+					'In-memory store, schema-defined typed registry, worker, Elysia plugin, admin routes, standalone worker runner, a runHandlerOnce helper for manual triggers / tests, and a control-plane createWakeScheduler for waking idle-killed tenants. Production store: @absolutejs/queue-postgres.'
 				],
 				title: 'Overview'
+			},
+			{
+				description:
+					'With Queue 0.10.5 or later installed directly in your project, run',
+				details: [
+					'Doctor reads JavaScript and TypeScript source for calls to queue, createQueueWorker and runQueueWorker imported from this package. Each finding includes the file and line. For example, queue({ registry, store, concurrency: 0 }) fails the settings check. Choose an integer from 1 to 1000 or omit it for the default of 5.',
+					"Doctor checks literal settings, simple local constants and the selected factory's published queue/job-store contract. Installing an adapter alone doesn't select it. With runWorker: false, check that a separate worker consumes the same store. A different process cannot drain an in-memory store. A worker sharing that instance must run in the same process.",
+					'These checks describe source code, including calls in inactive branches. They never import the app, start a worker, claim jobs or connect to a store. Dynamic configuration, custom stores and wiring across files can remain unverified. Doctor reports incomplete scans when it reaches 32 calls, 50,000 entries or 32 MiB of source, or skips files over 1 MiB. It ignores tests, fixtures, hidden paths, symlinks and common build output. Use --metadata-only to skip provider execution.'
+				],
+				title: 'Diagnose a Queue setup'
 			},
 			{
 				description: 'Recurring jobs (with @elysiajs/cron)',
@@ -45903,7 +47084,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 		],
 		repository: 'https://github.com/absolutejs/queue',
 		subpackages: [],
-		version: '0.10.1'
+		version: '0.10.5'
 	},
 	{
 		api: [],
@@ -45973,12 +47154,174 @@ export const ecosystemProjects: EcosystemProject[] = [
 		repository: 'https://github.com/absolutejs/queue-adapters',
 		subpackages: [
 			{
-				api: [],
+				api: [
+					{
+						entryPoint: '@absolutejs/queue-postgres',
+						symbols: [
+							{
+								description: '',
+								kind: 'export',
+								name: 'createNeonJobStore',
+								signature: 'createNeonJobStore'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'neonConfig',
+								signature: 'neonConfig'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'CreateNeonJobStoreOptions',
+								signature: 'CreateNeonJobStoreOptions'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'createPostgresJobStore',
+								signature: 'createPostgresJobStore'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'CreatePostgresJobStoreOptions',
+								signature: 'CreatePostgresJobStoreOptions'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueJobsTable',
+								signature: 'queueJobsTable'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueSchema',
+								signature: 'queueSchema'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobInsert',
+								signature: 'QueueJobInsert'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobRow',
+								signature: 'QueueJobRow'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'buildPostgresJobStore',
+								signature: 'buildPostgresJobStore'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/postgres',
+						symbols: [
+							{
+								description: '',
+								kind: 'type',
+								name: 'CreatePostgresJobStoreOptions',
+								signature:
+									'type CreatePostgresJobStoreOptions<Def extends JobDefinition> = {\n    jobs: Def;\n} & ({\n    client: PostgresClient;\n} | {\n    connectionString: string;\n});'
+							},
+							{
+								description: '',
+								kind: 'value',
+								name: 'createPostgresJobStore',
+								signature:
+									'const createPostgresJobStore: <const Def extends JobDefinition>(options: CreatePostgresJobStoreOptions<Def>) => JobStore<JobMapFromDefinition<Def>>;'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/neon',
+						symbols: [
+							{
+								description: '',
+								kind: 'export',
+								name: 'neonConfig',
+								signature: 'neonConfig'
+							},
+							{
+								description: '',
+								kind: 'type',
+								name: 'CreateNeonJobStoreOptions',
+								signature:
+									'type CreateNeonJobStoreOptions<Def extends JobDefinition> = {\n    jobs: Def;\n} & ({\n    connectionString: string;\n} | {\n    pool: Pool;\n});'
+							},
+							{
+								description: '',
+								kind: 'value',
+								name: 'createNeonJobStore',
+								signature:
+									'const createNeonJobStore: <const Def extends JobDefinition>(options: CreateNeonJobStoreOptions<Def>) => JobStore<JobMapFromDefinition<Def>>;'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/manifest',
+						symbols: [
+							{
+								description: '',
+								kind: 'value',
+								name: 'manifest',
+								signature:
+									'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<Record<never, never>, never>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<never>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<never>> | undefined;\n}) & {\n    settings: Type.TObject<{}>;\n});'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-postgres/drizzle',
+						symbols: [
+							{
+								description: '',
+								kind: 'export',
+								name: 'buildPostgresJobStore',
+								signature: 'buildPostgresJobStore'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueJobsTable',
+								signature: 'queueJobsTable'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'queueSchema',
+								signature: 'queueSchema'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobInsert',
+								signature: 'QueueJobInsert'
+							},
+							{
+								description: '',
+								kind: 'export',
+								name: 'QueueJobRow',
+								signature: 'QueueJobRow'
+							}
+						]
+					}
+				],
 				commands: [
 					{
 						command:
 							'rm -rf dist && bun build src/index.ts src/drizzle.ts src/postgresJobStore.ts src/neonJobStore.ts src/manifest.ts --outdir dist --sourcemap --target=bun --external drizzle-orm --external postgres --external @neondatabase/serverless --external @absolutejs/queue && tsc --project tsconfig.build.json && absolute-manifest emit',
 						name: 'build'
+					},
+					{
+						command:
+							'bun run typecheck && bun test && absolute-changelog check',
+						name: 'check:package'
 					},
 					{
 						command: 'prettier --write "./**/*.{ts,json,md}"',
@@ -46011,7 +47354,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'@absolutejs/queue-postgres/drizzle'
 				],
 				readmeDigest:
-					'a6db607e67440c123f47f6af59841c1859cec26d185480fca01ea607a5c3c27d',
+					'0f1b2ec0f1331d6dedca6da87db853492a72ec1c51554a9992d4e9e5d7f50b43',
 				readmeSamples: [
 					{
 						code: '# pick your driver\nbun add @absolutejs/queue @absolutejs/queue-postgres drizzle-orm postgres\n# …or\nbun add @absolutejs/queue @absolutejs/queue-postgres drizzle-orm @neondatabase/serverless',
@@ -46029,7 +47372,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					{
 						code: "import {\n\tcreateNeonJobStore,\n\tneonConfig\n} from '@absolutejs/queue-postgres/neon';\nimport { createJobRegistry, defineJobs, queue, t } from '@absolutejs/queue';\nimport { Pool } from '@neondatabase/serverless';\n\n// Bun ships a global WebSocket; for node, polyfill once:\n//   import ws from 'ws'; neonConfig.webSocketConstructor = ws;\n\nconst jobs = defineJobs({\n\t'email.send': t.Object({ to: t.String(), subject: t.String() })\n});\n\n// Share an existing Neon Pool…\nconst pool = new Pool({ connectionString: process.env.DATABASE_URL });\nconst store = createNeonJobStore({ jobs, pool });\n\n// …or let the adapter open its own:\n// const store = createNeonJobStore({ connectionString: url, jobs });",
 						description:
-							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. Important: the queue's claimDue opens a transaction and selects with FOR UPDATE SKIP LOCKED. Neon's HTTP driver (drizzle-orm/neon-http) is single-statement and can't do row-level locks — use the WebSocket Pool driver here. Your app's other code can keep using the HTTP driver; they're independent.",
+							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. The factory accepts the Pool driver. Other parts of your application can independently use Neon's HTTP driver.",
 						heading: 'Usage with Neon (@neondatabase/serverless)',
 						language: 'typescript'
 					},
@@ -46041,9 +47384,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 						language: 'typescript'
 					},
 					{
-						code: "SELECT … FROM queue_jobs\nWHERE status = 'pending' AND run_at <= $now\nORDER BY run_at LIMIT $n\nFOR UPDATE SKIP LOCKED;        -- concurrent workers skip locked rows\n-- then UPDATE those ids → status='claimed'",
-						description: 'claimDue runs inside a transaction:',
-						heading: 'How claiming works',
+						code: 'ALTER TABLE queue_jobs ADD COLUMN IF NOT EXISTS claim_token text;',
+						description:
+							"The adapter now assigns claim_token with each claim and implements completeClaim / failClaim as conditional updates on job ID, token and status = 'claimed'. An expired, canceled or superseded attempt returns false without changing the current job. Updated queue workers use this capability automatically; requireClaimFencing: true refuses an incompatible store.",
+						heading: 'Atomic claim fencing',
 						language: 'sql'
 					}
 				],
@@ -46062,7 +47406,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					},
 					{
 						description:
-							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. Important: the queue's claimDue opens a transaction and selects with FOR UPDATE SKIP LOCKED. Neon's HTTP driver (drizzle-orm/neon-http) is single-statement and can't do row-level locks — use the WebSocket Pool driver here. Your app's other code can keep using the HTTP driver; they're independent.",
+							"createNeonJobStore mirrors createPostgresJobStore but uses Neon's WebSocket Pool. The factory accepts the Pool driver. Other parts of your application can independently use Neon's HTTP driver.",
 						details: [],
 						title: 'Usage with Neon (@neondatabase/serverless)'
 					},
@@ -46077,9 +47421,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 						title: 'Usage with any other Drizzle Postgres adapter'
 					},
 					{
-						description: 'claimDue runs inside a transaction:',
+						description:
+							'claimDue selects due IDs with FOR UPDATE SKIP LOCKED in a common table expression and updates them with RETURNING in the same statement. Concurrent workers skip rows held by other claims. Each row receives a fresh claim token. This avoids a separate rollback on a disconnected postgres.js session. No schema change is required.',
 						details: [
-							'This guarantees a job is handed to exactly one worker even with many workers polling. Crashed workers are recovered by reapStuck (lease expiry → back to pending).'
+							'A lost response can still mean the statement committed. Allow the worker poll loop to reconnect and reapStuck to recover expired leases. Fence completion and keep external effects idempotent. An application transaction around the store still owns its rollback and can encounter the postgres.js 3.4.9 late rollback failure after connection loss.'
 						],
 						title: 'How claiming works'
 					},
@@ -46098,10 +47443,50 @@ export const ecosystemProjects: EcosystemProject[] = [
 					}
 				],
 				sourcePath: 'postgres',
-				version: '0.1.9'
+				version: '0.2.1'
 			},
 			{
-				api: [],
+				api: [
+					{
+						entryPoint: '@absolutejs/queue-redis',
+						symbols: [
+							{
+								description:
+									'Minimal Redis command surface. Both ioredis and node-redis v4+ structurally satisfy this (their typed wrappers expose the same names + signatures). Reads/writes pass through as strings.',
+								kind: 'type',
+								name: 'RedisCommandClient',
+								signature:
+									"type RedisCommandClient = {\n    hset: (key: string, fields: Record<string, string>) => Promise<unknown>;\n    hgetall: (key: string) => Promise<Record<string, string> | null>;\n    hdel: (key: string, ...fields: string[]) => Promise<unknown>;\n    del: (...keys: string[]) => Promise<unknown>;\n    zadd: (key: string, score: number, member: string) => Promise<unknown>;\n    zrem: (key: string, ...members: string[]) => Promise<unknown>;\n    zrangebyscore: (key: string, min: number | string, max: number | string, offset?: number, count?: number) => Promise<string[]>;\n    zcard: (key: string) => Promise<number>;\n    sadd: (key: string, ...members: string[]) => Promise<unknown>;\n    srem: (key: string, ...members: string[]) => Promise<unknown>;\n    set: (key: string, value: string, mode?: 'NX') => Promise<string | null>;\n    get: (key: string) => Promise<string | null>;\n    scard: (key: string) => Promise<number>;\n    smembers: (key: string) => Promise<string[]>;\n    /**\n     * Execute a Lua script with the given KEYS and ARGV. Both ioredis\n     * (`eval(script, numkeys, ...keysAndArgs)`) and node-redis\n     * (`EVAL` via `sendCommand` or its scripting API) satisfy this\n     * via adapter wr"
+							},
+							{
+								description: '',
+								kind: 'type',
+								name: 'CreateRedisJobStoreOptions',
+								signature:
+									"type CreateRedisJobStoreOptions = {\n    /** The Redis client. See README for ioredis / node-redis wiring. */\n    client: RedisCommandClient;\n    /**\n     * Key prefix. Default `'absolutejs:queue:'`. Use a tenant- or\n     * env-scoped prefix to isolate multiple stores on the same Redis.\n     */\n    keyPrefix?: string;\n};"
+							},
+							{
+								description: '',
+								kind: 'value',
+								name: 'createRedisJobStore',
+								signature:
+									'const createRedisJobStore: <Jobs extends JobMap>(options: CreateRedisJobStoreOptions) => JobStore<Jobs>;'
+							}
+						]
+					},
+					{
+						entryPoint: '@absolutejs/queue-redis/manifest',
+						symbols: [
+							{
+								description: '',
+								kind: 'value',
+								name: 'manifest',
+								signature:
+									'const manifest: Omit<import("@absolutejs/manifest").PackageManifest<CreateRedisJobStoreOptions, never>, "contract" | "settings" | "tools"> & (({\n    contract: 1;\n    tools?: Record<string, import("@absolutejs/manifest").LegacyManifestTool<never>> | undefined;\n} | {\n    contract: 2;\n    tools?: Record<string, import("@absolutejs/manifest").AuthorizedManifestTool<never>> | undefined;\n}) & {\n    settings: import("@sinclair/typebox").TObject<{}>;\n});'
+							}
+						]
+					}
+				],
 				commands: [
 					{
 						command:
@@ -46228,7 +47613,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 					}
 				],
 				sourcePath: 'redis',
-				version: '0.0.4'
+				version: '0.0.6'
 			}
 		],
 		version: null

@@ -8,7 +8,7 @@ type CommandBlockProps = {
 };
 
 // A shell command with a copy button. `className` picks the frame: the
-// default is the article's own; the closing band passes `cpr-command`.
+// default is the article's own; the closing band passes `post-command`.
 export const CommandBlock = ({
 	className = 'vc-command',
 	command
