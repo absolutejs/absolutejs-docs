@@ -107,7 +107,7 @@ export const htmlIslandsPage = `<!doctype html>
         framework="vue"
         component="VueCounter"
         hydrate="visible"
-        props='{"initialCount":0,"label":"Deferred Vue island"}'
+        props='{"initialCount":0,"label":"Vue island"}'
       ></absolute-island>
     </main>
   </body>
@@ -133,46 +133,6 @@ export const islandsHtml = `<absolute-island
   hydrate="load"
   props='{"initialCount":0,"label":"React island"}'
 ></absolute-island>`;
-export const islandsHydrationModes = `<Island framework="react" component="Hero" hydrate="load" props={{ ... }} />
-<Island framework="vue" component="AnalyticsPanel" hydrate="idle" props={{ ... }} />
-<Island framework="svelte" component="PricingTable" hydrate="visible" props={{ ... }} />
-<Island framework="react" component="StaticBadge" hydrate="none" props={{ ... }} />`;
-export const islandsLoose = `import { Island } from '@absolutejs/absolute/react';
-
-export const DashboardPage = () => (
-  <main>
-    <Island
-      framework="vue"
-      component="VueCounter"
-      hydrate="visible"
-      props={{
-        initialCount: 0,
-        label: 'Loose deferred Vue island'
-      }}
-    />
-  </main>
-);`;
-export const islandsRegistry = `import { defineIslandRegistry } from '@absolutejs/absolute/islands';
-import { createTypedIsland as createTypedAngularIsland } from '@absolutejs/absolute/angular';
-import { createTypedIsland as createTypedReactIsland } from '@absolutejs/absolute/react';
-import { createTypedIsland as createTypedSvelteIsland } from '@absolutejs/absolute/svelte';
-import { createTypedIsland as createTypedVueIsland } from '@absolutejs/absolute/vue';
-import { AngularCounter } from '../angular/components/AngularCounter';
-import { ReactCounter } from '../react/components/ReactCounter';
-import SvelteCounter from '../svelte/components/SvelteCounter.svelte';
-import { VueCounter } from '../vue/components/VueCounter';
-
-export const islandRegistry = defineIslandRegistry({
-  angular: { AngularCounter },
-  react: { ReactCounter },
-  svelte: { SvelteCounter },
-  vue: { VueCounter }
-});
-
-export const TypedAngularIsland = createTypedAngularIsland(islandRegistry);
-export const TypedReactIsland = createTypedReactIsland(islandRegistry);
-export const TypedSvelteIsland = createTypedSvelteIsland(islandRegistry);
-export const TypedVueIsland = createTypedVueIsland(islandRegistry);`;
 export const islandsSharedStateNote = `AbsoluteJS uses zustand/vanilla under the hood.
 
 The model is store-first, not key-first:
@@ -211,42 +171,6 @@ export const islandsStoreUsage = `// Import the same island store module from an
   component="VueCounter"
   props={{ initialCount: 0, label: 'Vue island' }}
 />`;
-export const islandsTyped = `import { TypedReactIsland } from '../../islands/registry';
-
-export const DashboardPage = () => (
-  <main>
-    <TypedReactIsland
-      framework="react"
-      component="ReactCounter"
-      hydrate="load"
-      props={{
-        initialCount: 0,
-        label: 'React island'
-      }}
-    />
-  </main>
-);`;
-export const islandsTypeSafety = `// Loose Island accepts any framework/component string pair.
-<Island
-  framework="vue"
-  component="VueCounter"
-  props={{ initialCount: 0, label: 'Loose island' }}
-/>
-
-// Typed islands are driven by the registry.
-<TypedReactIsland
-  framework="react"
-  component="ReactCounter"
-  props={{ initialCount: 0, label: 'Typed island' }}
-/>
-
-// createTypedIsland(registry) narrows all three parts together:
-// framework -> component -> props
-//
-// These fail at compile time:
-// - wrong framework/component combinations
-// - missing required props
-// - extra props not accepted by the component`;
 export const reactIslandsStore = `import { useState } from 'react';
 import { useIslandStore } from '@absolutejs/absolute/react';
 import { counterIslandStore } from '../../islands/counterStore';
@@ -283,24 +207,21 @@ export const ReactCounter = ({
   );
 };`;
 export const reactIslandsTyped = `import { Island } from '@absolutejs/absolute/react';
-import { TypedReactIsland } from '../../islands/registry';
 
 export const IslandsPage = () => (
   <main>
-    <h2>Typed Islands</h2>
-    <TypedReactIsland
+    <Island
       framework="react"
       component="ReactCounter"
       hydrate="load"
       props={{ initialCount: 0, label: 'React island' }}
     />
 
-    <h2>Loose Island</h2>
     <Island
       framework="vue"
       component="VueCounter"
       hydrate="visible"
-      props={{ initialCount: 0, label: 'Loose deferred Vue island' }}
+      props={{ initialCount: 0, label: 'Vue island' }}
     />
   </main>
 );`;
@@ -319,7 +240,7 @@ export const svelteIslandsHost = `<script lang="ts">
     framework="vue"
     component="VueCounter"
     hydrate="visible"
-    props={{ initialCount: 0, label: 'Deferred Vue island' }}
+    props={{ initialCount: 0, label: 'Vue island' }}
   />
 </main>`;
 export const svelteIslandsStore = `<script lang="ts">
@@ -384,12 +305,11 @@ export const VueCounter = defineComponent({
 });`;
 export const vueIslandsTyped = `<script setup lang="ts">
 import { Island } from '@absolutejs/absolute/vue';
-import { TypedVueIsland } from '../../islands/registry';
 </script>
 
 <template>
   <main>
-    <TypedVueIsland
+    <Island
       framework="react"
       component="ReactCounter"
       :props="{ initialCount: 0, label: 'React island' }"
@@ -399,7 +319,7 @@ import { TypedVueIsland } from '../../islands/registry';
     <Island
       framework="vue"
       component="VueCounter"
-      :props="{ initialCount: 0, label: 'Loose deferred Vue island' }"
+      :props="{ initialCount: 0, label: 'Vue island' }"
       hydrate="visible"
     />
   </main>

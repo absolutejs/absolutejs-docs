@@ -1,6 +1,11 @@
 import { animated } from '@react-spring/web';
 import { DocsViewProps } from '../../../../types/springTypes';
 import { DocsNavigation } from '../DocsNavigation';
+import { GuideSections } from '../GuideView';
+import {
+	navigationConfigSection,
+	navigationSupportSections
+} from '../../../data/documentation/guides/pageSections';
 import {
 	navigationCartStore,
 	navigationEvents,
@@ -66,6 +71,7 @@ const tocItems: TocItem[] = [
 	{ href: '#prefetch', label: 'Prefetch' },
 	{ href: '#opt-out', label: 'Opting Out' },
 	{ href: '#options', label: 'Options and Events' },
+	{ href: '#persistent-islands', label: 'Persistent Islands' },
 	{ href: '#supported-pages', label: 'Supported Pages' }
 ];
 
@@ -99,10 +105,10 @@ export const CrossFrameworkNavigationView = ({
 						Cross-Framework Navigation
 					</h1>
 					<p style={paragraphLargeStyle}>
-						A link from a React page to a Svelte page, or back, can
-						navigate without a full page load. Call{' '}
-						<code>enableNavigation()</code> on both pages and use
-						plain links or the <code>Link</code> components.
+						Move between pages without a full page load, whatever
+						framework each one uses. Set{' '}
+						<code>navigation: true</code> and use plain links or the{' '}
+						<code>Link</code> components.
 					</p>
 				</animated.div>
 
@@ -134,29 +140,10 @@ export const CrossFrameworkNavigationView = ({
 					</p>
 				</section>
 
-				<section style={sectionStyle}>
-					<AnchorHeading
-						id="enable"
-						level="h2"
-						style={gradientHeadingStyle(themeSprings)}
-						themeSprings={themeSprings}
-					>
-						Enable Navigation
-					</AnchorHeading>
-					<p style={paragraphSpacedStyle}>
-						Import <code>enableNavigation</code> from{' '}
-						<code>@absolutejs/absolute/client/navigation</code> and
-						call it on every page that takes part, in a React{' '}
-						<code>useEffect</code> or a Svelte <code>onMount</code>.
-						The first call installs it for the tab. Later calls do
-						nothing, so every page can call it.
-					</p>
-					<p style={paragraphSpacedStyle}>
-						Don&apos;t call <code>disableNavigation()</code> when a
-						component unmounts. The page unmounts on every
-						navigation.
-					</p>
-				</section>
+				<GuideSections
+					sections={[navigationConfigSection]}
+					themeSprings={themeSprings}
+				/>
 
 				<section style={sectionStyle}>
 					<AnchorHeading
@@ -355,21 +342,10 @@ export const CrossFrameworkNavigationView = ({
 					</p>
 				</section>
 
-				<section style={sectionStyle}>
-					<AnchorHeading
-						id="supported-pages"
-						level="h2"
-						style={gradientHeadingStyle(themeSprings)}
-						themeSprings={themeSprings}
-					>
-						Supported Pages
-					</AnchorHeading>
-					<p style={paragraphSpacedStyle}>
-						Navigation without a reload works between React and
-						Svelte pages, in both directions. Leaving an HTML or
-						HTMX page is a normal page load.
-					</p>
-				</section>
+				<GuideSections
+					sections={navigationSupportSections}
+					themeSprings={themeSprings}
+				/>
 
 				<DocsNavigation
 					currentPageId={currentPageId}

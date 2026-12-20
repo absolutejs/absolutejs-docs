@@ -53,10 +53,8 @@ export const ReactIslandsView = ({
 						React Islands
 					</h1>
 					<p style={paragraphLargeStyle}>
-						React hosts can use the loose <code>Island</code>{' '}
-						primitive or a registry-bound{' '}
-						<code>createTypedIsland(registry)</code> wrapper. Both
-						lower to the same runtime.
+						Place an <code>Island</code> in any React page. It can
+						render a React, Svelte, Vue or Angular component.
 					</p>
 				</animated.div>
 
@@ -70,10 +68,10 @@ export const ReactIslandsView = ({
 						Authoring
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
-						Use a typed wrapper when you want framework, component,
-						and prop inference from the registry. Keep the built-in{' '}
-						<code>Island</code>
-						for dynamic or ad hoc cases.
+						Import <code>Island</code> from{' '}
+						<code>@absolutejs/absolute/react</code>. Its framework,
+						component and props are checked against your island
+						registry.
 					</p>
 					<PrismPlus
 						codeString={reactIslandsTyped}

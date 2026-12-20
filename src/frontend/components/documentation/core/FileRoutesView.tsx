@@ -1,6 +1,8 @@
 import { animated } from '@react-spring/web';
 import { DocsViewProps } from '../../../../types/springTypes';
 import { DocsNavigation } from '../DocsNavigation';
+import { GuideSections } from '../GuideView';
+import { fileRouteSections } from '../../../data/documentation/guides/pageSections';
 import {
 	fileRoutesConfig,
 	fileRoutesConfigOptions,
@@ -48,6 +50,9 @@ const tocItems: TocItem[] = [
 	{ href: '#overview', label: 'Overview' },
 	{ href: '#enable', label: 'Enable File Routes' },
 	{ href: '#routes-folder', label: 'The routes Folder' },
+	{ href: '#conventions', label: 'File Names' },
+	{ href: '#layouts', label: 'Layouts' },
+	{ href: '#rendering', label: 'How a Route Renders' },
 	{ href: '#react-route', label: 'React Route' },
 	{ href: '#svelte-route', label: 'Svelte Route' },
 	{ href: '#load-context', label: 'Load Context' },
@@ -84,7 +89,7 @@ export const FileRoutesView = ({
 					</h1>
 					<p style={paragraphLargeStyle}>
 						File routes turn files in a <code>routes/</code> folder
-						into GET routes for React and Svelte pages. A{' '}
+						into GET routes, for pages in every framework. A{' '}
 						<code>.server.ts</code> file next to a page loads its
 						props, and the types check that the two agree.
 					</p>
@@ -157,10 +162,9 @@ export const FileRoutesView = ({
 						Route files live in a <code>routes/</code> folder inside
 						each framework directory:{' '}
 						<code>&lt;reactDirectory&gt;/routes/</code> for{' '}
-						<code>.tsx</code> and <code>.jsx</code> files, and{' '}
-						<code>&lt;svelteDirectory&gt;/routes/</code> for{' '}
-						<code>.svelte</code> files. Your existing{' '}
-						<code>pages/</code> folders are unchanged.
+						<code>.tsx</code> and <code>.jsx</code> files, and the
+						same for Svelte, Vue, Angular, HTML and HTMX. Your
+						existing <code>pages/</code> folders are unchanged.
 					</p>
 					<PrismPlus
 						codeString={fileRoutesTree}
@@ -177,11 +181,15 @@ export const FileRoutesView = ({
 						<code>.spec</code>) are not routes.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						React and Svelte routes share one URL space. Two files
-						that claim the same path are reported when the routes
-						are scanned.
+						All frameworks share one URL space. Two files that claim
+						the same path are reported when the routes are scanned.
 					</p>
 				</section>
+
+				<GuideSections
+					sections={fileRouteSections}
+					themeSprings={themeSprings}
+				/>
 
 				<section style={sectionStyle}>
 					<AnchorHeading

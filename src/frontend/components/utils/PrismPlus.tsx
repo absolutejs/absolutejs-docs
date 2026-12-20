@@ -21,6 +21,7 @@ const languageColors: Record<string, string> = {
 	html: '#E34F26',
 	javascript: '#F7DF1E',
 	json: '#F59E0B',
+	mdx: '#FCB32C',
 	shellscript: '#10B981',
 	sql: '#E38C00',
 	svelte: '#FF3E00',
