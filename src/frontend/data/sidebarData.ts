@@ -759,6 +759,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'react-components', label: 'Components' },
 					{ id: 'react-hooks', label: 'Hooks' },
 					{ id: 'react-spa', label: 'SPA' },
+					{ id: 'react-data-router', label: 'Data Router' },
 					{ id: 'react-islands', label: 'Islands' },
 					{ id: 'react-ai', label: 'AI' }
 				]
@@ -848,6 +849,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 			{
 				label: 'Data & State',
 				pages: [
+					{ id: 'loading-data', label: 'Loading Page Data' },
 					{ id: 'data-fetching', label: 'Data Fetching' },
 					{ id: 'server-state', label: 'Server State' }
 				]

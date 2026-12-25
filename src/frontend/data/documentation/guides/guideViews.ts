@@ -8,11 +8,13 @@ import { healthAndShutdownGuide } from './healthAndShutdownGuide';
 import { islandSlotsGuide } from './islandSlotsGuide';
 import { islandsVsServerComponentsGuide } from './islandsVsServerComponentsGuide';
 import { livePagesGuide } from './livePagesGuide';
+import { loadingDataGuide } from './loadingDataGuide';
 import { logsAndTracingGuide } from './logsAndTracingGuide';
 import { mdxGuide } from './mdxGuide';
 import { nextjsMigrationGuide } from './nextjsMigrationGuide';
 import { pageBudgetsGuide } from './pageBudgetsGuide';
 import { partialPrerenderingGuide } from './partialPrerenderingGuide';
+import { reactDataRouterGuide } from './reactDataRouterGuide';
 import { serverOnlyContentGuide } from './serverOnlyContentGuide';
 import { thirdPartyScriptsGuide } from './thirdPartyScriptsGuide';
 import { typedLinksGuide } from './typedLinksGuide';
@@ -31,11 +33,13 @@ export const guideViews = defineGuideViews({
 		islandsVsServerComponentsGuide
 	),
 	'live-pages': createGuideView(livePagesGuide),
+	'loading-data': createGuideView(loadingDataGuide),
 	'logs-and-tracing': createGuideView(logsAndTracingGuide),
 	mdx: createGuideView(mdxGuide),
 	'nextjs-migration': createGuideView(nextjsMigrationGuide),
 	'page-budgets': createGuideView(pageBudgetsGuide),
 	'partial-prerendering': createGuideView(partialPrerenderingGuide),
+	'react-data-router': createGuideView(reactDataRouterGuide),
 	'server-only-content': createGuideView(serverOnlyContentGuide),
 	'third-party-scripts': createGuideView(thirdPartyScriptsGuide),
 	'typed-links': createGuideView(typedLinksGuide)

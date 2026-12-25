@@ -269,6 +269,16 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Security Headers and Content Security Policy'
 	],
 	[
+		'loading-data',
+		'Load page data once per request with defineLoader and loadAll, read headers and cookies anywhere, and refresh pages in place with invalidate().',
+		'Loading Page Data'
+	],
+	[
+		'react-data-router',
+		'Use react-router data mode in AbsoluteJS: route loaders run on the server before the page is sent, with redirects, error elements and no refetch on hydration.',
+		'React Data Router'
+	],
+	[
 		'logs-and-tracing',
 		'Log one line per request with a request id the client can quote, and trace page render times with any OpenTelemetry-compatible tracer.',
 		'Request Logs and Tracing'
