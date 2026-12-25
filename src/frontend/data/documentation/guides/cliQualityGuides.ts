@@ -292,3 +292,183 @@ export const i18nCliGuide: Guide = {
 	],
 	title: 'i18n Commands'
 };
+
+const harness = `import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { fetchPage, startProject } from '@absolutejs/absolute/testing';
+import type { RunningProject } from '@absolutejs/absolute/testing';
+
+let app: RunningProject;
+
+beforeAll(async () => {
+  app = await startProject({ mode: 'production' });
+});
+afterAll(() => app.kill());
+
+test('the home page renders', async () => {
+  const response = await fetchPage(\`\${app.baseUrl}/\`);
+  expect(response.status).toBe(200);
+});`;
+
+const fileEdit = `import { withFileMutation } from '@absolutejs/absolute/testing';
+
+await withFileMutation(
+  'src/frontend/pages/Home.tsx',
+  (source) => source.replace('Hello', 'Hi'),
+  async () => {
+    // assert on what the edit changed
+  }
+);`;
+
+export const testingHelpersGuide: Guide = {
+	id: 'testing',
+	intro: 'Start your app in a test, wait until it answers, edit files and put them back, and stop everything afterwards, with helpers that work under any test runner.',
+	sections: [
+		{
+			blocks: [
+				{ code: harness, language: 'typescript' },
+				"`startProject` runs `absolute dev`, or `absolute start` with `mode: 'production'`, on a free port and resolves once the server answers. `kill()` stops the server and everything it started, so a leaked server cannot hold a port and fail the next test.",
+				{
+					columns: ['Option', 'Default'],
+					rows: [
+						[{ code: 'mode' }, "`'development'`"],
+						[{ code: 'port' }, 'A free port'],
+						[{ code: 'projectRoot' }, '`process.cwd()`'],
+						[{ code: 'serverEntry' }, 'What the CLI finds'],
+						[{ code: 'env' }, 'Added to the server’s environment'],
+						[
+							{ code: 'https' },
+							'Off; on serves a generated certificate'
+						],
+						[{ code: 'readyAttempts' }, '120 tries, 500 ms apart']
+					]
+				},
+				'The running project has `baseUrl`, `port`, `outputLines` and `waitForOutput(pattern)`. The helpers import nothing from `bun:test` or Playwright, so they work under any runner.'
+			],
+			id: 'start-project',
+			title: 'Starting Your App'
+		},
+		{
+			blocks: [
+				{
+					terms: [
+						{
+							description:
+								'GET with `accept: text/html`, so your HTML error and not-found pages run.',
+							term: '`fetchPage(url)`'
+						},
+						{
+							description:
+								'Resolves once `url` answers, and throws naming the url instead of hanging.',
+							term: '`waitForServer(url)`'
+						},
+						{
+							description:
+								'A port the operating system says is free.',
+							term: '`getAvailablePort()`'
+						}
+					]
+				}
+			],
+			id: 'http',
+			title: 'Requests and Ports'
+		},
+		{
+			blocks: [
+				'Edit a file, run a check, and restore the file whether or not the check threw:',
+				{ code: fileEdit, language: 'typescript' },
+				{
+					columns: ['Helper', 'What it does'],
+					rows: [
+						[
+							{ code: 'mutateFile(path, transform)' },
+							'Rewrites the file atomically, so a watcher sees a rename'
+						],
+						[
+							{ code: 'mutateFileInPlace(path, transform)' },
+							'Writes over the same file, so a watcher sees a change, as most editors save'
+						],
+						[
+							{ code: 'createFile(path, content)' },
+							'Creates a file and records it for removal'
+						],
+						[
+							{ code: 'renameFile(from, to)' },
+							'Moves a file reversibly'
+						],
+						[
+							{ code: 'restoreFile(path)' },
+							'Undoes that file’s most recent recorded edit'
+						],
+						[
+							{ code: 'restoreAllFiles()' },
+							'Undoes every recorded edit, newest first. Call it in `afterEach`.'
+						]
+					]
+				},
+				{
+					links: [
+						{
+							href: '/documentation/test-and-proof',
+							label: 'Test and Proof',
+							text: 'running tests with absolute test'
+						}
+					]
+				}
+			],
+			id: 'files',
+			title: 'Editing Files Safely'
+		}
+	],
+	title: 'Testing Your App'
+};
+
+const prefixInstall = `bun add -d autoprefixer postcss`;
+
+const prefixBrowsers = `// absolute.config.ts
+export default defineConfig({
+  browsers: ['last 2 versions', 'not dead']
+});`;
+
+export const vendorPrefixesGuide: Guide = {
+	id: 'vendor-prefixes',
+	intro: 'Add vendor prefixes to every stylesheet the build compiles by installing autoprefixer, and choose the browsers they target.',
+	sections: [
+		{
+			blocks: [
+				{ code: prefixInstall, language: 'bash' },
+				'Nothing else is needed. Plain CSS, Sass, Less, Stylus, CSS modules and Angular, Svelte and Vue component styles all get prefixes, after your own PostCSS plugins. Without `autoprefixer` installed, CSS is emitted as written, and the build warns once when a stylesheet uses a property that needs a prefix.',
+				{ code: prefixBrowsers, language: 'typescript' },
+				'`browsers` is a browserslist query. Without it, your own browserslist config applies (`browserslist` in `package.json` or `.browserslistrc`), and `defaults` when there is none. Set `autoprefixer: false` to turn prefixing off while keeping the package installed.'
+			],
+			id: 'setup',
+			title: 'Setup'
+		},
+		{
+			blocks: [
+				{
+					terms: [
+						{
+							description:
+								'Prefixes you wrote yourself are kept, even ones autoprefixer would consider outdated.',
+							term: 'It only adds'
+						},
+						{
+							description:
+								'Bun’s CSS bundler already lowers nesting, `oklch()` and similar syntax, so `browsers` affects prefixes only.',
+							term: 'It does not lower syntax'
+						},
+						{
+							description:
+								'If your PostCSS plugins already include autoprefixer, the built-in one stands down.',
+							term: 'Your own setup wins'
+						}
+					]
+				},
+				'A warning that browserslist data is months old comes from browserslist itself. Refresh it with `npx update-browserslist-db@latest`, because which prefixes are added depends on that data.'
+			],
+			id: 'behaviour',
+			title: 'What It Does and Does Not Do'
+		}
+	],
+	title: 'Vendor Prefixes'
+};

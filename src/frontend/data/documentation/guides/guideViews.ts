@@ -9,7 +9,9 @@ import {
 	contentAndLinksGuide,
 	i18nCliGuide,
 	testAndProofGuide,
-	upgradeGuide
+	testingHelpersGuide,
+	upgradeGuide,
+	vendorPrefixesGuide
 } from './cliQualityGuides';
 import { compressionGuide } from './compressionGuide';
 import { deferredIslandsGuide } from './deferredIslandsGuide';
@@ -60,9 +62,11 @@ export const guideViews = defineGuideViews({
 	'server-client-boundary': createGuideView(serverClientBoundaryGuide),
 	'server-only-content': createGuideView(serverOnlyContentGuide),
 	'test-and-proof': createGuideView(testAndProofGuide),
+	testing: createGuideView(testingHelpersGuide),
 	'third-party-scripts': createGuideView(thirdPartyScriptsGuide),
 	'typed-env': createGuideView(typedEnvGuide),
 	'typed-links': createGuideView(typedLinksGuide),
 	upgrade: createGuideView(upgradeGuide),
+	'vendor-prefixes': createGuideView(vendorPrefixesGuide),
 	'vue-state-and-params': createGuideView(vueStateAndParamsGuide)
 });

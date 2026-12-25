@@ -141,6 +141,7 @@ export const cachingGuide: Guide = {
 				{ code: entries, language: 'typescript' },
 				'Update one page by its path when that is simpler than a tag. It also creates the page if it did not exist at build time, and removes it if the route no longer returns one.',
 				{ code: path, language: 'typescript' },
+				'`revalidateAll()` renders every pre-rendered page again and resolves to `{ revalidated, removed, failed }`, each a list of routes. A removed route had its file deleted; a failed one keeps its previous page.',
 				"If a render fails, the previous page stays. Use a dynamic slot for anything that reads the visitor's cookies or headers: the build warns you when a pre-rendered page does."
 			],
 			id: 'pages',

@@ -878,6 +878,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'typed-env', label: 'Typed Environment' },
 					{ id: 'bun-build-options', label: 'Bun Build Options' },
 					{ id: 'tailwind-css', label: 'Tailwind CSS' },
+					{ id: 'vendor-prefixes', label: 'Vendor Prefixes' },
 					{ id: 'head-meta-tags', label: 'Head & Meta Tags' },
 					{ id: 'image-optimization', label: 'Image Optimization' },
 					{ id: 'sitemap', label: 'Sitemap' },
@@ -911,6 +912,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 				label: 'Reference',
 				pages: [
 					{ id: 'page-handlers', label: 'Page Handlers' },
+					{ id: 'testing', label: 'Testing' },
 					{ id: 'types', label: 'Types' }
 				]
 			}

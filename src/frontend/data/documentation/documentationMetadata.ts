@@ -339,6 +339,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'absolute test and absolute proof'
 	],
 	[
+		'testing',
+		'Start your AbsoluteJS app inside a test, wait for it, edit and restore files, and stop everything afterwards with @absolutejs/absolute/testing.',
+		'Testing Your App'
+	],
+	[
 		'typed-env',
 		'Declare environment variables with a TypeBox schema, get a typed env object, fail at startup with a clear table, and check it in CI with absolute env.',
 		'Typed Environment Variables'
@@ -347,6 +352,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'upgrade',
 		'Upgrade AbsoluteJS with absolute upgrade: apply the mechanical migrations between versions and list the changes that need a person.',
 		'absolute upgrade: Upgrading AbsoluteJS'
+	],
+	[
+		'vendor-prefixes',
+		'Add vendor prefixes to every compiled stylesheet by installing autoprefixer, and choose target browsers with a browserslist query.',
+		'Vendor Prefixes and Browser Targets'
 	],
 	[
 		'vue-state-and-params',
