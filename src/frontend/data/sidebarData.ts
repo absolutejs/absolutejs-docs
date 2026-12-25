@@ -878,6 +878,18 @@ const baseSidebarCategories: SidebarCategory[] = [
 				]
 			},
 			{
+				label: 'Running in Production',
+				pages: [
+					{
+						id: 'health-and-shutdown',
+						label: 'Health & Shutdown'
+					},
+					{ id: 'behind-a-proxy', label: 'Proxies & Rate Limits' },
+					{ id: 'compression', label: 'Compression' },
+					{ id: 'logs-and-tracing', label: 'Logs & Tracing' }
+				]
+			},
+			{
 				label: 'Reference',
 				pages: [
 					{ id: 'page-handlers', label: 'Page Handlers' },

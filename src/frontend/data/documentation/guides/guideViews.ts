@@ -1,10 +1,14 @@
 import { createGuideView } from '../../../components/documentation/GuideView';
 import { assetImportsGuide } from './assetImportsGuide';
+import { behindAProxyGuide } from './behindAProxyGuide';
 import { cachingGuide } from './cachingGuide';
+import { compressionGuide } from './compressionGuide';
 import { deferredIslandsGuide } from './deferredIslandsGuide';
+import { healthAndShutdownGuide } from './healthAndShutdownGuide';
 import { islandSlotsGuide } from './islandSlotsGuide';
 import { islandsVsServerComponentsGuide } from './islandsVsServerComponentsGuide';
 import { livePagesGuide } from './livePagesGuide';
+import { logsAndTracingGuide } from './logsAndTracingGuide';
 import { mdxGuide } from './mdxGuide';
 import { nextjsMigrationGuide } from './nextjsMigrationGuide';
 import { pageBudgetsGuide } from './pageBudgetsGuide';
@@ -17,13 +21,17 @@ const defineGuideViews = <T>(views: T) => views;
 
 export const guideViews = defineGuideViews({
 	'asset-imports': createGuideView(assetImportsGuide),
+	'behind-a-proxy': createGuideView(behindAProxyGuide),
 	caching: createGuideView(cachingGuide),
+	compression: createGuideView(compressionGuide),
 	'deferred-islands': createGuideView(deferredIslandsGuide),
+	'health-and-shutdown': createGuideView(healthAndShutdownGuide),
 	'island-slots': createGuideView(islandSlotsGuide),
 	'islands-vs-server-components': createGuideView(
 		islandsVsServerComponentsGuide
 	),
 	'live-pages': createGuideView(livePagesGuide),
+	'logs-and-tracing': createGuideView(logsAndTracingGuide),
 	mdx: createGuideView(mdxGuide),
 	'nextjs-migration': createGuideView(nextjsMigrationGuide),
 	'page-budgets': createGuideView(pageBudgetsGuide),

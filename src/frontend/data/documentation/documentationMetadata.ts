@@ -149,6 +149,16 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Angular Change Detection: Zoneless and zone.js'
 	],
 	[
+		'behind-a-proxy',
+		'Run AbsoluteJS behind a load balancer, CDN or nginx: trust forwarded hosts with trustProxy and rate limit by the real client address.',
+		'Behind a Proxy and Rate Limiting'
+	],
+	[
+		'compression',
+		'Brotli and gzip for static files, pages and prerendered pages by default, with opt-in compression for streamed pages and your own routes.',
+		'Compression'
+	],
+	[
 		'cross-framework-navigation',
 		'Move between React, Svelte, Vue, Angular, HTML and HTMX pages without a full page load, keeping island stores and persistent islands.',
 		'Cross-Framework Navigation'
@@ -167,6 +177,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'form-actions',
 		'Turn any Elysia POST route into a form action with a form schema, and use it from any framework, with typed errors and values kept with JavaScript on or off.',
 		'Form Actions'
+	],
+	[
+		'health-and-shutdown',
+		'Liveness and readiness endpoints with your own checks, and graceful shutdown that finishes requests in flight before a deploy stops the server.',
+		'Health Checks and Graceful Shutdown'
 	],
 	[
 		'html-includes',
@@ -252,6 +267,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'security-headers',
 		'Add a strict nonce-based Content Security Policy and security headers with secureHeaders(), with the nonce on everything AbsoluteJS writes into a page.',
 		'Security Headers and Content Security Policy'
+	],
+	[
+		'logs-and-tracing',
+		'Log one line per request with a request id the client can quote, and trace page render times with any OpenTelemetry-compatible tracer.',
+		'Request Logs and Tracing'
 	],
 	[
 		'static-page-conventions',
