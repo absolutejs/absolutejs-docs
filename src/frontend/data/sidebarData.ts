@@ -684,6 +684,10 @@ const baseSidebarCategories: SidebarCategory[] = [
 						label: 'Error & Not-Found Pages'
 					},
 					{ id: 'security-headers', label: 'Security Headers' },
+					{
+						id: 'server-client-boundary',
+						label: 'Server & Client Boundary'
+					},
 					{ id: 'fonts', label: 'Fonts' },
 					{ id: 'typed-links', label: 'Typed Links' },
 					{ id: 'asset-imports', label: 'Images, Fonts & SVGs' },
@@ -866,6 +870,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 						id: 'environment-variables',
 						label: 'Environment Variables'
 					},
+					{ id: 'typed-env', label: 'Typed Environment' },
 					{ id: 'bun-build-options', label: 'Bun Build Options' },
 					{ id: 'tailwind-css', label: 'Tailwind CSS' },
 					{ id: 'head-meta-tags', label: 'Head & Meta Tags' },
@@ -879,6 +884,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 				label: 'Deployment',
 				pages: [
 					{ id: 'production-build', label: 'Production Build' },
+					{ id: 'build-performance', label: 'Build Performance' },
 					{ id: 'hosting', label: 'Hosting' },
 					{ id: 'isolate-apps', label: 'Isolate Apps' },
 					{ id: 'docker', label: 'Docker' }

@@ -159,6 +159,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Behind a Proxy and Rate Limiting'
 	],
 	[
+		'build-performance',
+		'Set how many bundler passes, compressors and compiler workers a production build uses, and trace its phases, cache and memory to a local journal.',
+		'Build Performance'
+	],
+	[
 		'compression',
 		'Brotli and gzip for static files, pages and prerendered pages by default, with opt-in compression for streamed pages and your own routes.',
 		'Compression'
@@ -289,6 +294,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Request Logs and Tracing'
 	],
 	[
+		'server-client-boundary',
+		'Build errors that keep server-only modules, process.env reads and secret props out of browser bundles, and say which file to fix.',
+		'Server and Client Boundary'
+	],
+	[
 		'static-page-conventions',
 		'Render error.html and not-found.html for HTML and HTMX pages, with a generic message in production and full details in dev and the server log.',
 		'Error and Not-Found Pages'
@@ -307,6 +317,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'vue-server-data',
 		'Load Vue page data on the server with useServerData and reuse it on hydration with no second fetch, or ship pages with no script at all.',
 		'Vue Server Data'
+	],
+	[
+		'typed-env',
+		'Declare environment variables with a TypeBox schema, get a typed env object, fail at startup with a clear table, and check it in CI with absolute env.',
+		'Typed Environment Variables'
 	],
 	[
 		'vue-state-and-params',
