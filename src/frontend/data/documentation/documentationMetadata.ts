@@ -149,6 +149,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Angular Change Detection: Zoneless and zone.js'
 	],
 	[
+		'angular-localize',
+		'Translate Angular i18n attributes and $localize per request from one build, with XLIFF, XMB, JSON or ARB files and an extract command.',
+		'Angular $localize'
+	],
+	[
 		'behind-a-proxy',
 		'Run AbsoluteJS behind a load balancer, CDN or nginx: trust forwarded hosts with trustProxy and rate limit by the real client address.',
 		'Behind a Proxy and Rate Limiting'
@@ -302,6 +307,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'vue-server-data',
 		'Load Vue page data on the server with useServerData and reuse it on hydration with no second fetch, or ship pages with no script at all.',
 		'Vue Server Data'
+	],
+	[
+		'vue-state-and-params',
+		'Carry Pinia or any store state from the server render into the browser with transferState, and read Vue Router params safely during navigation.',
+		'Vue State and Route Parameters'
 	],
 	[
 		'web-vitals',

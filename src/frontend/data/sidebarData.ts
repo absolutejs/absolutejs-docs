@@ -786,6 +786,10 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'vue-components', label: 'Components' },
 					{ id: 'vue-server-data', label: 'Server Data' },
 					{ id: 'vue-spa', label: 'SPA' },
+					{
+						id: 'vue-state-and-params',
+						label: 'State & Route Params'
+					},
 					{ id: 'vue-islands', label: 'Islands' },
 					{ id: 'vue-ai', label: 'AI' }
 				]
@@ -800,6 +804,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 						label: 'Change Detection'
 					},
 					{ id: 'angular-spa', label: 'SPA' },
+					{ id: 'angular-localize', label: '$localize' },
 					{ id: 'angular-islands', label: 'Islands' },
 					{ id: 'angular-ai', label: 'AI' }
 				]

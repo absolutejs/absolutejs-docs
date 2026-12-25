@@ -1,4 +1,5 @@
 import { createGuideView } from '../../../components/documentation/GuideView';
+import { angularLocalizeGuide } from './angularLocalizeGuide';
 import { assetImportsGuide } from './assetImportsGuide';
 import { behindAProxyGuide } from './behindAProxyGuide';
 import { cachingGuide } from './cachingGuide';
@@ -18,10 +19,12 @@ import { reactDataRouterGuide } from './reactDataRouterGuide';
 import { serverOnlyContentGuide } from './serverOnlyContentGuide';
 import { thirdPartyScriptsGuide } from './thirdPartyScriptsGuide';
 import { typedLinksGuide } from './typedLinksGuide';
+import { vueStateAndParamsGuide } from './vueStateAndParamsGuide';
 
 const defineGuideViews = <T>(views: T) => views;
 
 export const guideViews = defineGuideViews({
+	'angular-localize': createGuideView(angularLocalizeGuide),
 	'asset-imports': createGuideView(assetImportsGuide),
 	'behind-a-proxy': createGuideView(behindAProxyGuide),
 	caching: createGuideView(cachingGuide),
@@ -42,5 +45,6 @@ export const guideViews = defineGuideViews({
 	'react-data-router': createGuideView(reactDataRouterGuide),
 	'server-only-content': createGuideView(serverOnlyContentGuide),
 	'third-party-scripts': createGuideView(thirdPartyScriptsGuide),
-	'typed-links': createGuideView(typedLinksGuide)
+	'typed-links': createGuideView(typedLinksGuide),
+	'vue-state-and-params': createGuideView(vueStateAndParamsGuide)
 });
