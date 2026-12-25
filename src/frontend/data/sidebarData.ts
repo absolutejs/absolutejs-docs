@@ -684,6 +684,10 @@ const baseSidebarCategories: SidebarCategory[] = [
 						label: 'Error & Not-Found Pages'
 					},
 					{ id: 'security-headers', label: 'Security Headers' },
+					{
+						id: 'server-client-boundary',
+						label: 'Server & Client Boundary'
+					},
 					{ id: 'fonts', label: 'Fonts' },
 					{ id: 'typed-links', label: 'Typed Links' },
 					{ id: 'asset-imports', label: 'Images, Fonts & SVGs' },
@@ -729,6 +733,8 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'cli-reference', label: 'Command Reference' },
 					{ id: 'dev', label: 'Dev' },
 					{ id: 'start', label: 'Start' },
+					{ id: 'test-and-proof', label: 'Test & Proof' },
+					{ id: 'upgrade', label: 'Upgrade' },
 					{ id: 'compile', label: 'Compile' },
 					{ id: 'generate', label: 'Generate' },
 					{ id: 'frameworks', label: 'Add / Remove' },
@@ -736,6 +742,9 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'db', label: 'Database' },
 					{ id: 'ls', label: 'Build output' },
 					{ id: 'analyze', label: 'Analyze' },
+					{ id: 'bench', label: 'Bench' },
+					{ id: 'content-and-links', label: 'Content & Links' },
+					{ id: 'i18n-cli', label: 'i18n' },
 					{ id: 'routes', label: 'Routes' },
 					{ id: 'api', label: 'API' },
 					{ id: 'ps', label: 'Processes' },
@@ -759,6 +768,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'react-components', label: 'Components' },
 					{ id: 'react-hooks', label: 'Hooks' },
 					{ id: 'react-spa', label: 'SPA' },
+					{ id: 'react-data-router', label: 'Data Router' },
 					{ id: 'react-islands', label: 'Islands' },
 					{ id: 'react-ai', label: 'AI' }
 				]
@@ -785,6 +795,10 @@ const baseSidebarCategories: SidebarCategory[] = [
 					{ id: 'vue-components', label: 'Components' },
 					{ id: 'vue-server-data', label: 'Server Data' },
 					{ id: 'vue-spa', label: 'SPA' },
+					{
+						id: 'vue-state-and-params',
+						label: 'State & Route Params'
+					},
 					{ id: 'vue-islands', label: 'Islands' },
 					{ id: 'vue-ai', label: 'AI' }
 				]
@@ -799,6 +813,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 						label: 'Change Detection'
 					},
 					{ id: 'angular-spa', label: 'SPA' },
+					{ id: 'angular-localize', label: '$localize' },
 					{ id: 'angular-islands', label: 'Islands' },
 					{ id: 'angular-ai', label: 'AI' }
 				]
@@ -848,6 +863,7 @@ const baseSidebarCategories: SidebarCategory[] = [
 			{
 				label: 'Data & State',
 				pages: [
+					{ id: 'loading-data', label: 'Loading Page Data' },
 					{ id: 'data-fetching', label: 'Data Fetching' },
 					{ id: 'server-state', label: 'Server State' }
 				]
@@ -859,8 +875,10 @@ const baseSidebarCategories: SidebarCategory[] = [
 						id: 'environment-variables',
 						label: 'Environment Variables'
 					},
+					{ id: 'typed-env', label: 'Typed Environment' },
 					{ id: 'bun-build-options', label: 'Bun Build Options' },
 					{ id: 'tailwind-css', label: 'Tailwind CSS' },
+					{ id: 'vendor-prefixes', label: 'Vendor Prefixes' },
 					{ id: 'head-meta-tags', label: 'Head & Meta Tags' },
 					{ id: 'image-optimization', label: 'Image Optimization' },
 					{ id: 'sitemap', label: 'Sitemap' },
@@ -872,15 +890,29 @@ const baseSidebarCategories: SidebarCategory[] = [
 				label: 'Deployment',
 				pages: [
 					{ id: 'production-build', label: 'Production Build' },
+					{ id: 'build-performance', label: 'Build Performance' },
 					{ id: 'hosting', label: 'Hosting' },
 					{ id: 'isolate-apps', label: 'Isolate Apps' },
 					{ id: 'docker', label: 'Docker' }
 				]
 			},
 			{
+				label: 'Running in Production',
+				pages: [
+					{
+						id: 'health-and-shutdown',
+						label: 'Health & Shutdown'
+					},
+					{ id: 'behind-a-proxy', label: 'Proxies & Rate Limits' },
+					{ id: 'compression', label: 'Compression' },
+					{ id: 'logs-and-tracing', label: 'Logs & Tracing' }
+				]
+			},
+			{
 				label: 'Reference',
 				pages: [
 					{ id: 'page-handlers', label: 'Page Handlers' },
+					{ id: 'testing', label: 'Testing' },
 					{ id: 'types', label: 'Types' }
 				]
 			}

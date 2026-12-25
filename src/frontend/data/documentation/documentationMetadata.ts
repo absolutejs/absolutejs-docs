@@ -149,6 +149,36 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Angular Change Detection: Zoneless and zone.js'
 	],
 	[
+		'angular-localize',
+		'Translate Angular i18n attributes and $localize per request from one build, with XLIFF, XMB, JSON or ARB files and an extract command.',
+		'Angular $localize'
+	],
+	[
+		'behind-a-proxy',
+		'Run AbsoluteJS behind a load balancer, CDN or nginx: trust forwarded hosts with trustProxy and rate limit by the real client address.',
+		'Behind a Proxy and Rate Limiting'
+	],
+	[
+		'bench',
+		'Measure build time, bundle size and render throughput with absolute bench, and fail CI when a change is worse than the committed baseline.',
+		'absolute bench: Performance Baselines'
+	],
+	[
+		'build-performance',
+		'Set how many bundler passes, compressors and compiler workers a production build uses, and trace its phases, cache and memory to a local journal.',
+		'Build Performance'
+	],
+	[
+		'compression',
+		'Brotli and gzip for static files, pages and prerendered pages by default, with opt-in compression for streamed pages and your own routes.',
+		'Compression'
+	],
+	[
+		'content-and-links',
+		'Check what each page says to crawlers that run no JavaScript with absolute content, and find dead links in your source with absolute links.',
+		'Content and Link Checks'
+	],
+	[
 		'cross-framework-navigation',
 		'Move between React, Svelte, Vue, Angular, HTML and HTMX pages without a full page load, keeping island stores and persistent islands.',
 		'Cross-Framework Navigation'
@@ -167,6 +197,16 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'form-actions',
 		'Turn any Elysia POST route into a form action with a form schema, and use it from any framework, with typed errors and values kept with JavaScript on or off.',
 		'Form Actions'
+	],
+	[
+		'health-and-shutdown',
+		'Liveness and readiness endpoints with your own checks, and graceful shutdown that finishes requests in flight before a deploy stops the server.',
+		'Health Checks and Graceful Shutdown'
+	],
+	[
+		'i18n-cli',
+		'Check translation catalogs for missing keys and broken ICU messages, list unused keys, and add missing keys with absolute i18n check and extract.',
+		'i18n Commands: check and extract'
 	],
 	[
 		'html-includes',
@@ -254,6 +294,26 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Security Headers and Content Security Policy'
 	],
 	[
+		'loading-data',
+		'Load page data once per request with defineLoader and loadAll, read headers and cookies anywhere, and refresh pages in place with invalidate().',
+		'Loading Page Data'
+	],
+	[
+		'react-data-router',
+		'Use react-router data mode in AbsoluteJS: route loaders run on the server before the page is sent, with redirects, error elements and no refetch on hydration.',
+		'React Data Router'
+	],
+	[
+		'logs-and-tracing',
+		'Log one line per request with a request id the client can quote, and trace page render times with any OpenTelemetry-compatible tracer.',
+		'Request Logs and Tracing'
+	],
+	[
+		'server-client-boundary',
+		'Build errors that keep server-only modules, process.env reads and secret props out of browser bundles, and say which file to fix.',
+		'Server and Client Boundary'
+	],
+	[
 		'static-page-conventions',
 		'Render error.html and not-found.html for HTML and HTMX pages, with a generic message in production and full details in dev and the server log.',
 		'Error and Not-Found Pages'
@@ -272,6 +332,36 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'vue-server-data',
 		'Load Vue page data on the server with useServerData and reuse it on hydration with no second fetch, or ship pages with no script at all.',
 		'Vue Server Data'
+	],
+	[
+		'test-and-proof',
+		'Run bun test with Svelte, Vue and stylesheet imports handled, and sign a passing run with absolute proof so CI can verify it without rerunning it.',
+		'absolute test and absolute proof'
+	],
+	[
+		'testing',
+		'Start your AbsoluteJS app inside a test, wait for it, edit and restore files, and stop everything afterwards with @absolutejs/absolute/testing.',
+		'Testing Your App'
+	],
+	[
+		'typed-env',
+		'Declare environment variables with a TypeBox schema, get a typed env object, fail at startup with a clear table, and check it in CI with absolute env.',
+		'Typed Environment Variables'
+	],
+	[
+		'upgrade',
+		'Upgrade AbsoluteJS with absolute upgrade: apply the mechanical migrations between versions and list the changes that need a person.',
+		'absolute upgrade: Upgrading AbsoluteJS'
+	],
+	[
+		'vendor-prefixes',
+		'Add vendor prefixes to every compiled stylesheet by installing autoprefixer, and choose target browsers with a browserslist query.',
+		'Vendor Prefixes and Browser Targets'
+	],
+	[
+		'vue-state-and-params',
+		'Carry Pinia or any store state from the server render into the browser with transferState, and read Vue Router params safely during navigation.',
+		'Vue State and Route Parameters'
 	],
 	[
 		'web-vitals',
