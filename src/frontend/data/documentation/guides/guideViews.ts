@@ -4,6 +4,13 @@ import { assetImportsGuide } from './assetImportsGuide';
 import { behindAProxyGuide } from './behindAProxyGuide';
 import { buildPerformanceGuide } from './buildPerformanceGuide';
 import { cachingGuide } from './cachingGuide';
+import {
+	benchGuide,
+	contentAndLinksGuide,
+	i18nCliGuide,
+	testAndProofGuide,
+	upgradeGuide
+} from './cliQualityGuides';
 import { compressionGuide } from './compressionGuide';
 import { deferredIslandsGuide } from './deferredIslandsGuide';
 import { healthAndShutdownGuide } from './healthAndShutdownGuide';
@@ -30,11 +37,14 @@ export const guideViews = defineGuideViews({
 	'angular-localize': createGuideView(angularLocalizeGuide),
 	'asset-imports': createGuideView(assetImportsGuide),
 	'behind-a-proxy': createGuideView(behindAProxyGuide),
+	bench: createGuideView(benchGuide),
 	'build-performance': createGuideView(buildPerformanceGuide),
 	caching: createGuideView(cachingGuide),
 	compression: createGuideView(compressionGuide),
+	'content-and-links': createGuideView(contentAndLinksGuide),
 	'deferred-islands': createGuideView(deferredIslandsGuide),
 	'health-and-shutdown': createGuideView(healthAndShutdownGuide),
+	'i18n-cli': createGuideView(i18nCliGuide),
 	'island-slots': createGuideView(islandSlotsGuide),
 	'islands-vs-server-components': createGuideView(
 		islandsVsServerComponentsGuide
@@ -49,8 +59,10 @@ export const guideViews = defineGuideViews({
 	'react-data-router': createGuideView(reactDataRouterGuide),
 	'server-client-boundary': createGuideView(serverClientBoundaryGuide),
 	'server-only-content': createGuideView(serverOnlyContentGuide),
+	'test-and-proof': createGuideView(testAndProofGuide),
 	'third-party-scripts': createGuideView(thirdPartyScriptsGuide),
 	'typed-env': createGuideView(typedEnvGuide),
 	'typed-links': createGuideView(typedLinksGuide),
+	upgrade: createGuideView(upgradeGuide),
 	'vue-state-and-params': createGuideView(vueStateAndParamsGuide)
 });

@@ -19,8 +19,10 @@ import { DocsNavigation } from '../DocsNavigation';
 
 const commandRows: DocsTableCell[][] = [
 	[
-		{ code: 'absolute dev [entry] [--config path]' },
-		'Start the development server.'
+		{
+			code: 'absolute dev [entry] [--port n] [--host] [--eager] [--no-mobile] [--config path]'
+		},
+		'Start the development server. --host listens on the network, --eager builds every page at boot.'
 	],
 	[
 		{ code: 'absolute workspace dev [--no-tui] [--config path]' },
@@ -41,8 +43,22 @@ const commandRows: DocsTableCell[][] = [
 		'Start the production server, optionally from an existing build.'
 	],
 	[
+		{ code: 'absolute preview [entry] [--outdir dir] [--prebuilt]' },
+		'Build for production and serve it locally. The same as start.'
+	],
+	[
 		{
-			code: 'absolute compile [entry] [--outdir dir] [--outfile path] [--config path]'
+			code: 'absolute export [entry] [--to dir] [--flat] [--precompressed] [--json]'
+		},
+		'Build, prerender and assemble a directory for a static host.'
+	],
+	[
+		{ code: 'absolute test [--dom] [bun test arguments]' },
+		'Run bun test with Svelte, Vue and stylesheet imports handled.'
+	],
+	[
+		{
+			code: 'absolute compile [entry] [--outdir dir] [--outfile path] [--target platform] [--config path]'
 		},
 		'Compile a standalone executable.'
 	],
@@ -68,15 +84,21 @@ const commandRows: DocsTableCell[][] = [
 	],
 	[
 		{ code: 'absolute db <backup|restore|seed>' },
-		'Back up or restore PostgreSQL data, or run the project seed script.'
+		'Back up or restore PostgreSQL, CockroachDB, MySQL, MariaDB, SingleStore, SQLite, libSQL/Turso or SQL Server data as JSON, or run the seed script.'
 	],
 	[
 		{ code: 'absolute htmx [version]' },
 		'Report, install, or upgrade the self-hosted pinned HTMX copy.'
 	],
 	[
-		{ code: 'absolute analyze [--save] [--json]' },
-		'Inspect bundle size and compare it with a saved baseline.'
+		{
+			code: 'absolute analyze [--save] [--json] [--check] [--pages] [--modules] [--treemap file]'
+		},
+		'Inspect bundle sizes, compare with a saved baseline, enforce size budgets, and show what each page and bundle contains.'
+	],
+	[
+		{ code: 'absolute bench [--save] [--json] [--check]' },
+		'Measure build time, bundle size and render throughput against a committed baseline.'
 	],
 	[
 		{ code: 'absolute api [--open] [--json]' },
@@ -120,8 +142,26 @@ const commandRows: DocsTableCell[][] = [
 		{ code: 'absolute env [--check] [--json]' },
 		'Report environment variables read through getEnv and identify missing values.'
 	],
+	[
+		{ code: 'absolute links [--config path]' },
+		'Report literal links in your source that no route serves. Exits 1 on findings.'
+	],
+	[
+		{
+			code: 'absolute content [paths…] [--url origin] [--min-words n] [--strict] [--json]'
+		},
+		'Report what each page says to a crawler that runs no JavaScript. Exits 1 on findings.'
+	],
+	[
+		{ code: 'absolute i18n <check|extract> [default] [locale…]' },
+		'Check catalogs for missing or broken messages, or list and add the keys each locale lacks.'
+	],
 	[{ code: 'absolute eslint' }, 'Run the cached ESLint workflow.'],
 	[{ code: 'absolute prettier' }, 'Run the cached Prettier check.'],
+	[
+		{ code: 'absolute fmt [--check]' },
+		'Format with bun fmt, reading your Prettier config.'
+	],
 	[
 		{ code: 'absolute typecheck [--config path]' },
 		'Run the type checkers for all configured frameworks.'
@@ -129,6 +169,34 @@ const commandRows: DocsTableCell[][] = [
 	[
 		{ code: 'absolute lint-proof <run|verify> -- <command>' },
 		'Record or verify an exact-source local lint pass.'
+	],
+	[
+		{ code: 'absolute proof <run|verify> -- <command>' },
+		'Record or verify a signed pass of any command, such as a test suite, on this exact tree and Bun.'
+	],
+	[
+		{ code: 'absolute upgrade [--to version] [--dry-run]' },
+		'Apply the migrations between your installed version and a newer one, and list the ones a person has to make.'
+	],
+	[
+		{
+			code: 'absolute migrate [--replacements | --target next] [--apply]'
+		},
+		'Report what moving a project to AbsoluteJS involves, or convert a Next.js app.'
+	],
+	[
+		{
+			code: 'absolute mobile <init|sync|assets|inspect|ci|pair|remotes|doctor|test>'
+		},
+		'Manage the native iOS and Android apps.'
+	],
+	[
+		{ code: 'absolute scan' },
+		'Check source exposure, dependencies and registry images for vulnerabilities.'
+	],
+	[
+		{ code: 'absolute bun-patch [status|install|remove|reset]' },
+		'Install a Bun build with the React Fast Refresh fix.'
 	],
 	[
 		{ code: 'absolute mkcert' },

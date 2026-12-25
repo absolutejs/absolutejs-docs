@@ -159,6 +159,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Behind a Proxy and Rate Limiting'
 	],
 	[
+		'bench',
+		'Measure build time, bundle size and render throughput with absolute bench, and fail CI when a change is worse than the committed baseline.',
+		'absolute bench: Performance Baselines'
+	],
+	[
 		'build-performance',
 		'Set how many bundler passes, compressors and compiler workers a production build uses, and trace its phases, cache and memory to a local journal.',
 		'Build Performance'
@@ -167,6 +172,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'compression',
 		'Brotli and gzip for static files, pages and prerendered pages by default, with opt-in compression for streamed pages and your own routes.',
 		'Compression'
+	],
+	[
+		'content-and-links',
+		'Check what each page says to crawlers that run no JavaScript with absolute content, and find dead links in your source with absolute links.',
+		'Content and Link Checks'
 	],
 	[
 		'cross-framework-navigation',
@@ -192,6 +202,11 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'health-and-shutdown',
 		'Liveness and readiness endpoints with your own checks, and graceful shutdown that finishes requests in flight before a deploy stops the server.',
 		'Health Checks and Graceful Shutdown'
+	],
+	[
+		'i18n-cli',
+		'Check translation catalogs for missing keys and broken ICU messages, list unused keys, and add missing keys with absolute i18n check and extract.',
+		'i18n Commands: check and extract'
 	],
 	[
 		'html-includes',
@@ -319,9 +334,19 @@ const coreFeatureMetadata: [string, string, string][] = [
 		'Vue Server Data'
 	],
 	[
+		'test-and-proof',
+		'Run bun test with Svelte, Vue and stylesheet imports handled, and sign a passing run with absolute proof so CI can verify it without rerunning it.',
+		'absolute test and absolute proof'
+	],
+	[
 		'typed-env',
 		'Declare environment variables with a TypeBox schema, get a typed env object, fail at startup with a clear table, and check it in CI with absolute env.',
 		'Typed Environment Variables'
+	],
+	[
+		'upgrade',
+		'Upgrade AbsoluteJS with absolute upgrade: apply the mechanical migrations between versions and list the changes that need a person.',
+		'absolute upgrade: Upgrading AbsoluteJS'
 	],
 	[
 		'vue-state-and-params',
