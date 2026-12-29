@@ -8078,6 +8078,132 @@ export const ecosystemProjects: EcosystemProject[] = [
 	{
 		api: [
 			{
+				entryPoint: '@absolutejs/angular-check/manifest',
+				symbols: [
+					{
+						description: '',
+						kind: 'value',
+						name: 'manifest',
+						signature:
+							'const manifest: {\n  contract: 2;\n  identity: {\n    name: "@absolutejs/angular-check";\n    category: string;\n    tagline: string;\n    description: string;\n    docsUrl: string;\n  };\n  discovery: { intents: string[]; keywords: string[] };\n  integration: { mode: "code-first"; description: string };\n  settings: { type: "object"; properties: Record<string, never> };\n  wiring: [];\n  requires: { peers: { name: string; range: string }[] };\n};'
+					}
+				]
+			}
+		],
+		category: 'Dev Tools',
+		commands: [
+			{
+				command: 'bun test',
+				name: 'test'
+			},
+			{
+				command: 'bun check',
+				name: 'typecheck'
+			}
+		],
+		description:
+			"Type-check Angular projects on Bun's native TypeScript checker: ngc's output, faster on Angular 22.2 and newer.",
+		directory: 'angular-check',
+		kind: 'package',
+		name: 'Angular Check',
+		packageName: '@absolutejs/angular-check',
+		private: false,
+		publicExports: [
+			'@absolutejs/angular-check/*',
+			'@absolutejs/angular-check/manifest',
+			'@absolutejs/angular-check/manifest.json',
+			'@absolutejs/angular-check/diagnostics'
+		],
+		readmeDigest:
+			'b38f4368f0f9ef8624a0ae28df282a3ba94c2d42b9ee5f6eb034fde96493cc75',
+		readmeSamples: [
+			{
+				code: 'bunx @absolutejs/angular-check -p tsconfig.json',
+				description: '# angular-check',
+				heading: 'angular-check quick start',
+				language: 'sh'
+			}
+		],
+		readmeTopics: [
+			{
+				description:
+					"Type-check Angular projects with Bun's native TypeScript checker doing the type-checking. angular-check reports what ngc reports. On Angular 22.2 and newer it does so in about half the time or less; on older versions it is never different, and faster only for some projects.",
+				details: [
+					"It prints errors exactly as ngc prints them and exits as ngc exits, so it can replace ngc -p tsconfig.json --noEmit in a typecheck script. It needs Bun 1.4.4 or newer and a project with @angular/compiler-cli installed. It uses Node for one step when Node is installed (Angular's compiler needs much less memory there) and Bun when it isn't.",
+					'angular-check writes the check code it generates to .angular-check/ in the project, so add .angular-check/ to .gitignore, or put it in a folder you already ignore with --out-dir=.',
+					"A run that would read exactly what the last one read prints that run's result again and does nothing else, in well under a tenth of a second. What a run read is every file of the program, every file under the folders your tsconfig includes (templates and styles among them), the tsconfig and the configs it extends, and your lockfile and node_modules folders; a file counts as changed when its size or modification time has. --no-cache (or ANGULAR_CHECK_CACHE=0) always runs the check."
+				],
+				title: 'Overview'
+			},
+			{
+				description:
+					'ngc checks a project in one Node process. It builds the TypeScript program, analyses the components, generates the TypeScript that type-checks each template (a "type-check block", in a check file beside the component), and type-checks all of it. On a real project the type-checking is about two thirds of the time.',
+				details: [
+					'angular-check keeps everything but that:',
+					"The same compiler. Your project's own @angular/compiler-cli builds the program, analyses the",
+					'components and generates the check code, as it does for ngc. ngc keeps the check files in memory; here they are written to .angular-check/.',
+					"Bun's checker. bun check type-checks your project's files and the check files as one",
+					"program. rootDirs joins the two trees, so a check file's import … from './my.component' resolves to your component.",
+					"The same errors. The checker's errors are handed back to Angular's compiler as the program's",
+					'semantic diagnostics, and the compiler does the rest as it does for ngc: it maps an error in a check file back to its place in the template, drops the ones it always drops, adds its own (unknown elements and properties, missing pipes, the extended checks), and prints them.',
+					"Because the mapping, the filtering and the printing are Angular's own, the output is ngc's.",
+					"It never hides a failure. If the checker fails without naming an error, or a generated check file doesn't parse, angular-check exits with code 3 and says the project was not type-checked."
+				],
+				title: 'How it works'
+			},
+			{
+				description:
+					'@angular/compiler-cli 22.2 and newer: the fast path, for every project.',
+				details: [
+					"Older (tested on 21.2 and 22.0): the fast path, unless a component's check code has to go inside",
+					"the component's own file (a generic component whose type bound can't be named from another file). From 22.2 the compiler can copy that component's source into the check file. Before it, the compiler edits the file in memory, which a checker reading the disk can't see, so such a project is type-checked with its own TypeScript, as ngc does it: the same output, in about the same time.",
+					'ANGULAR_CHECK_EXPLAIN=1 says which path a project took and why.'
+				],
+				title: 'Which versions'
+			},
+			{
+				description:
+					'The checker is the one thing angular-check lets you swap, so bench/compare.sh runs a project four ways in a container with no network, and each pair isolates one part:',
+				details: [
+					'Run — Checker — Must equal — Proves',
+					"ngc — project's TypeScript — the oracle",
+					"angular-check — project's tsc — ngc — the Angular handling",
+					'angular-check — tsc 7.0.2 — what TypeScript 7 changes, measured',
+					"angular-check — bun check — the tsc 7 run — Bun's checker",
+					'Everything each run printed, and its exit code, is compared. bench/sweep.sh does that for every project in bench/corpus.txt three times: as it is, with errors planted in templates (bench/plant.ts: a missing property, an unknown element, an unknown property, a missing pipe, a missing handler, @if and @for on missing names, bindings, type errors on values the template makes), and with errors planted in component classes as well, which ngc reports before it checks any template.',
+					'Project — Angular — Path — Handling = ngc — bun check = tsc 7 — TypeScript 7 changes',
+					'PeerTube web client — 22.2 — fast — ✓ ✓ ✓ — ✓ ✓ ✓ — 0',
+					'ng-zorro-antd library — 22.2 — fast — ✓ ✓ ✓ — ✓ ✓ ✓ — 1',
+					'ionic-conference-app — 22.0 — fast — ✓ ✓ ✓ — ✓ ✓ ✓ — 0',
+					'angular-realworld-example-app — 21.2 — fast — ✓ ✓ ✓ — ✓ ✓ ✓ — 0',
+					"Bitwarden web vault — 21.2 — project's TypeScript — ✓ ✓ ✓ — ✓ ✓ ✓ — 0"
+				],
+				title: "How it's tested"
+			},
+			{
+				description:
+					"TypeScript 7's semantics. On the fast path the type-checking is TypeScript 7's (bun check).",
+				details: [
+					"Where that differs from your project's TypeScript, you see what TypeScript 7 reports. ngc checks no template once a class has an error, so one error only TypeScript 7 reports hides the template errors until it is fixed, as it would under ngc on TypeScript 7. Options whose default changed between TypeScript versions (strict and its family, types) are given the meaning your project's TypeScript gives them.",
+					"Internal APIs. Getting the check files out of Angular's compiler uses parts of it that Angular",
+					"doesn't promise to keep. angular-check tests for each one and leaves the project to ngc when one is missing, so a new Angular release can make it slower until it's supported, never wrong."
+				],
+				title: 'Known limits'
+			},
+			{
+				description:
+					"angular-check never reports a project as clean when it couldn't check it. It exits 0 with no errors and non-zero with type errors; 2 when the tsconfig isn't found; and 3 when the check couldn't run (for example @angular/compiler-cli isn't installed), printing \"NOT type-checked\" and why. When the compiler is one it can't drive, it runs ngc itself and passes on ngc's exit code. As a developer tool it records no runtime health.",
+				details: [],
+				title: 'Failures and exit codes'
+			}
+		],
+		repository: 'https://github.com/absolutejs/angular-check',
+		subpackages: [],
+		version: '0.1.4'
+	},
+	{
+		api: [
+			{
 				entryPoint: '@absolutejs/arazzo',
 				symbols: [
 					{
@@ -19994,7 +20120,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'interface',
 						name: 'PoolOptions',
 						signature:
-							"interface PoolOptions extends Budget {\n    /** Ceiling for binaryMiB overrides and default for direct Uint8Array inputs. */\n    binaryMiB?: number;\n    /** Maximum total binary input MiB held by active and queued jobs. Defaults to 64. */\n    bufferedMiB?: number;\n    /** Try anonymous Linux shared memory for bounded byte calls above 1 MiB. */\n    sharedMemory?: boolean;\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Hard limits shared by this pool's children. Requires Linux cgroup v2. */\n    processLimits?: ProcessLimits;\n    /** Collect bounded outcomes, timings and process worker samples. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per-process slots kept free of background work. Auto reserves one when possible. */\n    reserveForeground?: number | 'auto';\n    maxPending?: number;\n    idleMs?: number;\n    timeoutMs?: number;\n}"
+							"interface PoolOptions extends Budget {\n    /** Cap serialized structured replies before transport. Default 4 MiB, maximum 64 MiB. */\n    maxReplyBytes?: number;\n    /** Hide error text and stacks for sensitive tasks. */\n    sanitizeErrors?: boolean;\n    /** Ceiling for binaryMiB overrides and default for direct Uint8Array inputs. */\n    binaryMiB?: number;\n    /** Maximum total binary input MiB held by active and queued jobs. Defaults to 64. */\n    bufferedMiB?: number;\n    /** Try anonymous Linux shared memory for bounded byte calls above 1 MiB. */\n    sharedMemory?: boolean;\n    /** Run handlers in reusable Bun child processes. Defaults to worker threads. */\n    isolation?: 'thread' | 'process';\n    /** Hard limits shared by this pool's children. Requires Linux cgroup v2. */\n    processLimits?: ProcessLimits;\n    /** Static label for `@absolutejs/compute/health`. Default \"pool\". Never pass request data here. */\n    name?: string;\n    /** Collect bounded outcomes, timings and process worker samples. */\n    metrics?: boolean;\n    /** Best effort. Observers receive no inputs, outputs, module paths or errors. */\n    onTiming?: (timing: TaskTiming) => void | Promise<void>;\n    /** Per"
 					},
 					{
 						description: '',
@@ -20034,6 +20160,92 @@ export const ecosystemProjects: EcosystemProject[] = [
 				]
 			},
 			{
+				entryPoint: '@absolutejs/compute/health',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'clearComputeHealthLog',
+						signature: 'clearComputeHealthLog'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'recordComputeFailure',
+						signature: 'recordComputeFailure'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'recordComputeProblem',
+						signature: 'recordComputeProblem'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'recordComputeSuccess',
+						signature: 'recordComputeSuccess'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'COMPUTE_FAILURE',
+						signature: 'COMPUTE_FAILURE'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'computeFailure',
+						signature: 'computeFailure'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'computeFailureKind',
+						signature: 'computeFailureKind'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ComputeFailureKind',
+						signature: 'type ComputeFailureKind'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ComputeHealthEvent',
+						signature: 'type ComputeHealthEvent'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ComputeHealthSeries',
+						signature: 'type ComputeHealthSeries'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ComputeHealthCheckName',
+						signature:
+							"type ComputeHealthCheckName = 'compute_pools';"
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ComputeHealthOptions',
+						signature:
+							"type ComputeHealthOptions = {\n    /** Suggested status page heading, for checks you make public. */\n    group?: string;\n    /** The window failures are counted over. Default 15 min. */\n    windowMs?: number;\n    /** Failures in a row, with no success between, that fail a check. Default 3. */\n    failAfter?: number;\n    /** After the checks are created, how long a failing check passes (with\n     *  `observed.wouldBe`). Default 2 min. */\n    graceMs?: number;\n    /** Leave out checks for parts the app doesn't use. */\n    exclude?: readonly ComputeHealthCheckName[];\n    /** Per check: change its title, impact, audience, group or summary. */\n    describe?: Partial<Record<ComputeHealthCheckName, Partial<HealthDescription>>>;\n    /** Clock, for tests. */\n    now?: () => number;\n};"
+					},
+					{
+						description: '',
+						kind: 'value',
+						name: 'createComputeHealthChecks',
+						signature:
+							'const createComputeHealthChecks: (options?: ComputeHealthOptions) => HealthCheckDefinition[];'
+					}
+				]
+			},
+			{
 				entryPoint: '@absolutejs/compute/scheduler',
 				symbols: [
 					{
@@ -20063,7 +20275,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'function',
 						name: 'createScheduler',
 						signature:
-							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions, timing?: ScheduleTiming) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    capacityStats: () => {\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n        retiring: number;\n        backgroundLimit: number;\n        maxPending: number;\n        backgroundActive: number;\n        backgroundPending: number;\n        reservationBlocked: boolean;\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    processStats: () => {\n        readonly usage: {\n            ageSeconds: number;\n            rssBytes: number;\n            cpuSeconds: number;\n        } | undefined;\n        readonly sharedMemory?: {\n            sentBytes: number;\n            receivedBytes: number;\n        } | undefined;\n        readonly slot: number;\n        readonly starts: number;\n        readonly unexpectedExits: number;\n        readonly restarts: number;\n'
+							'function createScheduler<Q extends object, R extends {\n    id: number;\n}>(options: Settings): {\n    submit: (request: Q, opts?: RunOptions, timing?: ScheduleTiming) => Promise<Completion<R>>;\n    stats: () => {\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    diagnostics(): {\n        capacity: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n        retiring: number;\n        ready: number;\n        reservationBlocked: boolean;\n        backgroundPending: number;\n        backgroundLimit: number;\n        oldestActiveMs: number;\n        oldestPendingMs: number;\n    };\n    capacityStats: () => {\n        foregroundBusySeconds: number;\n        backgroundBusySeconds: number;\n        retiring: number;\n        backgroundLimit: number;\n        maxPending: number;\n        backgroundActive: number;\n        backgroundPending: number;\n        reservationBlocked: boolean;\n        limit: number;\n        workers: number;\n        active: number;\n        pending: number;\n        closed: boolean;\n    };\n    processStats: () => {\n        readonly usage: {\n         '
 					}
 				]
 			},
@@ -20097,6 +20309,18 @@ export const ecosystemProjects: EcosystemProject[] = [
 						name: 'capacity',
 						signature:
 							'function capacity(options: Budget, available?: {\n    cpu: number;\n    bytes: number;\n}): number;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/compute/manifest',
+				symbols: [
+					{
+						description: '',
+						kind: 'value',
+						name: 'manifest',
+						signature:
+							"const manifest: {\n\tcontract: 2;\n\tidentity: {\n\t\tname: '@absolutejs/compute';\n\t\tcategory: string;\n\t\ttagline: string;\n\t\tdescription: string;\n\t\tdocsUrl: string;\n\t};\n\tdiscovery: { intents: string[]; keywords: string[] };\n\tintegration: { mode: 'code-first'; description: string };\n\tsettings: { type: 'object'; properties: Record<string, never> };\n\twiring: [];\n};"
 					}
 				]
 			}
@@ -20146,11 +20370,14 @@ export const ecosystemProjects: EcosystemProject[] = [
 			'@absolutejs/compute/native',
 			'@absolutejs/compute',
 			'@absolutejs/compute/elysia',
+			'@absolutejs/compute/health',
 			'@absolutejs/compute/scheduler',
-			'@absolutejs/compute/budget'
+			'@absolutejs/compute/budget',
+			'@absolutejs/compute/manifest',
+			'@absolutejs/compute/manifest.json'
 		],
 		readmeDigest:
-			'929ab10ccc1fa00b07590c7f2d2f3b12c2359df50d9c2e4e0f9f550091f0ab95',
+			'd73e49b6eb64e77476b7860bf4df9ef1e2c4ad63952f7fafca196581bee63c81',
 		readmeSamples: [
 			{
 				code: "// total.ts\nimport { defineTask } from '@absolutejs/compute';\n\nexport default defineTask(import.meta.url, (values: Float64Array) => {\n    let total = 0;\n    for (const value of values) total += value;\n    return { total };\n});",
@@ -20312,11 +20539,36 @@ export const ecosystemProjects: EcosystemProject[] = [
 					"Use createScheduler from @absolutejs/compute/scheduler with a trusted worker entry URL and a fixed limit. Workers receive jobs with a numeric id and reply with the same id. A worker using waitForReady must first send {type: 'ready'}. A STARTUP error means a job was never dispatched. Callers choose the fallback policy. The scheduler handles affinity, idle retirement, cancellation, and timing. The @absolutejs/compute/budget entry exports resource detection and capacity calculation.",
 				details: [],
 				title: 'Build tools'
+			},
+			{
+				description:
+					'Save const report = pool.diagnostics({ stallMs: 30000 }) with await Bun.write("compute.json", JSON.stringify(report)) and run absolute-doctor --compute --evidence compute.json within one minute. The advisory age threshold defaults to the pool timeout and does not change per-task deadlines. A later successful task indicates progress after the last startup failure, exit or timeout. Overload and capacity refusal counts span the pool lifetime. Lazy pools can have no workers until first use.',
+				details: [
+					'Doctor 0.20 or later reads a local, operator-supplied snapshot. Capture it in the running process. It omits task names, payloads and error messages. Keep the file private.'
+				],
+				title: 'Runtime diagnostics'
+			},
+			{
+				description:
+					'Every pool bounds structured results before transport. The default is 4 MiB per reply. Set maxReplyBytes to a positive integer up to 64 MiB for a different ceiling. The size includes Bun serialization overhead. Test your largest results before upgrading. For large byte arrays use process mode with an explicit binaryMiB budget or stream bounded chunks. Those calls use their separate binary budget. Neither budget limits request objects, worker allocations before serialization or decoded object heap size.',
+				details: [
+					'Oversized structured results reject with a RangeError. A handler may have already performed a side effect. Reconcile before retrying. Error details over 8 KiB or the structured ceiling are replaced by a generic error. Use sanitizeErrors: true to suppress even small task errors.',
+					'On Linux, delegated pools now place each worker in a separate leaf under the same pool budget. On worker exit Compute uses cgroup.kill for remaining helpers and waits for the leaf to empty before reusing the slot. Enable that interface for workloads that start subprocesses. Always await close() and surface cleanup failures. Helpers can live between calls on a warm worker. Uncapped processes and threads have no descendant cleanup guarantee.'
+				],
+				title: 'Migrating to 0.13'
+			},
+			{
+				description:
+					'@absolutejs/compute/health has a check for @absolutejs/health. Nothing to wire: every pool records how its tasks end. Give each pool a static name so the check can tell them apart (default "pool").',
+				details: [
+					"compute_pools judges each pool by its name. Workers that can't start (STARTUP) fail at once. A worker dying mid-task (EXIT, a crash or a memory limit), a task running past timeoutMs (TIMEOUT), and a full pool refusing work (OVERLOADED, NO_CAPACITY) warn, and fail after 3 in a row or half of at least 5. A handler throwing is the app's code, not the pool, and a caller cancelling or the pool closing count as neither. Messages name pools and outcome kinds only: never an input, output or error text."
+				],
+				title: 'Health'
 			}
 		],
 		repository: 'https://github.com/absolutejs/compute',
 		subpackages: [],
-		version: '0.12.0'
+		version: '0.14.0'
 	},
 	{
 		api: [],
@@ -29031,7 +29283,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'type',
 						name: 'Check',
 						signature:
-							'type Check = {\n    proposal?: Proposal;\n    id: string;\n    package: string;\n    label: string;\n    detail: string;\n    status: "ok" | "warn" | "fail" | "skip";\n};'
+							'type Check = {\n    proposal?: Proposal;\n    source?: {\n        file: string;\n        line: number;\n        kind: "slot" | "factory";\n        api?: string;\n        slot?: string;\n        contract?: string;\n        from?: string;\n        factory?: string;\n    };\n    adapter?: {\n        contract: string;\n        required: boolean;\n        packages: string[];\n        builtIn: boolean;\n    };\n    id: string;\n    package: string;\n    label: string;\n    detail: string;\n    status: "ok" | "warn" | "fail" | "skip";\n};'
 					},
 					{
 						description: '',
@@ -29090,7 +29342,7 @@ export const ecosystemProjects: EcosystemProject[] = [
 						kind: 'type',
 						name: 'RunOptions',
 						signature:
-							'type RunOptions = Options & {\n    fix?: boolean;\n    dryRun?: boolean;\n    localOperations?: readonly Operation[];\n    metadataOnly?: boolean;\n    build?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
+							'type RunOptions = Options & {\n    /** Review production-sensitive calls. Defaults to NODE_ENV === "production". */\n    production?: boolean;\n    requireManagedSchedules?: boolean;\n    /** Explicit, local runtime report for a single selected package. */\n    evidence?: string;\n    fix?: boolean;\n    sandboxHost?: {\n        backend: "docker" | "gvisor";\n    } | {\n        backend: "microvm";\n        kernel: {\n            path: string;\n            sha256: string;\n        };\n    };\n    trackAliases?: boolean;\n    dryRun?: boolean;\n    localOperations?: readonly Operation[];\n    metadataOnly?: boolean;\n    build?: boolean;\n    all?: boolean;\n    timeoutMs?: number;\n    signal?: AbortSignal;\n};'
 					},
 					{
 						description: '',
@@ -29116,6 +29368,119 @@ export const ecosystemProjects: EcosystemProject[] = [
 						name: 'runDiagnostics',
 						signature:
 							'function runDiagnostics(options?: RunOptions): Promise<Report>;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/doctor/manifest',
+				symbols: [
+					{
+						description: '',
+						kind: 'value',
+						name: 'manifest',
+						signature:
+							'const manifest: {\n  contract: 2;\n  identity: {\n    name: "@absolutejs/doctor";\n    category: string;\n    tagline: string;\n    description: string;\n    docsUrl: string;\n  };\n  discovery: { intents: string[]; keywords: string[] };\n  integration: { mode: "code-first"; description: string };\n  settings: { type: "object"; properties: Record<string, never> };\n  wiring: [];\n};'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/doctor/workers',
+				symbols: [
+					{
+						description: '',
+						kind: 'value',
+						name: 'maxMembers',
+						signature: 'const maxMembers = 128;'
+					},
+					{
+						description:
+							'Assign the same one-based deployment slot at each capture.',
+						kind: 'function',
+						name: 'workerMember',
+						signature:
+							'function workerMember<T extends Snapshot>(slot: number, worker: {\n    diagnostics: () => T;\n}): {\n    slot: number;\n    identity: string;\n    report: T;\n};'
+					},
+					{
+						description:
+							"Use the deployment's desired size, independent of responders.",
+						kind: 'function',
+						name: 'workerFleet',
+						signature:
+							'function workerFleet(pkg: Package, expected: number, members: readonly ReturnType<typeof workerMember>[]): {\n    readonly package: Package;\n    readonly contract: 1;\n    readonly kind: "worker-fleet";\n    readonly observedAt: number;\n    readonly expected: number;\n    readonly members: readonly {\n        slot: number;\n        identity: string;\n        report: Snapshot;\n    }[];\n};'
+					},
+					{
+						description:
+							'One read per call. Keep the reader across manual retries which can reset attempts.',
+						kind: 'function',
+						name: 'trackJobRecovery',
+						signature:
+							'function trackJobRecovery<Id extends string>(store: {\n    get?: (id: Id) => Promise<Job | undefined>;\n}, id: Id): () => Promise<{\n    readonly package: "@absolutejs/queue";\n    readonly contract: 1;\n    readonly kind: "job-recovery";\n    readonly observedAt: number;\n    readonly state: Outcome;\n    readonly attempts: number;\n    readonly earlierFailure: boolean;\n}>;'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/doctor/source',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'absent',
+						signature: 'absent'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'unknown',
+						signature: 'unknown'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Reference',
+						signature:
+							'type Reference = {\n    asValue?: boolean;\n    from: string;\n    name: string;\n    /** File containing the package import during project scans. */\n    importFile?: string;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'Factory',
+						signature:
+							'type Factory = Reference | typeof absent | typeof unknown;'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'SourceMember',
+						signature:
+							'type SourceMember = {\n    globalInfinity?(key: string): boolean;\n    factoryArgument?(from: string, name: string, index: number, key?: string): ReturnType<typeof literal> | undefined;\n    returnedField?(method: string, key: string): ReturnType<typeof literal>;\n    items?(key: string): SourceMember[] | undefined;\n    entries?(key: string): SourceMember[] | undefined;\n    list?(key: string): ReturnType<typeof literal>[] | undefined;\n    name?: string;\n    literal: (key: string) => ReturnType<typeof literal>;\n    callback: (key: string) => boolean | typeof unknown | typeof absent;\n    object: (key: string) => boolean;\n};'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'ImportedCall',
+						signature:
+							'type ImportedCall = Reference & {\n    argumentOutput?(index: number, key: string): ReturnType<typeof literal>;\n    returnLiteral?(key: string): ReturnType<typeof literal>;\n    members?(key: string, mode: "list" | "registry" | "returned"): SourceMember[] | undefined;\n    method?: string;\n    receiverMembers?(key: string): SourceMember[] | undefined;\n    receiverCallback?(key: string): ReturnType<typeof callable>;\n    receiverLiteral?(key: string): ReturnType<typeof literal>;\n    globalFetch?(key: string): boolean;\n    reserialized?(key: string): boolean;\n    argumentFactoryLiteral?(index: number, key: string): ReturnType<typeof literal>;\n    factoryList?(index: number, from: string, name: string): SourceMember[] | undefined;\n    argumentArrayLength?(index: number): number | undefined;\n    argumentMembers?(index: number, key: string, mode: "list" | "registry"): SourceMember[] | undefined;\n    argumentField?(index: number, path: string): {\n        literal: ReturnType<typeof literal>;\n        callback: ReturnType<typeof callable>;\n        returned: ReturnType<typeof literal>;\n    };\n    argumentLiteral?(index: number, key?: string): ReturnType<typeof literal>;\n    argumentCallback?(ind'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'visitCalls',
+						signature:
+							'function visitCalls(file: string, code: string, onCall: (call: ImportedCall) => void, scan?: ScanOptions): void;'
+					},
+					{
+						description: '',
+						kind: 'type',
+						name: 'SourceLocation',
+						signature:
+							'type SourceLocation = {\n    file: string;\n    path: string;\n    line: number;\n    id: string;\n    label: string;\n};'
+					},
+					{
+						description: '',
+						kind: 'function',
+						name: 'scanCalls',
+						signature:
+							'function scanCalls(root: string, matches: (code: string) => boolean, visit: (call: ImportedCall, location: SourceLocation) => boolean | void, signal?: AbortSignal, options?: ScanOptions): {\n    skipped: number;\n    truncated: boolean;\n    configIssues: number;\n    presetWarning: string | undefined;\n};'
 					}
 				]
 			}
@@ -29151,9 +29516,16 @@ export const ecosystemProjects: EcosystemProject[] = [
 		name: 'Doctor',
 		packageName: '@absolutejs/doctor',
 		private: false,
-		publicExports: ['@absolutejs/doctor'],
+		publicExports: [
+			'@absolutejs/doctor',
+			'@absolutejs/doctor/manifest',
+			'@absolutejs/doctor/manifest.json',
+			'@absolutejs/doctor/workers',
+			'@absolutejs/doctor/source',
+			'@absolutejs/doctor/diagnostics'
+		],
 		readmeDigest:
-			'671bdfdcec60c486db632b22d57c36188c3522f55d74f07eaee854fc52b51b5f',
+			'd2b5812e871d3854aec0a477cd8f7b1a4e908c57361308899648c0ffdd28c2d8',
 		readmeSamples: [
 			{
 				code: 'bun add -d @absolutejs/doctor\nbun run absolute-doctor\nbun run absolute-doctor --list\nbun run absolute-doctor --queue --json\nbun run absolute-doctor --package @vendor/jobs',
@@ -29162,25 +29534,26 @@ export const ecosystemProjects: EcosystemProject[] = [
 				language: 'sh'
 			},
 			{
-				code: 'const proposal = {\n  id: "cache",\n  summary: "Create the local cache directory",\n  operation: { kind: "mkdir", path: "cache/jobs" },\n} as const;',
+				code: 'bun run absolute-doctor --queue --fix --dry-run\nbun run absolute-doctor --queue --fix',
 				description:
-					'With Doctor 0.4 or later, use bun run absolute-doctor --fix --dry-run to preview changes and bun run absolute-doctor --fix to apply them. Add a selector such as --queue to restrict both checks and changes. JSON includes a repairs array with planned, applied or skipped actions. Preview leaves failing checks visible and retains their exit code.',
-				heading: 'Local repairs',
-				language: 'typescript'
+					'With Doctor 0.10 or later, preview the app config changes for a specific package before applying them.',
+				heading: 'Repairing inherited aliases',
+				language: 'sh'
 			},
 			{
-				code: 'import type { DiagnosticsProvider } from "@absolutejs/doctor";\n\nexport default {\n  contract: 1,\n  check({ root, scope, signal }) {\n    if (signal.aborted) return [];\n    return [\n      {\n        id: "settings",\n        status: "ok",\n        label: "Settings",\n        detail: "Local settings checked in " + scope + " mode.",\n      },\n    ];\n  },\n} satisfies DiagnosticsProvider;',
+				code: 'const proposal = {\n  id: "cache",\n  summary: "Create the local cache directory",\n  operation: { kind: "mkdir", path: "cache/jobs" },\n} as const;',
 				description:
-					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
-				heading: 'Package providers',
+					'With Doctor 0.10 or later, preview the app config changes for a specific package before applying them.',
+				heading: 'Repairing inherited aliases 2',
 				language: 'typescript'
 			}
 		],
 		readmeTopics: [
 			{
 				description:
-					"Inspect a Bun project's installed direct dependencies using published AbsoluteJS manifests. Works without the framework, Elysia, Rust or a running application.",
+					'Diagnostic completeness and next steps · Package review status · Coverage and review procedure AI tool classification and recovery checks',
 				details: [
+					"Inspect a Bun project's installed direct dependencies using published AbsoluteJS manifests. Works without the framework, Elysia, Rust or a running application.",
 					"Run in the directory containing the project's package.json. The Queue example requires an installed @absolutejs/queue. Use the exact npm name after --package for any supported dependency. Only official @absolutejs/ names have short selectors. Repeated selections are combined. An unknown selection fails with exit code 2."
 				],
 				title: 'Overview'
@@ -29190,6 +29563,12 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'With Doctor 0.4 or later, use bun run absolute-doctor --fix --dry-run to preview changes and bun run absolute-doctor --fix to apply them. Add a selector such as --queue to restrict both checks and changes. JSON includes a repairs array with planned, applied or skipped actions. Preview leaves failing checks visible and retains their exit code.',
 				details: [
 					'Doctor adds blank required, unconditional keys to .env.example when absent from the environment. It preserves existing entries and never fills in a secret. The environment warning stays until you configure the actual key. The host also supports creating missing project directories. Links and conflicting paths are skipped. After writes, Doctor checks the results and reruns diagnostics. On error it attempts to undo only its own unchanged edits.',
+					'Repairing inherited aliases',
+					'With Doctor 0.10 or later, preview the app config changes for a specific package before applying them.',
+					'Use the same flags with absolute doctor from beta.526. A general --fix leaves aliases alone. For a selected package, Doctor traces the affected calls again and can add missing compilerOptions.paths or baseUrl to the consuming tsconfig.json or jsconfig.json. The preview shows each file and the proposed settings. Check the full table because a local paths table replaces inherited mappings. From Doctor 0.11 and AbsoluteJS beta.527, commit the generated tsconfig.json.doctor.json or jsconfig.json.doctor.json alongside the config. It records fingerprints of the settings Doctor copied.',
+					'After a preset upgrade, run bun run absolute-doctor --all or select the original package. Repeat the preview and repair above to update untouched mappings. Doctor preserves local edits and deletions. It flags conflicting changes and skips removals when scanned JS/TS files mention the alias prefix. From Doctor 0.12 and AbsoluteJS beta.528, the removal check also scans tests and follows constants, string concatenation and template literals in imports and common loaders. An unknown runtime prefix or incomplete scan blocks automatic removal. Review custom loaders and files outside the scan yourself.',
+					'For an existing copy, explicitly opt in with bun run absolute-doctor --queue --fix --track-aliases --dry-run. Remove --dry-run to create only the tracking file. Adoption requires a single root config. From Doctor 0.12, one matching alias is enough. With a partial match, Doctor tracks only the matching keys shown in the preview. It leaves the base URL, custom entries, missing keys and future additions alone. Full matches still follow the entire table.',
+					'Doctor keeps comments, existing options and fallback order. It skips unsafe or ambiguous edits, including linked configs, package-name remaps and catch-all keys. Automatic copying is limited to local targets with alias keys beginning with @/, / or #. A failed verification triggers rollback. The shared preset stays untouched. Test the import with Bun afterward. Doctor never starts your app to verify it.',
 					'Providers can return a warning or failure with a structured proposal. For compatibility, check context.repairOperations?.includes("mkdir") before adding the optional operation. The other supported form is { kind: "env-example", key: "MY_API_KEY" }.',
 					'The host never executes proposal text. Providers are still trusted code and can have side effects even during preview. The standalone CLI never installs dependencies. Framework dependency alignment requires absolute doctor --fix --install.'
 				],
@@ -29211,8 +29590,10 @@ export const ecosystemProjects: EcosystemProject[] = [
 			},
 			{
 				description:
-					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
+					'The coverage tracker counts packages that ship a ./diagnostics export separately from detailed offline reviews. A package can have dedicated checks implemented inside Doctor without shipping a provider.',
 				details: [
+					'By default a provider owns its package’s source checks. Starting in 0.146.0, set absolutejs.doctorHostChecks to the boolean true alongside absolutejs.doctorContract to retain shared host wiring and source checks. Older versions can run the provider but may omit host checks for that package. The Commerce provider guide covers five examples.',
+					'Doctor 0.2 automatically runs compatible diagnostics from installed direct dependencies, including third-party packages. Treat them as trusted project code. Use --list for discovery or --metadata-only to skip execution. The library function diagnose() remains metadata-only. Use await runDiagnostics() for executable checks.',
 					'Declare "absolutejs": { "doctorContract": 1 } in package.json and export "./diagnostics": "./dist/checks.js". A package can also publish its manifest. The default export must conform to the provider contract.',
 					'The host assigns package names and prefixes IDs. Return at most 100 findings and 64 KiB of JSON. IDs start with a lowercase letter and use lowercase letters, digits, dots, dashes and underscores. Keep labels within 128 characters and details within 1024. Optional proposal: { id, summary } is advisory. Never return secrets or terminal controls. Validated text is shown to users.',
 					'Checks run sequentially. The default scope is quick with a three-second deadline per package. A selector requests focused and --all requests detailed local checks across packages. Both have ten seconds per package. The default capability is local. With Doctor 0.3, a provider can also declare "doctorCapabilities": ["build"] next to doctorContract. For example, absolute-doctor --compute --build gives one selected provider the additional build capability, a two-minute deadline and temporary build storage. Use this only with trusted projects because builds may run dependency scripts. --all never grants build permission. Library callers can pass { packages: [\'@absolutejs/compute\'], build: true } to runDiagnostics. Without build permission, providers should read local evidence, skip inapplicable checks, honor cancellation and avoid writes, installs, network access and launching services. Use the supplied project root. The child runs in a temporary directory with a reduced environment and its own output streams discarded. This contains crashes. It is not an OS sandbox. A timeout or malformed response fails that package and remaining checks run.',
@@ -29231,11 +29612,298 @@ export const ecosystemProjects: EcosystemProject[] = [
 					'Run bun install --frozen-lockfile and bun run check:package. See LICENSE for the Business Source License 1.1 and additional use grant.',
 				details: [],
 				title: 'Development'
+			},
+			{
+				description:
+					'The Commerce review covers storefront stock, GS1 identifiers, browser and ZPL labels, and machine bridge jobs and telemetry.',
+				details: [],
+				title: 'Commerce in Doctor 0.145'
+			},
+			{
+				description:
+					'The package review covers billing inputs, blob byte limits, messaging evidence, consent choices and Compute pool and stream limits.',
+				details: [],
+				title: 'Billing, Blob, Compliance, Consent and Compute in Doctor 0.144'
+			},
+			{
+				description:
+					'The audit review covers managed and synthetic artifacts, GitHub workflow identity, event delivery, Postgres query limits and S3 upload recovery.',
+				details: [],
+				title: 'Audit and artifact checks in Doctor 0.143'
+			},
+			{
+				description:
+					'The protocol review covers A2A, Agent Reputation, Agents MCP, MCP, Policy and WebMCP, including how Doctor handles conflicting task tenants and tool permissions.',
+				details: [],
+				title: 'Agent protocols in Doctor 0.142'
+			},
+			{
+				description:
+					'See the extension review for 21 package audits, the PostgreSQL permission store correction and Gmail and Graph eligibility findings.',
+				details: [],
+				title: 'Agent Exchange extensions in Doctor 0.141'
+			},
+			{
+				description:
+					'The agent review covers Memory, Inbox, Discovery, Exchange, Trust and Conformance.',
+				details: [],
+				title: 'Agent diagnostics in Doctor 0.140'
+			},
+			{
+				description:
+					'See the Agents and AI review for the eight package versions, checked APIs and offline test boundaries.',
+				details: [],
+				title: 'Agents and AI in Doctor 0.139'
+			},
+			{
+				description:
+					'Run absolute-doctor --auth --production to review session storage, cookie settings, OAuth routes, OIDC stores and mobile clients. Use --auth-expo and --auth-twilio for the adapters. The Auth guide lists verified versions and the Twilio peer mismatch.',
+				details: [],
+				title: 'Auth in Doctor 0.138'
+			},
+			{
+				description:
+					'Run absolute-doctor --voice --production to check provider grants, render and transcription plans, model budgets and interruption settings. The Voice guide lists the 19 factory checks for 17 adapters and the limits of offline review.',
+				details: [],
+				title: 'Voice in Doctor 0.137'
+			},
+			{
+				description:
+					'The package tracker links the 61 integration audits and 204 additional offline contract reviews. Run absolute-doctor --auth-expo --eden --production to check mobile authentication, pagination and request deadlines.',
+				details: [],
+				title: 'Offline checks in Doctor 0.136'
+			},
+			{
+				description:
+					'Run absolute-doctor --chat-matrix --production to check the homeserver, room IDs and pagination cursors. The audit guide covers 39 library integrations and the installed Renown CLI. The completeness tracker links all 61 integration audits to their handlers, tests and offline scope.',
+				details: [],
+				title: 'Integration checks in Doctor 0.135'
+			},
+			{
+				description:
+					'Run absolute-doctor --calendar --commerce-wishes --production to review synchronization and payment inputs. See the 15 priority audits for service, analytics, UI and evidence checks.',
+				details: [],
+				title: 'Integration checks in Doctor 0.134'
+			},
+			{
+				description:
+					'Use absolute-doctor --browser-session --job-sources --production to check pool access and job board configuration. The audit guide covers package options, client calls and runtime limits.',
+				details: [],
+				title: 'Integration checks in Doctor 0.133'
+			},
+			{
+				description:
+					'Run absolute-doctor --browser-session --chat-matrix --production to check browser authorization and Matrix configuration. The integration guide covers supported selectors, diagnostics and runtime checks for 43 packages.',
+				details: [],
+				title: 'Integration checks in Doctor 0.132'
+			},
+			{
+				description:
+					'Run absolute-doctor --audit-postgres --audit-s3 --production to inspect sink configuration. The adapter review covers storage, meetings, workers, linked credentials and private readiness reports.',
+				details: [],
+				title: 'Adapter configuration in Doctor 0.131'
+			},
+			{
+				description:
+					'Use absolute-doctor --cli --demo to check visible deployment definitions and voiceover settings. The tooling guide also covers package prerequisites and local release history.',
+				details: [
+					'Run absolute-doctor --voice-tester --production to review scenario inputs without placing calls. Use runTwilioScenario with a WebSocket URL or runScenario with a prebuilt transport. See the Voice guide for the separate host and adapter checks.'
+				],
+				title: 'Tooling and Voice Tester'
+			},
+			{
+				description:
+					'Doctor matches each slot against the contracts implemented by validated direct dependencies, including when you focus on one host. JSON includes the slot contract, candidate packages, required flag and any advertised built-in option. These are available choices. Doctor cannot confirm runtime wiring from metadata. An unmatched required slot is a warning because application code can supply it.',
+				details: [
+					'Checks under adapter// cover declared peer ranges, environment keys and services. A package with several implementations also includes the zero-based implementation index. Adapter-only issues are advisory. A missing required host peer still fails. Doctor checks engines.bun against the running Bun version.',
+					'Use absolute-doctor --voice-deepgram --fix --dry-run --json to preview blank keys for a directly installed adapter. Only explicitly selected packages with one implementation can propose adapter key edits. A general fix leaves those keys alone. Conditional and optional keys are never added. No command installs an adapter, writes credentials or contacts a declared service.',
+					'See the diagnostic inventory for the package-by-package survey and the boundaries of local checks.'
+				],
+				title: 'Adapter checks in Doctor 0.5'
+			},
+			{
+				description:
+					'In AbsoluteJS beta.545 or later, run absolute doctor --framework-only --production after building to inspect frontend outputs without running package providers. The framework owns these checks. Standalone Doctor keeps its package scopes.',
+				details: [
+					'Run absolute-doctor --deploy --production to review deployment configuration and signed build evidence.',
+					'Run absolute-doctor --dispatch --production to check messaging, retry settings and notification readiness.',
+					'Run absolute-doctor --voice --json to inspect direct calls to Voice, or absolute-doctor --all to include all participating dependencies. The shared source scan runs on focused and all checks. Metadata-only runs never parse application code. Quick checks keep their existing provider behavior.',
+					"Doctor reads the host's server wiring recipes and matches imported calls to adapter factories by exact module and export. For example, with Voice and Voice Deepgram installed directly, this reports the source line and the voice/stt contract.",
+					'A source.kind of slot identifies a host call and its slot. An incompatible declared contract fails with a review proposal. A factory result identifies a call alone. It does not establish which service uses it. No source text, argument values or credentials are copied to the report. Doctor never rewrites the application based on these observations.',
+					'Doctor follows simple constants, object properties and arrays through relative JS and TS imports, including named, default and namespace imports and explicit re-exports. For example, move the settings into a separate file.',
+					'The report points to the host call in server.ts. Doctor checks the adapter installation from speech.ts. It only follows files included in the scan.',
+					'Doctor 0.9 uses the nearest tsconfig.json or jsconfig.json for each importing file. With the following config, import { speech } from "@/speech" can find src/speech.ts.',
+					'Exact keys take precedence, followed by the longest matching wildcard prefix. Targets are tried in order. A missing target allows a fallback. An ambiguous or excluded target stops resolution.',
+					'Shared TypeScript presets',
+					'Doctor follows local and installed JSON presets, including ordered arrays. For example, an app can inherit team defaults and set its own aliases.',
+					"The scan looks up each package from the config that references it. This includes hoisted dependencies and linked workspaces. It respects JSON exports, the package's tsconfig field and the default tsconfig.json. Relative parents of a package preset must stay inside that package. Doctor expands ${configDir} using each consuming project's config directory. Source files still have to be inside the scanned project."
+				],
+				title: 'Application wiring in Doctor 0.6'
+			},
+			{
+				description:
+					"Doctor 0.13 recognizes the following opt-in in a package's package.json. Use this for calls that take the manifest's configuration as their first argument. The example is from Auth 0.113.3.",
+				details: [
+					"Run bun run absolute-doctor --auth in an app. Named calls use the existing slot contracts, including optional slots omitted from the default recipe. With builtInFactories, a slot's exact # hints also identify root factories, including those that need application-owned database clients. Other packages' hints never grant a contract. When a required slot is absent, Doctor asks you to check the default. Literal booleans, numbers, integer constraints and inclusive numeric bounds are checked against top-level manifest settings. Other constraints still need application validation.",
+					'The optional environment map binds a field to a named helper from the package root. For a requirement with when: "providersConfiguration.google", Doctor checks the environment key only when the field uses the bound helper with a single object argument containing a visible google options object. Manual credentials, custom environment arguments and unresolved calls stay unverified. This reports key presence only. Conditional keys are never automatically written. Quick and metadata-only modes skip this analysis.',
+					'Use explicit bindings for shared manifest checks. Dedicated providers own their host analysis and can add deeper runtime-specific checks. Test a packed integration with bun tests/auth-consumer.mjs after building Doctor.'
+				],
+				title: 'Explicit application entry points'
+			},
+			{
+				description:
+					'With Blob 0.8, run absolute doctor --blob or bunx @absolutejs/doctor --blob. Doctor 0.14 recognizes direct store calls through named imports and aliases. For example, a local store with a blank root fails even if no upload has run.',
+				details: [
+					'For a manifest slot with configPath set to $self, declare the exported factory in package.json under absolutejs.',
+					'The path must be an export of this package. Strings must be nonblank. Clients reject missing or primitive values. Doctor cannot prove a dynamic client is usable. A matching manifest recipe supplies settings and SDK requirements. Calling the factory or one of its listed helpers on that subpath activates those optional package peers. Recipe credentials can depend on how a client was built. Declare a fallback such as "envFallback": { "UPLOADTHING_TOKEN": ["api", "token"] } to check that recipe key only when both overrides are absent. See the Blob review.'
+				],
+				title: 'Factories that return the store directly'
+			},
+			{
+				description:
+					'With Doctor 0.15, run absolute doctor --commerce or absolute doctor --commerce-barcodes. Standalone Bun projects can use bunx @absolutejs/doctor with the same selectors. See the Commerce review for compatible versions.',
+				details: [
+					'For an app-owned provider, the host can declare these package.json fields under absolutejs.doctorWiring.',
+					'Each standalone slot must declare configPath: "$self". The input map connects a required slot to the corresponding property in a specific function\'s first argument. Omit that map for independent factories.',
+					'An external adapter can use a self rule without a slot. Its export and factory must match one implementation in its own manifest. For example, Stripe supports a single webhook secret or a list during rotation.',
+					'Use optionalStrings for nonblank IDs and optionalCallbacks for transports. Doctor checks simple literals and direct references to declared environment keys. A factory call establishes construction. An input check separately establishes whether a known factory matches the requested contract.'
+				],
+				title: 'Standalone providers across packages'
+			},
+			{
+				description:
+					'Doctor 0.19 and AbsoluteJS beta.536 accept Sync 4.2 delivery evidence. Run a controlled write against a dedicated test collection, then run absolute doctor --sync --evidence delivery.json within one minute. Doctor checks independent database visibility, client receipts and cleanup. Only the explicitly invoked operator task writes data.',
+				details: [],
+				title: 'Checking delivery to subscribed clients'
+			},
+			{
+				description:
+					'Doctor 0.18 and AbsoluteJS beta.535 add local replica reports and checks for contact discovery and engagement sources.',
+				details: [
+					'Collect a Sync 4.1 snapshot on the connected engine. Doctor reads a recent operator-provided file without opening a transport. Discover and Engagement check wiring without contacting providers.'
+				],
+				title: 'Checking a running cluster and contact sources'
+			},
+			{
+				description:
+					'Use Doctor 0.17 or AbsoluteJS beta.533 with Sync 4.0.2 or later.',
+				details: [
+					'A process-local bus can connect engines inside one process. If you run multiple replicas, connect them to the same shared bus. Doctor checks the bus contract, client wiring and CRDT exports without opening a connection. It cannot count replicas or verify live delivery. See the Sync review for the checks and a deployment test.'
+				],
+				title: 'Checking Sync before scaling out'
+			},
+			{
+				description:
+					'Use Doctor 0.16 or AbsoluteJS beta.532 with a package selector or --all.',
+				details: [
+					'NODE_ENV=production enables the same review for source scans. In code, pass production: true or false to runDiagnostics to override it. Quick and metadata-only runs still skip application source. A production warning asks you to check whether the call can run in deployment. Memory stores can be intentional. Doctor leaves them unchanged.',
+					'A package can mark a self factory with "ephemeral": true. A persistent alternative can specify "clients": ["db"] and a migrationExport naming the schema or SQL helper on its own subpath. Reference a manifest implementation to reuse its peer checks. For an opted-in application API, "productionFlags": {"createAgentReputation": ["allowUnverified"]} warns on literal true. See the review and test cases.'
+				],
+				title: 'Reviewing persistence before deployment'
+			},
+			{
+				description:
+					'With Doctor 0.20 or AbsoluteJS beta.537, capture a snapshot in the process that owns the worker or pool.',
+				details: [
+					'Run each command within one minute. The equivalent framework command starts with absolute doctor. See worker checks for interpretation and limits.',
+					'Doctor 0.21 and AbsoluteJS beta.538 also accept fleet and job recovery reports through the same flags. Import workerMember, workerFleet and trackJobRecovery from @absolutejs/doctor/workers. See the capture examples to check an expected roster or a single persisted Queue retry.'
+				],
+				title: 'Worker health'
+			},
+			{
+				description:
+					'Run absolute-doctor --voice --production for Voice and adapter checks. Review a redacted production snapshot using --voice --evidence voice.json.',
+				details: [
+					'See MCP, A2A and WebMCP diagnostics for transport, authorization, capability and local conformance checks.',
+					'Use absolute-doctor --agency --execution --production to review action gates and adapter certification. Add --agent-trust, --agent-discovery and --agent-conformance for direct dependencies, or use --agent for Agent subpaths.',
+					'Run absolute-doctor --agent-exchange --production for Agent Exchange diagnostics. Select individual adapters or use --all --production. Review an offline provider snapshot or explicit sandbox result with --agent-exchange-provider-conformance --evidence exchange.json.',
+					'Run absolute-doctor --agent --production for agent stacks, runtime budgets, authorization and tools. Use --agent --evidence agent.json with Agent 0.39 readiness reports.',
+					'Run absolute-doctor --ai --production for AI provider checks. Use --ai --evidence ai.json to review model capacity, fallback readiness or a recorded stream.',
+					'Run absolute-doctor --wallet --production for store wiring. Select --billing, --commerce, --commerce-stripe, --commerce-square, --commerce-nmi or --wallet-stripe for checkout, webhook and reconciliation checks. Doctor 0.34 includes payment checks for atomic funding support, signed webhook receipts, available Stripe balance, automatic payout membership, recorded funding and prepaid operation receipts. These checks accept private, redacted reports through the existing --evidence flag.'
+				],
+				title: 'Payments'
+			},
+			{
+				description:
+					'Run absolute-doctor --observability --production to compare managed browser and server configuration. Use --beacon --replay --errors --diagnostics --telemetry --metrics for those direct packages, or --all --production for the full project. These checks do not transmit events. See the observability review.',
+				details: [
+					'Run absolute-doctor --commerce --evidence reconciliation.json to review a recent checkout audit. Doctor 0.35 supports NMI and Stripe settlement readers. Recovery requires a separate authorized application operation.',
+					'Doctor 0.43 checks subscription memberships, scoped migration and pending credit delivery.',
+					'Doctor 0.42 checks payment disputes, evidence processing, verified reviews and net loss inputs.',
+					'Doctor 0.41 checks returns and exchanges, claimed quantities, inspection decisions, upgrade verification and private audit evidence.',
+					'Doctor 0.40 checks loyalty and referral rewards, scoped points redemption and unresolved refund shortfalls.',
+					'Doctor 0.39 checks gift cards and store credit, redemption keys, held payments and redacted ledger evidence.',
+					'Doctor 0.38 checks discounts, stacked codes and paid orders awaiting discount review.',
+					'Doctor 0.37 checks inventory reservations for counted variants. Checkout evidence reports paid orders waiting for stock.',
+					'Run absolute-doctor --commerce --evidence fulfillment.json to review a recent fulfillment audit. Doctor 0.36 also checks CustomCat, Dubow, EasyPost and procurement recovery.',
+					'Managed PDF checks in 0.61',
+					'Doctor checks literal createOCRGateway configurations for tenant, page or whole-PDF mode, explicit limits, protected output callbacks, retention acceptance and multimodal pricing. It checks extraction grants and flags legacy local-trust omissions and retired OCR defaults in Documents and RAG. Dynamic values need host verification. Doctor does not open documents, test storage security or contact a model. Run the bounded PDF fixture on each Linux worker image before enabling paid work.',
+					'Transcription in 0.62'
+				],
+				title: 'Observability'
+			},
+			{
+				description:
+					"Install @absolutejs/agent-sandbox 0.4.0 directly. Run absolute-doctor --agent-sandbox --host --fix --dry-run as the supervisor to preview private state provisioning in /.absolutejs-sandbox. Use --fix to install the verified helper and load the signed offline Docker image. Repeat with --host alone for a live disposable identity check. Select --gvisor to require runsc or --kernel /absolute/path --sha256 DIGEST for Linux x64 KVM. Verify the digest independently. The explicit host action uses Doctor's pinned runtime. It skips project repairs and provider execution. Check custom roots and images using the Sandbox host API. Ordinary scans and generic repairs do not provision runtimes.",
+				details: [
+					'Use absolute-doctor --agent-memory --production for Memory 0.3 or absolute-doctor --agent --production for Agent 0.48. Review the migration guide before enabling writers. Source checks cannot establish whether an external index durably rejects delayed writes after erasure.',
+					'Doctor 0.72 checks Inbox 0.5 and Agent 0.49 delivery configuration. See the Agent review guide for offline migration requirements.'
+				],
+				title: 'Managed Linux Sandbox'
+			},
+			{
+				description:
+					"Run absolute-doctor --sync --production and absolute-doctor --rag --production from the consuming project. Remove polling startSeq, configure durable checkpoints and move file snapshot managers to offline migration or synthetic tests. Doctor checks literal factory wiring, protection callbacks, retry limits and receiver settings. Dynamic values require review. Verify live permission, evidence, atomic storage and receiver deduplication in the host's own recovery drills.",
+				details: [],
+				title: 'Sync 4.5 and RAG 0.40'
+			},
+			{
+				description:
+					'Run absolute-doctor --queue --sync --rag --production with the packages installed in your project. Queue 0.14.1 includes its own provider for wake schedulers and managed claims. Production review also warns on the Sync cron plugin and RAG local timers or enqueue-only schedules. Managed tasks need tenant, id and configuration, a verified lookup for Sync, and live job authorization for separate RAG workers. Exercise cancellation, lost replies and replica contention with real stores before cutover.',
+				details: [],
+				title: 'Schedule review in 0.89'
+			},
+			{
+				description:
+					'For critical work run absolute-doctor --queue --require-managed-schedules. The flag implies production review. It also works with --all. For the JS API pass requireManagedSchedules: true to runDiagnostics with Queue selected. Ordinary checks keep local scheduling warnings.',
+				details: [
+					"Strict review fails on local Queue wakes, synthetic stores, Sync timers, legacy RAG triggers and RAG's separate handoff. Put enqueue on the Queue scheduler and call scheduler.processJob from the consumer. Require a direct Queue dependency at 0.15 or newer and at least one visible managed scheduler. Use createPostgresScheduleStore, explicit agency with durable set to true, client, tenant, actor, executor and effects, a task and visible authorization and review functions. createSchedulePolicy can supply authorization.",
+					'This gate checks visible source wiring. It cannot validate runtime values, prove that an Agency journal survives restart or follow arbitrary wrappers. Custom stores and unresolved factories need independent review and do not satisfy the strict gate. Check receipts, policies and checkpoints separately.'
+				],
+				title: 'Strict scheduling in 0.90'
+			},
+			{
+				description:
+					'Use Queue 0.16 with a durable job journal and live authorization. Run absolute-doctor --queue --production to check visible factories. The Queue provider reports missing protection, removed runHandlerOnce calls, synthetic journals and explicit retry-safe modes. Dynamic settings need host review.',
+				details: [
+					'Capture worker.diagnostics() and store.recoveryReport(id) separately from trusted live instances. Pass each as a private local file to absolute-doctor --queue --evidence /absolute/path/to/report.json. The interruption counter is historical. A held, expired, pending, canceled or synthetic job cannot establish completion. A current protected job report must show a verified receipt. Inspect the provider independently before confirming or authorizing another attempt. Keep tenant identifiers and provider credentials out of reports.',
+					'Queue and Agency',
+					'For Queue 0.16.1 Agency jobs, collect a fresh store.recoveryReport(id) under an authorized host identity. This performs read-only verification against Agency and the receiver. Pass the JSON to absolute-doctor --queue --production --evidence . An unresolved attempt or mismatched receipt fails the check. A trusted host must supply the evidence. Doctor does not contact providers or approve retries.',
+					'Approved provider requests',
+					'With Queue 0.16.2 use a fresh managed queue recoveryReport(id) as local --evidence for --queue --production. This checks current provider agreement without sending request content to Doctor. Expiration and revocation block new dispatch. Unresolved attempts need review. A verified completion remains valid if separate read access confirms it. Reviewed erasure is historical and reports a warning. Never resubmit to recreate missing evidence.',
+					'For Deploy 0.39 use --deploy --production --evidence with a fresh private deployment-readiness report. Declared migrations need verified backup, restore, reconciliation, revision and both canary results. A report is diagnostic only. Deploy rechecks protected authority at activation.'
+				],
+				title: 'Protected Queue jobs in 0.91'
+			},
+			{
+				description:
+					'Run the installed CLI with --recovery --evidence report.json on a report from createRecoveryAuthority(...).inspect(target) or projectRecovery(...).inspect(target) within one minute. Missing, expired or invalid evidence fails. With --deploy --evidence readiness.json, unhealthy enrolled recovery warns for an explicit no-migration deployment and blocks a migration. Reports are host diagnostics. Always recheck signed receipts through the live authority for release decisions.',
+				details: [
+					'Recovery 0.3',
+					'Use --recovery --evidence report.json on a fresh managedProject inspection. Doctor validates contract 2 timestamps for the latest daily restore, retention scan, weekly exercise and offline key review. Obtain reports directly from a trusted controller. Doctor does not authenticate arbitrary JSON or contact the vault. Migrate legacy archives and establish a new baseline before rollout.',
+					'Private Recovery fleet checks',
+					'Pass the fresh JSON output of Recovery 0.4 operator_fleet.py inspect to Doctor with --recovery --evidence report.json. A recovery-fleet report must identify three distinct private workers with encrypted disks, isolated restore verification and recent independent challenge confirmation. Doctor validates the submitted report offline. Obtain it through your trusted operator channel. Keep the separate recovery-readiness evidence check for backup protection and migration admission.',
+					'Return to service',
+					'Use --recovery --evidence report.json with a fresh recovery-cutover report from the Recovery 0.5 controller. Doctor checks the reported scope, operation, revision, comparison, single writer and chronology. The duration measures time to verified write service and the snapshot interval measures backup age at incident. Obtain the report from an authenticated controller. Neither duration proves how many rows were lost. Continue to check recovery-readiness independently.',
+					'Provider source checks',
+					'From Doctor 0.147.0, a contract 1 provider can call context.reviewSource(targets, inspect) without bundling a parser or adding a runtime dependency. Each target specifies an exact import from, factory name and optional list of returned methods. The callback receives a static review and the absent and unknown sentinels. Check dynamic values separately. Use constant field names and messages so credentials stay out of reports. A provider can return a skip with upgrade guidance when the helper is absent. The host limits discovery to the selected package installation and passes production mode to the review. See provider tests.'
+				],
+				title: 'Recovery evidence'
 			}
 		],
 		repository: 'https://github.com/absolutejs/doctor',
 		subpackages: [],
-		version: '0.4.0'
+		version: '0.148.0'
 	},
 	{
 		api: [
@@ -70069,6 +70737,143 @@ export const ecosystemProjects: EcosystemProject[] = [
 		repository: 'https://github.com/absolutejs/voice-tester',
 		subpackages: [],
 		version: '0.0.4-beta.7'
+	},
+	{
+		api: [
+			{
+				entryPoint: '@absolutejs/vue-check/manifest',
+				symbols: [
+					{
+						description: '',
+						kind: 'value',
+						name: 'manifest',
+						signature:
+							'const manifest: {\n  contract: 2;\n  identity: {\n    name: "@absolutejs/vue-check";\n    category: string;\n    tagline: string;\n    description: string;\n    docsUrl: string;\n  };\n  discovery: { intents: string[]; keywords: string[] };\n  integration: { mode: "code-first"; description: string };\n  settings: { type: "object"; properties: Record<string, never> };\n  wiring: [];\n  requires: { peers: { name: string; range: string }[] };\n};'
+					}
+				]
+			}
+		],
+		category: 'Dev Tools',
+		commands: [
+			{
+				command: 'bun test',
+				name: 'test'
+			},
+			{
+				command: 'bun check',
+				name: 'typecheck'
+			}
+		],
+		description:
+			"Type-check Vue projects on Bun's native TypeScript checker: vue-tsc's output, at a fraction of the memory.",
+		directory: 'vue-check',
+		kind: 'package',
+		name: 'Vue Check',
+		packageName: '@absolutejs/vue-check',
+		private: false,
+		publicExports: [
+			'@absolutejs/vue-check/*',
+			'@absolutejs/vue-check/manifest',
+			'@absolutejs/vue-check/manifest.json',
+			'@absolutejs/vue-check/diagnostics'
+		],
+		readmeDigest:
+			'137d1cf848b0513fef1b0b24dda0b0345f709a603815a937a6aee3d1c5a65989',
+		readmeSamples: [
+			{
+				code: 'bunx @absolutejs/vue-check -p tsconfig.json',
+				description: '# vue-check',
+				heading: 'vue-check quick start',
+				language: 'sh'
+			}
+		],
+		readmeTopics: [
+			{
+				description:
+					"Type-check Vue projects on Bun's native TypeScript checker. vue-check reports what vue-tsc reports, and uses a fraction of the memory and time.",
+				details: [
+					'It accepts the same compiler flags as vue-tsc --noEmit (for example --skipLibCheck) and prints errors in the same format, so it can replace vue-tsc --noEmit in a typecheck script. It needs Bun 1.4.4 or newer (Node projects can add Bun as a dev dependency) and a project on vue-tsc 3.',
+					'vue-check writes the TypeScript it generates to .vue-check/ in the project, so add .vue-check/ to .gitignore, or put it in a folder you already ignore with --out-dir=.'
+				],
+				title: 'Overview'
+			},
+			{
+				description:
+					"vue-tsc doesn't type-check Vue itself. Vue's codegen (@vue/language-core) turns each .vue file into TypeScript, with a map back to the source, and tsc checks that TypeScript. The memory and time go to tsc, running in Node over the whole project.",
+				details: [
+					"vue-check keeps Vue's codegen and replaces the checker, in three steps that each run after the previous one has exited, so peak memory is the largest step, not their sum:",
+					"The same codegen. It runs the @vue/language-core your project's vue-tsc uses, set up the way",
+					'vue-tsc sets it up, and writes the generated TypeScript to .vue-check/. For a project on @vue/language-core 3.3.9 to 3.3.14, a native port of that exact codegen writes the same files, byte for byte, faster (docs/NATIVE.md); any other project, and any file the port declines, gets the JavaScript codegen as before.',
+					"The same program, on Bun's checker. bun check checks your project and the generated files as",
+					"one program, file for file the one vue-tsc builds: the same root files in the same order, with rootDirs and your path aliases joining the two trees, so import Foo from './Foo.vue' (or '@/components/Foo.vue') resolves to the generated code and .ts files see your components' real types.",
+					"The same errors. Each error is mapped back to its line and column in the .vue file by Volar's",
+					"own source map and diagnostic filter, as vue-tsc maps it, so you see what vue-tsc would show and nothing from Vue's internal scaffolding.",
+					"It never hides a failure. If generated code doesn't parse, a checker stops at the syntax error and checks nothing, so vue-check exits with an error that names the file instead of reporting a clean result."
+				],
+				title: 'How it works'
+			},
+			{
+				description:
+					'The same way Bun proved its checker against TypeScript: a differential, with the reference tools as oracles and no expected output stored. Every project is checked four ways, and each claim is an exact equality (every code, message, file, line and column):',
+				details: [
+					"The Vue handling. vue-check on your project's own TypeScript reports exactly what vue-tsc",
+					'reports.',
+					"Bun's checker. vue-check on bun check reports exactly what it reports on real tsc 7.0.2,",
+					'the version Bun tests against, for the same generated program.',
+					'TypeScript 7. bun check follows TypeScript 7. Its changes are whatever the same program gives',
+					"on your TypeScript and on tsc 7, by definition, and the end-to-end result must be vue-tsc's with exactly those changes.",
+					'Planted errors. bench/mutate.ts plants hundreds of known errors of 12 kinds across a copy of a',
+					'large app: script setup, template bindings and interpolations, v-if and v-for, event handlers, props on components, @vue-expect-error used and unused, plain .ts files, and component props typed from a .ts file. A clean project alone would only prove that both print nothing.',
+					'Unit tests cover the codegen normalization and the source-map serialization (bun test).'
+				],
+				title: "How it's tested"
+			},
+			{
+				description:
+					'Measured in an isolated container (no network, memory-capped). Memory is the peak RSS of the whole process tree, so every vue-check process is counted. Times are wall clock; the figures are medians.',
+				details: [
+					'The projects on @vue/language-core 3.3.9 to 3.3.14 have their code generated natively: all but element-plus (3.1.5), directus (3.1.8) and naive-ui-admin (whose Vue tooling resolves an older template compiler), which use their own JavaScript codegen.',
+					'<!-- RESULTS -->',
+					'Project — vue-tsc — vue-check — vue-check (1 thread) — Faster — Less memory',
+					'1panel — 29.21 s · 2747 MB — 3.87 s · 827 MB — 5.86 s · 836 MB — 7.5× — 3.3×',
+					'directus — 30.94 s · 2436 MB — 6.49 s · 724 MB — 9.34 s · 706 MB — 4.8× — 3.4×',
+					'dozzle — 7.03 s · 1394 MB — 1.62 s · 344 MB — 2.44 s · 295 MB — 4.3× — 4.1×',
+					'element-plus — 16.96 s · 1221 MB — 3.76 s · 367 MB — 4.48 s · 365 MB — 4.5× — 3.3×',
+					'gitea — 11.24 s · 1007 MB — 1.07 s · 309 MB — 1.33 s · 273 MB — 10.5× — 3.3×',
+					'halo-console-components — 2.8 s · 300 MB — 0.62 s · 219 MB — 0.65 s · 178 MB — 4.5× — 1.4×',
+					'misskey — 26.47 s · 2198 MB — 2.79 s · 558 MB — 4.34 s · 490 MB — 9.5× — 3.9×',
+					'naive-ui-admin — 10.12 s · 908 MB — 2.09 s · 302 MB — 2.55 s · 287 MB — 4.8× — 3.0×',
+					'reka-ui — 3.81 s · 634 MB — 1.1 s · 273 MB — 1.83 s · 231 MB — 3.5× — 2.3×'
+				],
+				title: 'Results'
+			},
+			{
+				description:
+					'TypeScript 7 semantics. vue-check checks your code the way TypeScript 7 does. Where TypeScript 7',
+				details: [
+					'differs from your TypeScript 5 or 6, it reports what tsc 7 reports; the benchmark verifies each case with real tsc 7.0.2.',
+					"Codegen normalization. Two patterns Vue's codegen produces, // inside a string in a component's",
+					'props copy and an event modifier with an empty handler (@click.stop=""), are normalized to valid TypeScript of the same length before checking, so every source-map offset stays exact (src/generate.ts). The first changes one result. In <Child href="https://example.com" :count="\'text\'" />, vue-tsc 3.3.14 reports no error for count, because its codegen turns the // in the URL into the start of a comment that hides the props after it. vue-check reports the error, as vue-tsc does when count comes before the URL.',
+					"checkJs with a JavaScript on vue-tsc 3.2. That version of Vue's codegen writes",
+					"TypeScript into a JavaScript component. Without checkJs, vue-check checks it the way vue-tsc does (it reports nothing in that file and uses its types). With checkJs (or // @ts-check), vue-tsc checks it as JavaScript, which vue-check can't reproduce, so it stops with exit code 3 and says so. vue-tsc 3.3 writes JSDoc instead and isn't affected.",
+					'Vue files in a linked workspace package. When a project reaches a Vue file of another package in',
+					'its workspace through the link in node_modules, vue-check checks it at its real path and vue-tsc at the path under node_modules. An error in that file is reported under the other path, and an import in it that resolves from only one of the two places is an error in one tool and not the other.',
+					"One conformance case. In _failed_#4569, which Vue's own suite marks as a known failure, a",
+					"declaration-emit error (TS4025) on Vue's internal export is reported on a different line: tsc-style output carries where an error starts but not its length, and this error's span is the one the mapping can't recover.",
+					'Workarounds for upstream bugs, and when to remove them, are tracked in UPSTREAM_ISSUES.md.'
+				],
+				title: 'Known differences'
+			},
+			{
+				description:
+					"vue-check never reports a project as clean when it couldn't check it. It exits 0 with no errors, 2 with type errors or when the tsconfig isn't found, and 3 when the check couldn't run (Vue codegen failed, a file it can't handle, or the checker stopped): those print \"the project was NOT type-checked\" and why. A cached result is replayed with its original exit code. As a developer tool it records no runtime health.",
+				details: [],
+				title: 'Failures and exit codes'
+			}
+		],
+		repository: 'https://github.com/absolutejs/vue-check',
+		subpackages: [],
+		version: '0.4.2'
 	},
 	{
 		api: [],

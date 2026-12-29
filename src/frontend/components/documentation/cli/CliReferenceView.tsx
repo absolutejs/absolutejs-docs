@@ -196,7 +196,7 @@ const commandRows: DocsTableCell[][] = [
 	],
 	[
 		{ code: 'absolute bun-patch [status|install|remove|reset]' },
-		'Install a Bun build with the React Fast Refresh fix.'
+		'Inspect or manage the patched Bun runtime for Fast Refresh, transpiler source maps, worker lockdown and file watching.'
 	],
 	[
 		{ code: 'absolute mkcert' },

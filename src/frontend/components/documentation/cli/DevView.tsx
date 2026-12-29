@@ -34,6 +34,7 @@ import { DevFeaturesList } from './DevFeaturesList';
 
 const tocItems: TocItem[] = [
 	{ href: '#usage', label: 'Usage' },
+	{ href: '#bun-compatibility', label: 'Bun 1.5 Compatibility' },
 	{ href: '#https-in-dev', label: 'HTTPS in Dev' },
 	{ href: '#chrome-devtools', label: 'Chrome DevTools' },
 	{ href: '#dev-config', label: 'Dev Config' },
@@ -142,6 +143,43 @@ export const DevView = ({
 						command={devOutput.command}
 						output={devOutput.output}
 					/>
+				</section>
+
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="bun-compatibility"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Bun 1.5 Compatibility
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						When a React edit reloads the page, check{' '}
+						<code>bun --revision</code> and{' '}
+						<code>absolute bun-patch status</code>. Stock Bun 1.5
+						lacks the per-file component registration that Fast
+						Refresh uses to preserve state. The CLI can select a
+						different Bun build from the one on your shell path.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						If the browser reports that React Refresh is in a
+						production bundle, check custom build plugins. On Bun
+						1.5, set <code>development: true</code> on the
+						development <code>Bun.build</code> call for both client
+						code and its shared dependencies. The JSX development
+						setting alone does not select the development runtime.
+						Keep Fast Refresh disabled in production.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						The AbsoluteJS Bun 1.5 release candidate carries four
+						patches. It registers React components for Fast Refresh,
+						maps Angular JIT stack traces back to TypeScript, and
+						supports worker lockdown. On POSIX systems it also keeps
+						file watching responsive when the system clock moves
+						backward. Check the installed version before relying on
+						these features.
+					</p>
 				</section>
 
 				<section style={sectionStyle}>

@@ -154,6 +154,7 @@ const compileOutputText = compileOutput.replace('$ absolute compile\n\n', '');
 
 const tocItems: TocItem[] = [
 	{ href: '#compiling', label: 'Compiling Your App' },
+	{ href: '#bun-compiler', label: 'Bun 1.5 and AOT' },
 	{ href: '#running', label: 'Running the Binary' },
 	{ href: '#whats-embedded', label: "What's Embedded" },
 	{ href: '#runtime-contract', label: 'Runtime Contract' },
@@ -239,9 +240,8 @@ export const CompileView = ({
 						Compile
 					</h1>
 					<p style={paragraphLargeStyle}>
-						Compile your entire app into a single standalone
-						executable: no runtime, no node_modules, no external
-						files needed.
+						Ship the server, Bun runtime and browser assets in one
+						executable for your deployment target.
 					</p>
 				</animated.div>
 
@@ -255,10 +255,10 @@ export const CompileView = ({
 						Compiling Your App
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
-						The <code>absolute compile</code> command builds your
-						assets, pre-renders all pages, and compiles everything
-						into a single binary using Bun's{' '}
-						<code>bun build --compile</code>:
+						Run <code>absolute compile</code> from the project root.
+						It builds client assets, prerenders eligible pages and
+						bundles the production server with Bun. Dynamic routes
+						still run on the server when requests arrive.
 					</p>
 					<PrismPlus
 						codeString={compileCommand}
@@ -274,6 +274,41 @@ export const CompileView = ({
 
 				<section style={sectionStyle}>
 					<AnchorHeading
+						id="bun-compiler"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Bun 1.5 and AOT
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						<code>absolute compile</code> uses Bun’s standalone
+						bundler. Its embedded runtime executes the server
+						JavaScript with just-in-time compilation (JIT).
+						Upgrading Bun alone keeps this behavior. Browser code
+						still runs in the browser, including hydration and
+						client navigation.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Bun 1.5 also provides <code>bun compile</code> for
+						ahead-of-time compilation (AOT). Full-site AOT in
+						AbsoluteJS is experimental. Running Bun directly on a
+						server entry skips the AbsoluteJS asset pipeline,
+						prerendering and native task packaging.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For standalone deployments, use the executable produced
+						by <code>absolute compile</code>. Bun’s{' '}
+						<code>--no-compile-runtime</code> option produces a
+						separate AOT program for a shared runtime. Keep that
+						program with the exact Bun build that created it and
+						roll both back together. This option belongs to{' '}
+						<code>bun compile</code>.
+					</p>
+				</section>
+
+				<section style={sectionStyle}>
+					<AnchorHeading
 						id="running"
 						level="h2"
 						style={gradientHeadingStyle(themeSprings)}
@@ -282,9 +317,11 @@ export const CompileView = ({
 						Running the Binary
 					</AnchorHeading>
 					<p style={paragraphSpacedStyle}>
-						The compiled binary is fully self-contained. Copy it to
-						any machine and run it: no Bun, no Node.js, no source
-						files, and no <code>node_modules</code> needed:
+						Copy the executable to a machine matching the target OS,
+						CPU architecture and system libraries. Supply runtime
+						configuration and credentials there. You can run it
+						without installing Bun, Node.js or{' '}
+						<code>node_modules</code>.
 					</p>
 					<PrismPlus
 						codeString={compileRun}
