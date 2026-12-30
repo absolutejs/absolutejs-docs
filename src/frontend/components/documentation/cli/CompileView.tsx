@@ -334,6 +334,23 @@ export const CompileView = ({
 						exits without switching to JIT.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						For mixed-framework pages, use direct imports in the
+						registry configured by <code>islands.registry</code>.
+						The compiled islands preview bundles the server
+						components for both JIT and AOT. Component modules load
+						at startup, so keep request-specific work inside
+						handlers. Test the copied executable without the source
+						directory and check each island after its host
+						rerenders.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Standalone executables can still depend on host
+						libraries. On Linux, inspect the executable and native
+						addons with <code>readelf -d</code> and test on the
+						target system. A matching Bun runtime does not guarantee
+						the required system libraries are installed.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						The preview keeps JIT as the default. Use{' '}
 						<code>--jit</code> for an explicit fallback. Choose one
 						mode per build and remove cross-compilation targets for
