@@ -302,18 +302,36 @@ export const CompileView = ({
 							absolute compile server.ts --aot --outfile ./site
 						</code>{' '}
 						builds two formats on the host platform. Run{' '}
-						<code>./site</code> on its own or run{' '}
-						<code>bun --aot-program-file ./site.aot</code> with the
-						exact Bun binary used for compilation. The server is
-						compiled ahead of time. Browser scripts still run on the
-						client.
+						<code>./site</code> on its own. For shared deployment on
+						Linux, ship <code>site.aot</code> and{' '}
+						<code>site.aot.json</code> together. Browser scripts
+						still run on the client.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						Keep <code>site.aot.json</code> with the pair. It
-						records the platform, architecture, Bun revision and
-						SHA-256 hashes of both outputs and the runtime. Verify
-						the hashes against a trusted copy before deploying. Roll
-						the shared program and runtime back together.
+						Record the SHA-256 of <code>site.aot.json</code> in a
+						trusted release record at build time. Supply that digest
+						independently of the downloaded files. The manifest
+						itself is unsigned. Keep releases and runtime binaries
+						read-only.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						On the verified launch preview, run{' '}
+						<code>
+							absolute run-aot --manifest ./site.aot.json --sha256
+							"$TRUSTED_MANIFEST_SHA256" --runtime
+							/opt/bun/1.5.0/bun
+						</code>
+						. The launcher checks the platform, architecture,
+						program and runtime hashes, Bun version, revision and
+						native module ABI. Rebuild earlier preview pairs for
+						manifest version 2. Running Bun directly bypasses
+						verification.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Health-check the new server before moving traffic. Keep
+						the previous program, manifest, trusted digest and exact
+						Bun binary together for rollback. A rejected launch
+						exits without switching to JIT.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						The preview keeps JIT as the default. Use{' '}
