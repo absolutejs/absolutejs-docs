@@ -308,6 +308,23 @@ export const CompileView = ({
 						still run on the client.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						On the experimental branch with Elysia 2.0.0-rc.13, add{' '}
+						<code>{'compile: { elysiaAot: true }'}</code> to your
+						AbsoluteJS config to precompile route handlers in both
+						AOT outputs. Export the Elysia app as{' '}
+						<code>server</code>, <code>app</code> or the default
+						export. JIT ignores this option.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Route capture imports your server in an extra process
+						with build credentials. Top-level code can perform real
+						writes. Skip startup jobs when{' '}
+						<code>process.env.ABSOLUTE_CAPTURE_ROUTES === '1'</code>
+						, keeping route and hook registration consistent.
+						Capture errors stop the build. Elysia can compile
+						changed routes at runtime when it detects a mismatch.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						For repeated builds of a trusted, self-contained
 						project, add{' '}
 						<code>--aot-reuse-key ../local-aot.pem</code> to the
