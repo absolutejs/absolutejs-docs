@@ -317,8 +317,11 @@ export const CompileView = ({
 						locally. The CLI regenerates assets and prerendered
 						pages, then skips both Bun compilations if the signed
 						inputs and outputs still match. Otherwise it rebuilds
-						the pair. Never ship the key or use this local receipt
-						for release verification.
+						the pair. Changing rendered HTML or a native library
+						triggers a rebuild. With <code>static.revalidate</code>,
+						fresh page timestamps normally prevent reuse. Never ship
+						the key or use this local receipt for release
+						verification.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						Record the SHA-256 of <code>site.aot.json</code> in a
