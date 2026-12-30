@@ -297,13 +297,31 @@ export const CompileView = ({
 						prerendering and native task packaging.
 					</p>
 					<p style={paragraphSpacedStyle}>
-						For standalone deployments, use the executable produced
-						by <code>absolute compile</code>. Bun’s{' '}
-						<code>--no-compile-runtime</code> option produces a
-						separate AOT program for a shared runtime. Keep that
-						program with the exact Bun build that created it and
-						roll both back together. This option belongs to{' '}
-						<code>bun compile</code>.
+						On the experimental AbsoluteJS branch,{' '}
+						<code>
+							absolute compile server.ts --aot --outfile ./site
+						</code>{' '}
+						builds two formats on the host platform. Run{' '}
+						<code>./site</code> on its own or run{' '}
+						<code>bun --aot-program-file ./site.aot</code> with the
+						exact Bun binary used for compilation. The server is
+						compiled ahead of time. Browser scripts still run on the
+						client.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Keep <code>site.aot.json</code> with the pair. It
+						records the platform, architecture, Bun revision and
+						SHA-256 hashes of both outputs and the runtime. Verify
+						the hashes against a trusted copy before deploying. Roll
+						the shared program and runtime back together.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						The preview keeps JIT as the default. Use{' '}
+						<code>--jit</code> for an explicit fallback. Choose one
+						mode per build and remove cross-compilation targets for
+						AOT. Test dynamic routes, native tasks and hydration
+						before adopting the preview. Released versions may lack
+						these flags.
 					</p>
 				</section>
 

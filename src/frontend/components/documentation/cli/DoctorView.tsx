@@ -83,6 +83,26 @@ export const DoctorView = ({
 						showLineNumbers={false}
 						themeSprings={themeSprings}
 					/>
+					<p style={paragraphSpacedStyle}>
+						The Doctor preview adds an opt-in compiler report. In a
+						trusted project with Bun 1.5, run{' '}
+						<code>
+							absolute-doctor --compiler --entry src/server.ts
+						</code>{' '}
+						to inspect compiler diagnostics. Ordinary Doctor checks
+						skip compilation.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						For offline review, save Bun’s{' '}
+						<code>--explain=json</code> output and run{' '}
+						<code>
+							absolute-doctor --compiler --evidence after.ndjson
+							--baseline before.ndjson --json
+						</code>
+						. Omit <code>--baseline</code> for one report. Keep raw
+						diagnostics private because they may include local paths
+						and source details.
+					</p>
 				</section>
 
 				<section style={sectionStyle}>
