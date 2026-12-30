@@ -179,9 +179,9 @@ const RuntimeContractList = () => (
 		</li>
 		<li style={listItemStyle}>
 			<strong style={strongStyle}>Environment vars</strong> come from the
-			process running the executable. Code that reads env at module load
-			runs when the executable starts; code that reads env inside a
-			handler runs per request.
+			process running the executable. The server module loads on the first
+			request that needs runtime fallback. Code inside a handler reads the
+			environment on each request.
 		</li>
 		<li style={listItemStyle}>
 			<strong style={strongStyle}>Concurrent builds</strong> or compiles
@@ -306,6 +306,30 @@ export const CompileView = ({
 						Linux, ship <code>site.aot</code> and{' '}
 						<code>site.aot.json</code> together. Browser scripts
 						still run on the client.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						The experimental launcher sets{' '}
+						<code>ABSOLUTE_LAUNCH_DIR</code> to the directory where
+						the process started. Use that value to resolve relative
+						settings paths. The server runs from the extracted
+						runtime directory. Check <code>/__absolute/ready</code>{' '}
+						before sending traffic. If initialization throws,
+						runtime requests return 503 while embedded assets can
+						still load. Check the server log, correct the settings
+						and restart.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use literal imports such as{' '}
+						<code>await import('./adapter')</code> to bundle lazy
+						modules. Both AOT formats block external code by
+						default. If you install trusted plugins after
+						compilation, set{' '}
+						<code>{'compile: { aotAllowCodeFromDisk: true }'}</code>{' '}
+						before building. This enables disk loading across the
+						whole program for dynamic imports,
+						<code> require()</code> and workers. Verify plugins and
+						their dependencies separately. The compiled manifest
+						covers only the built artifacts.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						On the experimental branch with Elysia 2.0.0-rc.13, add{' '}
