@@ -308,6 +308,19 @@ export const CompileView = ({
 						still run on the client.
 					</p>
 					<p style={paragraphSpacedStyle}>
+						For repeated builds of a trusted, self-contained
+						project, add{' '}
+						<code>--aot-reuse-key ../local-aot.pem</code> to the
+						experimental AOT command. Use a dedicated private
+						Ed25519 key outside the project. Keep both outputs, the
+						manifest and <code>site.aot.receipt.sig</code> together
+						locally. The CLI regenerates assets and prerendered
+						pages, then skips both Bun compilations if the signed
+						inputs and outputs still match. Otherwise it rebuilds
+						the pair. Never ship the key or use this local receipt
+						for release verification.
+					</p>
+					<p style={paragraphSpacedStyle}>
 						Record the SHA-256 of <code>site.aot.json</code> in a
 						trusted release record at build time. Supply that digest
 						independently of the downloaded files. The manifest
