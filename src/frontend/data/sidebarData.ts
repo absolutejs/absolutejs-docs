@@ -29,6 +29,9 @@ import { EnvironmentVariablesView } from '../components/documentation/config/Env
 import { HeadMetaTagsView } from '../components/documentation/config/HeadMetaTagsView';
 import { ImageOptimizationView } from '../components/documentation/config/ImageOptimizationView';
 import { SitemapView } from '../components/documentation/config/SitemapView';
+import { ComponentsOverviewView } from '../components/documentation/components/ComponentsOverviewView';
+import { ComponentsSignInView } from '../components/documentation/components/ComponentsSignInView';
+import { ComponentsStylingView } from '../components/documentation/components/ComponentsStylingView';
 import { TailwindCSSView } from '../components/documentation/config/TailwindCSSView';
 import { BuildManifestView } from '../components/documentation/core/BuildManifestView';
 import { ErrorBoundariesView } from '../components/documentation/core/ErrorBoundariesView';
@@ -326,6 +329,9 @@ const primaryDocsViews = definePortalViews({
 	commerce: CommercePackageView,
 	compile: CompileView,
 	compliance: CompliancePackageView,
+	'components-overview': ComponentsOverviewView,
+	'components-sign-in': ComponentsSignInView,
+	'components-styling': ComponentsStylingView,
 	config: ConfigView,
 	'create-absolutejs': CreateAbsoluteJSView,
 	crm: CrmPackageView,
@@ -918,6 +924,14 @@ const baseSidebarCategories: SidebarCategory[] = [
 			}
 		],
 		label: 'Framework'
+	},
+	{
+		entries: [
+			{ id: 'components-overview', label: 'Overview' },
+			{ id: 'components-sign-in', label: 'Sign-in' },
+			{ id: 'components-styling', label: 'Make them yours' }
+		],
+		label: 'Components'
 	},
 	{
 		entries: [

@@ -26,6 +26,19 @@ const keywordsByViewPrefix: Array<[string, string[]]> = [
 	['auth-expo', ['expo', 'mobile', 'native', 'react native']],
 	['sync-expo', ['expo', 'mobile', 'native', 'offline']],
 	['sync-capacitor', ['capacitor', 'mobile', 'native', 'offline']],
+	[
+		'components-',
+		[
+			'copy paste',
+			'dropdown',
+			'embed',
+			'login form',
+			'shadcn',
+			'sign in form',
+			'ui library',
+			'user button'
+		]
+	],
 	['pwa', ['installable', 'offline', 'push', 'service worker', 'web push']],
 	['absolute-auth', ['login', 'oauth', 'oidc', 'session', 'sign in', 'sso']],
 	['auth-', ['login', 'oauth', 'session', 'sign in']],

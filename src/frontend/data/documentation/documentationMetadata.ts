@@ -64,6 +64,22 @@ metadataByView.set('rag-web-index', {
 	title: 'Owned Web Indexes | AbsoluteJS'
 });
 
+metadataByView.set('components-overview', {
+	description:
+		'Finished interface parts for React, Vue, Svelte, Angular, HTML and HTMX. Install the package, or copy them into your project with the shadcn command.',
+	title: 'Components | AbsoluteJS'
+});
+metadataByView.set('components-sign-in', {
+	description:
+		'Put sign-in, sign-up, password reset and a user menu inside your own pages. Try the real component, then add it in any of six frameworks.',
+	title: 'Sign-in Components | AbsoluteJS'
+});
+metadataByView.set('components-styling', {
+	description:
+		'Restyle AbsoluteJS components with a few variables, Tailwind or your own classes on any part, your own words, or a completely custom interface.',
+	title: 'Style the Components | AbsoluteJS'
+});
+
 metadataByView.set('native-apps', {
 	description:
 		'Turn any AbsoluteJS app into an iOS and Android app with one config: your pages, sign-in, offline data, device features, push and store releases.',
