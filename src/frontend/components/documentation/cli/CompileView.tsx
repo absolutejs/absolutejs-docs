@@ -155,6 +155,7 @@ const compileOutputText = compileOutput.replace('$ absolute compile\n\n', '');
 const tocItems: TocItem[] = [
 	{ href: '#compiling', label: 'Compiling Your App' },
 	{ href: '#bun-compiler', label: 'Bun 1.5 and AOT' },
+	{ href: '#private-maps', label: 'Private Dependency Maps' },
 	{ href: '#running', label: 'Running the Binary' },
 	{ href: '#whats-embedded', label: "What's Embedded" },
 	{ href: '#runtime-contract', label: 'Runtime Contract' },
@@ -419,6 +420,55 @@ export const CompileView = ({
 						AOT. Test dynamic routes, native tasks and hydration
 						before adopting the preview. Released versions may lack
 						these flags.
+					</p>
+				</section>
+
+				<section style={sectionStyle}>
+					<AnchorHeading
+						id="private-maps"
+						level="h2"
+						style={gradientHeadingStyle(themeSprings)}
+						themeSprings={themeSprings}
+					>
+						Private Dependency Maps
+					</AnchorHeading>
+					<p style={paragraphSpacedStyle}>
+						The JIT preview can move external dependency source maps
+						into a private archive to reduce first-launch
+						extraction. Check <code>absolute compile --help</code>{' '}
+						for support. Keep the default if a package reads its
+						maps at runtime or a monitoring tool needs live
+						TypeScript locations.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Use a dedicated Ed25519 key and a new diagnostics
+						directory under an existing private parent. Keep both
+						outside the project and build output. Supply the trusted
+						public key independently on the verification machine.
+					</p>
+					<PrismPlus
+						codeString={`absolute compile server.ts --jit --outfile ./site --private-dependency-maps ../private/site-42 --signing-key ../keys/build.pem
+absolute resolve-stack --binary ./site --diagnostics ../private/site-42 --public-key ../trusted/build.pub.pem`}
+						language="bash"
+						showLineNumbers={false}
+						themeSprings={themeSprings}
+					/>
+					<p style={paragraphSpacedStyle}>
+						Verify the signature and both file hashes before
+						deployment. Keep <code>dependency-maps.tar.gz</code>,{' '}
+						<code>receipt.json</code> and <code>receipt.sig</code>{' '}
+						together in restricted storage. The archive may contain
+						source text and is unencrypted. Deploy only the verified
+						executable.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						To resolve a captured stack offline, add{' '}
+						<code>--stack error.txt</code> to the verification
+						command. The resolver keeps each generated frame and
+						appends the original location when it finds a matching
+						sibling map under <code>node_modules</code>. Application
+						and inline maps remain unchanged. AOT does not use this
+						option.
 					</p>
 				</section>
 

@@ -37,6 +37,16 @@ export const CompileCliOptions = ({ themeSprings }: ThemeProps) => (
 					</>
 				),
 				term: '--config'
+			},
+			{
+				description:
+					'New directory for signed JIT dependency maps (preview). Requires --signing-key.',
+				term: '--private-dependency-maps'
+			},
+			{
+				description:
+					'External Ed25519 private key for the JIT dependency map receipt (preview).',
+				term: '--signing-key'
 			}
 		]}
 		themeSprings={themeSprings}
