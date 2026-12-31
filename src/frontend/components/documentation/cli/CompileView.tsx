@@ -411,7 +411,22 @@ export const CompileView = ({
 						libraries. On Linux, inspect the executable and native
 						addons with <code>readelf -d</code> and test on the
 						target system. A matching Bun runtime does not guarantee
-						the required system libraries are installed.
+						the required system libraries are installed. In the Linux
+						x64 preview, the Rust Compute fixture also needed{' '}
+						<code>libgcc_s.so.1</code> in both AOT formats. Exercise
+						a native task in your deployment health check.
+					</p>
+					<p style={paragraphSpacedStyle}>
+						Keep the release and shared runtime read-only. Give
+						the service a private, writable <code>TMPDIR</code>
+						for cold extraction. If the working directory is
+						read-only, point <code>ABSOLUTE_ASSET_ARCHIVE_DIR</code>{' '}
+						at writable storage that survives upgrades. Keep the
+						pre-rendered page store writable for revalidation.
+						Test a dynamic request before routing traffic. The
+						listener can accept connections before extraction
+						finishes, and an unwritable temporary directory can
+						cause a 503 on the first request.
 					</p>
 					<p style={paragraphSpacedStyle}>
 						The preview keeps JIT as the default. Use{' '}
