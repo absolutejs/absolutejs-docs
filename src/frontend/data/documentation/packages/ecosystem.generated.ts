@@ -19883,6 +19883,819 @@ export const ecosystemProjects: EcosystemProject[] = [
 	{
 		api: [
 			{
+				entryPoint: '@absolutejs/components/auth',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'createAuthFlow',
+						signature: 'createAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_LOGIN_URL',
+						signature: 'DEFAULT_LOGIN_URL'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthFlow',
+						signature: 'type AuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthFlowOptions',
+						signature: 'type AuthFlowOptions'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthFlowState',
+						signature: 'type AuthFlowState'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthView',
+						signature: 'type AuthView'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AUTH_PARTS',
+						signature: 'AUTH_PARTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'initialsOf',
+						signature: 'initialsOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthClassNames',
+						signature: 'type AuthClassNames'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthPart',
+						signature: 'type AuthPart'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthUser',
+						signature: 'type AuthUser'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'describeScreen',
+						signature: 'describeScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'valuesOf',
+						signature: 'valuesOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthField',
+						signature: 'type AuthField'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthLink',
+						signature: 'type AuthLink'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthOther',
+						signature: 'type AuthOther'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthScreen',
+						signature: 'type AuthScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthValues',
+						signature: 'type AuthValues'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createPreviewFlow',
+						signature: 'createPreviewFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthOffer',
+						signature: 'AuthOffer'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthProvider',
+						signature: 'AuthProvider'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_TEXTS',
+						signature: 'DEFAULT_TEXTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthTexts',
+						signature: 'type AuthTexts'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/components/auth/angular',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdown',
+						signature: 'AuthDropdown'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UserButton',
+						signature: 'UserButton'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ForgotPassword',
+						signature: 'ForgotPassword'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignIn',
+						signature: 'SignIn'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignUp',
+						signature: 'SignUp'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'injectAuthFlow',
+						signature: 'injectAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'InjectAuthFlowOptions',
+						signature: 'type InjectAuthFlowOptions'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createAuthFlow',
+						signature: 'createAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_LOGIN_URL',
+						signature: 'DEFAULT_LOGIN_URL'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AUTH_PARTS',
+						signature: 'AUTH_PARTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'initialsOf',
+						signature: 'initialsOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'describeScreen',
+						signature: 'describeScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'valuesOf',
+						signature: 'valuesOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createPreviewFlow',
+						signature: 'createPreviewFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_TEXTS',
+						signature: 'DEFAULT_TEXTS'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/components/auth/html',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdownElement',
+						signature: 'AuthDropdownElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ForgotPasswordElement',
+						signature: 'ForgotPasswordElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignInElement',
+						signature: 'SignInElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignUpElement',
+						signature: 'SignUpElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createAuthFlow',
+						signature: 'createAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_LOGIN_URL',
+						signature: 'DEFAULT_LOGIN_URL'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AUTH_PARTS',
+						signature: 'AUTH_PARTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'initialsOf',
+						signature: 'initialsOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'describeScreen',
+						signature: 'describeScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'valuesOf',
+						signature: 'valuesOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createPreviewFlow',
+						signature: 'createPreviewFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_TEXTS',
+						signature: 'DEFAULT_TEXTS'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/components/auth/htmx',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdownElement',
+						signature: 'AuthDropdownElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ForgotPasswordElement',
+						signature: 'ForgotPasswordElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignInElement',
+						signature: 'SignInElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignUpElement',
+						signature: 'SignUpElement'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createAuthFlow',
+						signature: 'createAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_LOGIN_URL',
+						signature: 'DEFAULT_LOGIN_URL'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AUTH_PARTS',
+						signature: 'AUTH_PARTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'initialsOf',
+						signature: 'initialsOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'describeScreen',
+						signature: 'describeScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'valuesOf',
+						signature: 'valuesOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createPreviewFlow',
+						signature: 'createPreviewFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_TEXTS',
+						signature: 'DEFAULT_TEXTS'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/components/auth/react',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdown',
+						signature: 'AuthDropdown'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdownProps',
+						signature: 'type AuthDropdownProps'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ForgotPassword',
+						signature: 'ForgotPassword'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignIn',
+						signature: 'SignIn'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignUp',
+						signature: 'SignUp'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthFormProps',
+						signature: 'type AuthFormProps'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ProviderMark',
+						signature: 'Mark as ProviderMark'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'useAuthFlow',
+						signature: 'useAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UseAuthFlowOptions',
+						signature: 'type UseAuthFlowOptions'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UserButton',
+						signature: 'UserButton'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UserButtonProps',
+						signature: 'type UserButtonProps'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createAuthFlow',
+						signature: 'createAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_LOGIN_URL',
+						signature: 'DEFAULT_LOGIN_URL'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AUTH_PARTS',
+						signature: 'AUTH_PARTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'initialsOf',
+						signature: 'initialsOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'describeScreen',
+						signature: 'describeScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'valuesOf',
+						signature: 'valuesOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createPreviewFlow',
+						signature: 'createPreviewFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_TEXTS',
+						signature: 'DEFAULT_TEXTS'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/components/auth/svelte',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdown',
+						signature: 'default as AuthDropdown'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ForgotPassword',
+						signature: 'default as ForgotPassword'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ProviderMark',
+						signature: 'default as ProviderMark'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignIn',
+						signature: 'default as SignIn'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignUp',
+						signature: 'default as SignUp'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UserButton',
+						signature: 'default as UserButton'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdownProps',
+						signature: 'AuthDropdownProps'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthFormProps',
+						signature: 'AuthFormProps'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UserButtonProps',
+						signature: 'UserButtonProps'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'useAuthFlow',
+						signature: 'useAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UseAuthFlowOptions',
+						signature: 'type UseAuthFlowOptions'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createAuthFlow',
+						signature: 'createAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_LOGIN_URL',
+						signature: 'DEFAULT_LOGIN_URL'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AUTH_PARTS',
+						signature: 'AUTH_PARTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'initialsOf',
+						signature: 'initialsOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'describeScreen',
+						signature: 'describeScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'valuesOf',
+						signature: 'valuesOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createPreviewFlow',
+						signature: 'createPreviewFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_TEXTS',
+						signature: 'DEFAULT_TEXTS'
+					}
+				]
+			},
+			{
+				entryPoint: '@absolutejs/components/auth/vue',
+				symbols: [
+					{
+						description: '',
+						kind: 'export',
+						name: 'AuthDropdown',
+						signature: 'AuthDropdown'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UserButton',
+						signature: 'UserButton'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ForgotPassword',
+						signature: 'ForgotPassword'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignIn',
+						signature: 'SignIn'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'SignUp',
+						signature: 'SignUp'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'ProviderMark',
+						signature: 'ProviderMark'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'useAuthFlow',
+						signature: 'useAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'UseAuthFlowOptions',
+						signature: 'type UseAuthFlowOptions'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createAuthFlow',
+						signature: 'createAuthFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_LOGIN_URL',
+						signature: 'DEFAULT_LOGIN_URL'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'AUTH_PARTS',
+						signature: 'AUTH_PARTS'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'initialsOf',
+						signature: 'initialsOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'describeScreen',
+						signature: 'describeScreen'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'valuesOf',
+						signature: 'valuesOf'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'createPreviewFlow',
+						signature: 'createPreviewFlow'
+					},
+					{
+						description: '',
+						kind: 'export',
+						name: 'DEFAULT_TEXTS',
+						signature: 'DEFAULT_TEXTS'
+					}
+				]
+			}
+		],
+		category: 'Dev Tools',
+		commands: [
+			{
+				command: 'bun scripts/build.ts',
+				name: 'build'
+			},
+			{
+				command: 'absolute-changelog check',
+				name: 'check:package'
+			},
+			{
+				command: 'prettier --write .',
+				name: 'format'
+			},
+			{
+				command: 'eslint .',
+				name: 'lint'
+			},
+			{
+				command: 'bun test',
+				name: 'test'
+			},
+			{
+				command:
+					'tsc --noEmit && ngc --project tsconfig.angular.json --noEmit && svelte-check --tsconfig ./tsconfig.json',
+				name: 'typecheck'
+			}
+		],
+		description:
+			'Ready-made, restyleable interface parts for AbsoluteJS services. Sign in, sign up and a user menu inside your own pages.',
+		directory: 'components',
+		kind: 'package',
+		name: 'Components',
+		packageName: '@absolutejs/components',
+		private: false,
+		publicExports: [
+			'@absolutejs/components/auth',
+			'@absolutejs/components/auth/angular',
+			'@absolutejs/components/auth/elements.js',
+			'@absolutejs/components/auth/html',
+			'@absolutejs/components/auth/htmx',
+			'@absolutejs/components/auth/react',
+			'@absolutejs/components/auth/styles.css',
+			'@absolutejs/components/auth/tailwind.css',
+			'@absolutejs/components/auth/svelte',
+			'@absolutejs/components/auth/vue',
+			'@absolutejs/components/package.json'
+		],
+		readmeDigest:
+			'968a65119d78fc2f8235274e7b27b990eaf9666d69596b0e8aa8b7e285a53a09',
+		readmeSamples: [
+			{
+				code: 'bun install\nbun run build\nbun run typecheck && bun run lint && bun test',
+				description: 'Working example for Work on it.',
+				heading: 'Work on it',
+				language: 'sh'
+			}
+		],
+		readmeTopics: [
+			{
+				description:
+					"Ready-made interface parts for AbsoluteJS services, for React, Vue, Svelte, Angular, HTML and HTMX. They follow your page's font and colors, and every part of them can be restyled.",
+				details: [
+					'Sign in: a sign-in dropdown, forms and a user menu for apps that use',
+					'hosted sign-in from absoluteauth.com.'
+				],
+				title: 'Overview'
+			},
+			{
+				description:
+					'example/ is a small shop with a page for each framework.',
+				details: [],
+				title: 'Work on it'
+			}
+		],
+		repository: 'https://github.com/absolutejs/components',
+		subpackages: [],
+		version: '0.1.0'
+	},
+	{
+		api: [
+			{
 				entryPoint: '@absolutejs/compute/build',
 				symbols: [
 					{
