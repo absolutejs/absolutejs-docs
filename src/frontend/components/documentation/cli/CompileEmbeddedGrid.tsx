@@ -12,7 +12,7 @@ type EmbeddedFeature = {
 const features: EmbeddedFeature[] = [
 	{
 		description:
-			'All pages are pre-rendered at compile time and embedded as static HTML that hydrates on the client.',
+			'The compiler embeds HTML for eligible pages. Other pages render on demand.',
 		title: 'Pre-rendered Pages'
 	},
 	{

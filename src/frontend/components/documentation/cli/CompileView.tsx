@@ -169,19 +169,24 @@ const tocItems: TocItem[] = [
 const RuntimeContractList = () => (
 	<ul style={listStyle}>
 		<li style={listItemStyle}>
-			<strong style={strongStyle}>Pre-rendered pages</strong> are served
-			immediately from the executable and then hydrate on the client.
+			<strong style={strongStyle}>Pre-rendered pages</strong> ship inside
+			the executable. In the compiler preview, mount the plugin returned
+			by <code>prepare()</code> with <code>.use(absolutejs)</code>. The
+			first page request initializes the application. The page handler
+			checks guards, selects the visitor’s locale and streams dynamic
+			slots as they resolve.
 		</li>
 		<li style={listItemStyle}>
-			<strong style={strongStyle}>Runtime fallback</strong> handles API
-			routes, dynamic pages, redirects, headers, cookies, request bodies,
-			errors, and not-found boundaries.
+			<strong style={strongStyle}>Form submissions and route data</strong>{' '}
+			reach the route even when its HTML was pre-rendered. Revalidation
+			updates the stored page. Keep the page directory writable when you
+			use this feature. Public assets can still load directly from the
+			executable.
 		</li>
 		<li style={listItemStyle}>
 			<strong style={strongStyle}>Environment vars</strong> come from the
-			process running the executable. The server module loads on the first
-			request that needs runtime fallback. Code inside a handler reads the
-			environment on each request.
+			process running the executable. Read them in a handler if you need
+			the current value on each request.
 		</li>
 		<li style={listItemStyle}>
 			<strong style={strongStyle}>Concurrent builds</strong> or compiles
@@ -469,9 +474,9 @@ export const CompileView = ({
 					<p style={paragraphSpacedStyle}>
 						<code>absolute compile</code> uses the same production
 						build pipeline as <code>absolute start</code>. It builds
-						the app, bundles the production server, pre-renders the
-						discovered/static pages, and embeds a runtime fallback
-						for routes that still need server handling.
+						the app, bundles the production server, pre-renders
+						eligible pages and embeds the runtime that handles page
+						and API requests.
 					</p>
 					<RuntimeContractList />
 				</section>
