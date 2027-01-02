@@ -42,11 +42,27 @@ const MAC_MACHINE =
 	mac === undefined
 		? 'Mac'
 		: `MacBook Pro with an ${mac.environment.cpus.join(', ')} and ${mac.environment.totalMemoryGB} GB of memory`;
-const winsEverywhere = summaries.every(
-	(summary, index) =>
-		summary.faster === systems[index]?.projects.length &&
-		summary.lessMemory === systems[index]?.projects.length
+/* Every project on every system: one run each. */
+const projectRuns = systems.flatMap((system) =>
+	system.projects.map((project) => ({ project, system: system.name }))
 );
+const lessMemoryEverywhere = projectRuns.every(
+	({ project }) => project.vueCheck.mb < project.vueTsc.mb
+);
+const mostMemorySaved = Math.max(
+	...projectRuns.map(({ project }) => project.vueTsc.mb / project.vueCheck.mb)
+);
+const notFaster = projectRuns.filter(
+	({ project }) => project.vueCheck.s >= project.vueTsc.s
+);
+/* Within a hundredth of a second, the precision the times are rounded
+ * to; compared in whole hundredths so floating point can't tip it. */
+const HUNDREDTHS = 100;
+const isTie = ({ project }: (typeof projectRuns)[number]) =>
+	Math.round((project.vueCheck.s - project.vueTsc.s) * HUNDREDTHS) <= 1;
+/* soybean-admin's typescript is typescript-native-bridge, a fork that runs
+ * on TypeScript 7's native engine, so its vue-tsc is already native. */
+const NATIVE_TYPESCRIPT_PROJECTS = new Set(['soybean-admin']);
 const spread = (values: number[], digits: number, unit: string) => {
 	const low = Math.min(...values).toFixed(digits);
 	const high = Math.max(...values).toFixed(digits);
@@ -148,6 +164,29 @@ const Byline = ({ name, url }: { name: string; url?: string }) => (
 	</div>
 );
 
+// Less memory on every run, where that holds; the median per system if not.
+const MemoryStat = () =>
+	lessMemoryEverywhere ? (
+		<li>
+			<strong>Up to {mostMemorySaved.toFixed(1)}×</strong>
+			<span>
+				less peak memory, and less on all {projectRuns.length} project
+				runs across {systemNames}
+			</span>
+		</li>
+	) : (
+		<li>
+			<strong>
+				{spread(
+					summaries.map((summary) => summary.memorySaved),
+					0,
+					'%'
+				)}
+			</strong>
+			<span>less peak memory, the median on each system</span>
+		</li>
+	);
+
 const Hero = ({ post, readingTime }: ArticleContentProps) => (
 	<section aria-labelledby="page-title" className="post-hero">
 		<div className="article-meta">
@@ -193,16 +232,7 @@ const Hero = ({ post, readingTime }: ArticleContentProps) => (
 					</strong>
 					<span>median speedup on {systemNames}</span>
 				</li>
-				<li>
-					<strong>
-						{spread(
-							summaries.map((summary) => summary.memorySaved),
-							0,
-							'%'
-						)}
-					</strong>
-					<span>less peak memory, the median on each system</span>
-				</li>
+				<MemoryStat />
 				<li>
 					<strong>
 						{provenEverywhere} of {projects.length}
@@ -720,10 +750,27 @@ const Results = () => (
 		<h3 className="vc-sub">On every system</h3>
 		<div className="post-col">
 			<p>
-				Speedup and memory saved per project, on each system.
-				{winsEverywhere
-					? ' vue-check finished faster and used less memory on every project on every system.'
+				Speedup and memory saved per project, on each system. vue-check
+				finished faster on {projectRuns.length - notFaster.length} of{' '}
+				{projectRuns.length} project runs
+				{lessMemoryEverywhere
+					? ' and used less memory on all of them'
 					: null}
+				.
+				{notFaster.map((run) => (
+					<span key={`${run.system}-${run.project.name}`}>
+						{' '}
+						{isTie(run)
+							? 'The other was a tie: '
+							: 'The exception: '}
+						{run.project.name} on {run.system},{' '}
+						{run.project.vueTsc.s} s for <code>vue-tsc</code>{' '}
+						against {run.project.vueCheck.s} s for vue-check.
+						{NATIVE_TYPESCRIPT_PROJECTS.has(run.project.name)
+							? ' Its TypeScript is a fork that already runs on TypeScript 7’s native engine, so its vue-tsc starts out fast.'
+							: null}
+					</span>
+				))}
 			</p>
 		</div>
 		<SystemProjectsTable />
