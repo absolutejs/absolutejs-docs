@@ -58,8 +58,24 @@ export const keepYourFrameworkPost = definePost({
 	title: 'Keep Your Framework, Lose the Package Deal'
 });
 
+export const vueCheckPost = definePost({
+	author: alexKahn,
+	description:
+		"vue-check type-checks Vue projects with Bun's native checker and reports exactly what vue-tsc reports. How it works, and how it's proven: a four-way differential on real projects, planted errors and Vue's own conformance suite.",
+	publishedAt: '2027-01-02',
+	slug: 'vue-check',
+	sourceUrl: 'https://github.com/absolutejs/vue-check',
+	tags: ['vue-check', 'Vue', 'Bun', 'TypeScript'],
+	title: "vue-check: vue-tsc's Errors, From Bun's Native Type Checker"
+});
+
 export const blog = createBlog({
-	posts: [keepYourFrameworkPost, choosePerRoutePost, whyCitraPost],
+	posts: [
+		vueCheckPost,
+		keepYourFrameworkPost,
+		choosePerRoutePost,
+		whyCitraPost
+	],
 	site: {
 		baseUrl: 'https://absolutejs.com',
 		description:

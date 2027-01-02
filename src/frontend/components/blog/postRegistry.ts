@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import { choosePerRouteStyles } from '../../styles/choosePerRouteStyles';
 import { citraArticleStyles } from '../../styles/citraArticleStyles';
 import { keepYourFrameworkStyles } from '../../styles/keepYourFrameworkStyles';
+import { vueCheckStyles } from '../../styles/vueCheckStyles';
 import { ChoosePerRouteContent } from './choosePerRoute/ChoosePerRouteContent';
 import { CitraArticleContent } from './CitraArticleContent';
 import { KeepYourFrameworkContent } from './keepYourFramework/KeepYourFrameworkContent';
+import { VueCheckContent } from './vueCheck/VueCheckContent';
 
 export type ArticleContentProps = {
 	post: BlogPost;
@@ -37,6 +39,15 @@ const articleEntries: Record<string, ArticleEntry> = {
 			title: 'AbsoluteJS · Keep Your Framework'
 		},
 		styles: keepYourFrameworkStyles
+	},
+	'vue-check': {
+		bodyClassName: 'cpr-blog-document',
+		Content: VueCheckContent,
+		footer: {
+			detail: 'Vue codegen, Bun’s native checker, vue-tsc’s errors.',
+			title: 'vue-check · Type-check Vue on Bun'
+		},
+		styles: `${choosePerRouteStyles}${vueCheckStyles}`
 	},
 	'why-citra': {
 		bodyClassName: 'citra-blog-document',
