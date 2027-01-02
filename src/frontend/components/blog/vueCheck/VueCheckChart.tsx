@@ -1,7 +1,7 @@
-import { vueCheckResults } from './results';
+import { primary } from './systems';
 
 const PERCENT = 100;
-const { projects } = vueCheckResults;
+const { projects } = primary;
 
 type Project = (typeof projects)[number];
 type Metric = 'memory' | 'time';
@@ -95,9 +95,9 @@ export const VueCheckChart = ({ metric }: { metric: Metric }) => {
 				))}
 			</div>
 			<figcaption className="post-figcaption">
-				{caption} Medians of {projects[0]?.runs ?? 0} runs, in the same
-				order in both charts. Both tools report the same errors on every
-				project.
+				{caption} {primary.name}, medians of {projects[0]?.runs ?? 0}{' '}
+				runs, in the same order in both charts. Both tools report the
+				same errors on every project.
 			</figcaption>
 		</figure>
 	);

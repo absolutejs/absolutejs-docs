@@ -5,10 +5,16 @@ import { SideNote } from '../shared/SideNote';
 import { CommandBlock } from './CommandBlock';
 import { DataTable } from './DataTable';
 import { Pipeline } from './Pipeline';
-import { vueCheckResults } from './results';
+import { codegen, listNames, primary, summaryOf, systems } from './systems';
 import { VueCheckChart } from './VueCheckChart';
 import { VueCheckScale } from './VueCheckScale';
-import { CodegenTable, PhaseTable, ProofTable } from './VueCheckTables';
+import {
+	CodegenTable,
+	PhaseTable,
+	ProofTable,
+	SystemProjectsTable,
+	SystemsTable
+} from './VueCheckTables';
 
 const RUN_COMMAND = 'bunx @absolutejs/vue-check -p tsconfig.json';
 
@@ -25,8 +31,46 @@ const sections: Section[] = [
 	{ id: 'differences', title: 'Known differences' }
 ];
 
-const { codegen, conformance, environment, planted, projects } =
-	vueCheckResults;
+const { conformance, environment, planted, projects } = primary;
+const systemNames = listNames(systems.map((system) => system.name));
+const summaries = systems.map((system) => ({
+	name: system.name,
+	...summaryOf(system)
+}));
+const mac = systems.find((system) => system.key === 'darwin');
+const MAC_MACHINE =
+	mac === undefined
+		? 'Mac'
+		: `MacBook Pro with an ${mac.environment.cpus.join(', ')} and ${mac.environment.totalMemoryGB} GB of memory`;
+const winsEverywhere = summaries.every(
+	(summary, index) =>
+		summary.faster === systems[index]?.projects.length &&
+		summary.lessMemory === systems[index]?.projects.length
+);
+const spread = (values: number[], digits: number, unit: string) => {
+	const low = Math.min(...values).toFixed(digits);
+	const high = Math.max(...values).toFixed(digits);
+
+	return low === high ? `${low}${unit}` : `${low}${unit} to ${high}${unit}`;
+};
+const provenEverywhere = projects.filter((project) =>
+	systems.every((system) =>
+		system.projects.some(
+			(measured) =>
+				measured.name === project.name &&
+				measured.identical &&
+				measured.bunMatchesTsc7
+		)
+	)
+).length;
+const conformanceEverywhere = systems.every(
+	(system) =>
+		system.conformance.identical === conformance.identical &&
+		system.conformance.cases === conformance.cases
+);
+const plantedEverywhere = systems.every(
+	(system) => system.planted.identical && system.planted.bunMatchesTsc7
+);
 const range = (values: number[]) =>
 	`${Math.min(...values).toFixed(1)}× to ${Math.max(...values).toFixed(1)}×`;
 const memory = projects.map(
@@ -40,12 +84,13 @@ const largeProjects = projects.filter(
 const largeSpeedups = largeProjects.map(
 	(project) => project.vueTsc.s / project.vueCheck.s
 );
-const identicalProjects = projects.filter(
-	(project) => project.identical && project.bunMatchesTsc7
-).length;
 const codegenSpeedups = codegen.map(
 	(project) => project.javascriptMs / project.nativeMs
 );
+const [fewestFiles] = [...codegen].sort(
+	(first, second) => first.files - second.files
+);
+const MS_PER_SECOND = 1000;
 const nativeNames = new Set(codegen.map((project) => project.name));
 const javascriptProjects = projects.filter(
 	(project) => !nativeNames.has(project.name)
@@ -53,9 +98,6 @@ const javascriptProjects = projects.filter(
 const [smallest] = [...projects].sort(
 	(first, second) => first.phases.vueFiles - second.phases.vueFiles
 );
-
-const listNames = (names: string[]) =>
-	new Intl.ListFormat('en-US', { type: 'conjunction' }).format(names);
 
 const formatPostDate = (value: string) =>
 	new Intl.DateTimeFormat('en-US', {
@@ -84,13 +126,13 @@ const configCode = `{
 }`;
 
 const reproduceCode = `git clone https://github.com/absolutejs/vue-check
-cd vue-check && bun install
+cd vue-check && bun install --frozen-lockfile --ignore-scripts
 
-# clone and install every project, in containers
-bench/setup-corpus.sh <corpus-dir>
+# clone every project at its pinned commit and install it, with no install scripts
+bun run bench setup <corpus-dir>
 
-# the four-way differential on all of them
-bench/sweep.sh <corpus-dir> --runs=5
+# the four-way differential on all of them, five runs each
+bun run bench sweep <corpus-dir> --runs=5
 
 # native codegen against Vue's, file for file
 bench/codegen-bar.sh <project> <tsconfig> <out>`;
@@ -142,23 +184,32 @@ const Hero = ({ post, readingTime }: ArticleContentProps) => (
 			<CommandBlock command={RUN_COMMAND} />
 			<ul className="vc-stats">
 				<li>
-					<strong>{range(memory)}</strong>
-					<span>less peak memory, on every project measured</span>
-				</li>
-				<li>
-					<strong>{range(largeSpeedups)}</strong>
-					<span>
-						faster, on the {largeProjects.length} projects where
-						vue-tsc takes {LARGE_SECONDS} seconds or more
-					</span>
+					<strong>
+						{spread(
+							summaries.map((summary) => summary.speedup),
+							1,
+							'×'
+						)}
+					</strong>
+					<span>median speedup on {systemNames}</span>
 				</li>
 				<li>
 					<strong>
-						{identicalProjects} of {projects.length}
+						{spread(
+							summaries.map((summary) => summary.memorySaved),
+							0,
+							'%'
+						)}
+					</strong>
+					<span>less peak memory, the median on each system</span>
+				</li>
+				<li>
+					<strong>
+						{provenEverywhere} of {projects.length}
 					</strong>
 					<span>
-						real projects with identical errors, plus{' '}
-						{planted.reported} planted ones
+						real projects with identical errors on every system,
+						plus {planted.reported} planted ones
 					</span>
 				</li>
 				<li>
@@ -166,8 +217,9 @@ const Hero = ({ post, readingTime }: ArticleContentProps) => (
 						{conformance.identical} of {conformance.cases}
 					</strong>
 					<span>
-						cases of Vue’s own conformance suite; the other one is
-						documented below
+						cases of Vue’s own conformance suite
+						{conformanceEverywhere ? ', on every system' : ''}; the
+						other one is documented below
 					</span>
 				</li>
 			</ul>
@@ -436,16 +488,24 @@ const NativeCodegen = () => (
 			<p>
 				On the {codegen.length} of {projects.length} benchmark projects
 				whose versions are ported, the whole codegen step is{' '}
-				{range(codegenSpeedups)} faster, and the folder it writes is
-				identical to the one the JavaScript codegen writes:
+				{range(codegenSpeedups)} faster on {primary.name} (the median of
+				three runs each), and the folder it writes is identical to the
+				one the JavaScript codegen writes:
 			</p>
 		</div>
 		<CodegenTable />
 		<div className="post-col">
 			<p>
 				The step includes starting up, reading the project and following
-				imports, which is why a project with four Vue files still takes
-				half a second.
+				imports
+				{fewestFiles === undefined ? null : (
+					<>
+						, which is why {fewestFiles.name}, with{' '}
+						{fewestFiles.files} Vue files, still takes{' '}
+						{(fewestFiles.nativeMs / MS_PER_SECOND).toFixed(2)} s
+					</>
+				)}
+				.
 			</p>
 		</div>
 	</section>
@@ -525,8 +585,8 @@ const Proof = () => (
 				<dd>
 					{projects.length} open-source Vue codebases at pinned
 					commits: admin templates, component libraries, VitePress,
-					and the frontends of Directus, Misskey, Gitea, Vikunja and
-					1Panel.
+					the frontends of Directus, Misskey, Gitea, Vikunja and
+					1Panel, and AIRI’s web app.
 				</dd>
 			</div>
 			<div>
@@ -594,11 +654,15 @@ const Proof = () => (
 		<h3 className="vc-sub">The measurements</h3>
 		<div className="post-col">
 			<p>
-				Every run is isolated in a container with no network and a{' '}
-				{environment.containerMemoryLimit} memory cap. Memory is the
-				peak of the whole process tree, sampled every 20 ms, so every
-				vue-check process counts. A run that didn’t finish a check is
-				invalid, never zero errors. To run all of it yourself:
+				Every run is cut off from the network. On Linux it runs in a
+				container with a 10 GB memory cap; on Windows the measured
+				programs are blocked from the network; on macOS it runs in the
+				system sandbox, where it can write only to the benchmark’s own
+				folder. Memory is the peak of the whole process tree, sampled
+				every 20 ms, so every vue-check process counts: resident memory
+				on Linux and macOS, the working set on Windows. A run that
+				didn’t finish a check is invalid, never zero errors. To run all
+				of it yourself:
 			</p>
 		</div>
 		<CodeSample code={reproduceCode} file="terminal" language="bash" />
@@ -610,9 +674,21 @@ const Results = () => (
 		<h2>Results</h2>
 		<div className="post-col">
 			<p>
-				Medians of {projects[0]?.runs ?? 0} runs on {environment.cpu} (
-				{environment.totalMemoryGB} GB), Bun {environment.bun}, Node{' '}
-				{environment.node}.
+				vue-check was measured on {systemNames}, with Bun{' '}
+				{environment.bun} and Node {environment.node} on each, medians
+				of {projects[0]?.runs ?? 0} runs. Linux and Windows ran on
+				GitHub’s hosted runners, each project as its own job with four
+				cores, on whichever processor that job was given. macOS ran on
+				one {MAC_MACHINE}. So compare the two tools within a system, not
+				one system with another.
+			</p>
+		</div>
+		<SystemsTable />
+		<div className="post-col">
+			<p>
+				The charts below are from {primary.name}, where every project
+				ran on the same machine. Every system’s figures for every
+				project are in the table after them.
 			</p>
 		</div>
 
@@ -641,14 +717,28 @@ const Results = () => (
 		</div>
 		<VueCheckChart metric="time" />
 
+		<h3 className="vc-sub">On every system</h3>
+		<div className="post-col">
+			<p>
+				Speedup and memory saved per project, on each system.
+				{winsEverywhere
+					? ' vue-check finished faster and used less memory on every project on every system.'
+					: null}
+			</p>
+		</div>
+		<SystemProjectsTable />
+
 		<h3 className="vc-sub">The same errors</h3>
 		<div className="post-col">
 			<p>
-				Identical on {identicalProjects} of {projects.length}: the Vue
-				handling equals <code>vue-tsc</code> exactly,{' '}
+				Identical on {provenEverywhere} of {projects.length}, on every
+				system: the Vue handling equals <code>vue-tsc</code> exactly,{' '}
 				<code>bun check</code> equals <code>tsc</code>{' '}
 				{environment.tsc7} exactly, and the end result is{' '}
 				<code>vue-tsc</code>’s with exactly TypeScript 7’s changes.
+				{plantedEverywhere
+					? ` The ${planted.reported} planted errors come out the same way on each.`
+					: null}
 			</p>
 		</div>
 		<ProofTable />
@@ -670,9 +760,9 @@ const WhereTimeGoes = () => (
 			<p>
 				Two things stand out.{' '}
 				{listNames(javascriptProjects.map((project) => project.name))}{' '}
-				run versions that aren’t ported, so their codegen is still
-				JavaScript and is their slowest step. And the floor is the fixed
-				cost
+				run versions or options the port doesn’t cover, so their codegen
+				is still JavaScript and is their slowest step. And the floor is
+				the fixed cost
 				{smallest === undefined ? null : (
 					<>
 						: {smallest.name}, with {smallest.phases.vueFiles} Vue

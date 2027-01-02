@@ -1,4 +1,4 @@
-import { vueCheckResults } from './results';
+import { primary } from './systems';
 
 const PERCENT = 100;
 const VALUE_GAP_PX = 10;
@@ -12,7 +12,7 @@ type Bar = {
 	text: string;
 };
 
-const [largest] = vueCheckResults.projects;
+const [largest] = primary.projects;
 
 const barsOf = (project: NonNullable<typeof largest>) => [
 	{
@@ -97,8 +97,9 @@ export const VueCheckScale = () => {
 			</div>
 			<figcaption className="post-figcaption">
 				Type-checking {largest.name} ({largest.phases.vueFiles} Vue
-				files), wall clock and peak memory of the whole process tree,
-				medians of {largest.runs} runs. Same errors from both.
+				files) on {primary.name}, wall clock and peak memory of the
+				whole process tree, medians of {largest.runs} runs. Same errors
+				from both.
 			</figcaption>
 		</figure>
 	);
