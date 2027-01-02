@@ -62,7 +62,7 @@ export const vueCheckPost = definePost({
 	author: alexKahn,
 	description:
 		"vue-check type-checks Vue projects with Bun's native checker and reports exactly what vue-tsc reports. How it works, and how it's proven: a four-way differential on real projects, planted errors and Vue's own conformance suite.",
-	publishedAt: '2026-11-13',
+	publishedAt: '2027-01-02',
 	slug: 'vue-check',
 	sourceUrl: 'https://github.com/absolutejs/vue-check',
 	tags: ['vue-check', 'Vue', 'Bun', 'TypeScript'],
